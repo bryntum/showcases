@@ -40,6 +40,12 @@ export default class SiteView extends Container {
          */
         programme : null,
 
+        /**
+         * `desktop`, `tablet` or `phone`: side by side, or stacked
+         * @prp {String}
+         */
+        size : 'desktop',
+
         cls    : 'po-site-view',
         layout : 'hbox',
 
@@ -48,7 +54,6 @@ export default class SiteView extends Container {
             right    : {
                 type   : 'container',
                 cls    : 'po-site-right',
-                flex   : 1,
                 layout : 'vbox',
                 items  : {
                     sitePlan : {
@@ -58,10 +63,12 @@ export default class SiteView extends Container {
                         layout : 'fit',
                         strips : {
                             tools : {
-                                type  : 'toolbar',
-                                dock  : 'header',
-                                cls   : 'po-card-tools',
-                                items : {
+                                type     : 'toolbar',
+                                dock     : 'header',
+                                cls      : 'po-card-tools',
+                                // The tools wrap where they do not fit (responsive.css), rather than going into a menu
+                                overflow : null,
+                                items    : {
                                     template : { type : 'widget', cls : 'po-card-note' },
                                     waiting  : { type : 'widget', cls : 'po-risk-note' },
                                     change   : {
@@ -80,11 +87,19 @@ export default class SiteView extends Container {
                             siteGantt : { type : 'sitegantt', listeners : { planReady : 'up.onPlanReady' } }
                         }
                     },
-                    crewCard : { type : 'crewcard', flex : 1, listeners : { reassign : 'up.onReassign' } }
+                    crewCard : { type : 'crewcard', listeners : { reassign : 'up.onReassign' } }
                 }
             }
         }
     };
+
+    updateSize(size) {
+        const { siteCard, siteGantt } = this.widgetMap;
+
+        // Stacked, the card is as wide as the page
+        siteCard.width = size === 'desktop' ? '25.25rem' : null;
+        siteGantt.size = size;
+    }
 
     updateNetwork(network) {
         this.widgetMap.siteCard.network = network;

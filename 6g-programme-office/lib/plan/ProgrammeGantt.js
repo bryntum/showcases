@@ -10,6 +10,13 @@ import { dayDate, monthYear, slip } from '../util/Format.js';
 const
     // The time axis presets: years over quarters, or years over half-years, then the two outcome strips
     year    = { unit : 'year', dateFormat : 'YYYY', align : 'start' },
+    // By the size of the app (ProgrammeApp#size): the rows, the bars' margin, the locked columns' width and the columns
+    // that give way. A touch screen gets taller rows; a phone keeps the task alone
+    sizes   = {
+        desktop : { rowHeight : 26, barMargin : 6, locked : 336, hidden : [] },
+        tablet  : { rowHeight : 32, barMargin : 9, locked : 296, hidden : ['owner'] },
+        phone   : { rowHeight : 34, barMargin : 10, locked : 166, hidden : ['owner', 'done'] }
+    },
     presets = {
         quarters : [year, { unit : 'quarter', align : 'center', renderer : date => `Q${Math.floor(date.getMonth() / 3) + 1}` }],
         years    : [year, {
@@ -17,7 +24,9 @@ const
             increment : 2,
             align     : 'center',
             renderer  : date => `H${date.getMonth() < 6 ? 1 : 2}`
-        }]
+        }],
+        // On a phone: the years alone, the row under them left to the status date's tab
+        phone : [{ unit : 'year', dateFormat : '’YY', align : 'center' }, { unit : 'quarter', increment : 2, renderer : () => '' }]
     };
 
 /**
@@ -50,6 +59,12 @@ export default class ProgrammeGantt extends Gantt {
          * @prp {String}
          */
         zoom : 'quarters',
+
+        /**
+         * `desktop`, `tablet` or `phone`: the density of the rows and the columns shown
+         * @prp {String}
+         */
+        size : 'desktop',
 
         /**
          * A what-if scenario is open: the bars that did not move are dimmed, the milestones name their slip
@@ -144,7 +159,49 @@ export default class ProgrammeGantt extends Gantt {
 
     updateZoom(zoom, was) {
         if (was) {
-            this.viewPreset = this.constructor.preset(zoom, () => this.features.outcomeStrips);
+            this.applyPreset();
+        }
+    }
+
+    // The preset of the zoom; on a phone the years alone, whatever the zoom
+    applyPreset() {
+        const me = this;
+
+        me.viewPreset = me.constructor.preset(me.size === 'phone' ? 'phone' : me.zoom, () => me.features.outcomeStrips);
+    }
+
+    updateSize(size, was) {
+        const
+            me                                       = this,
+            { rowHeight, barMargin, locked, hidden } = sizes[size];
+
+        // Desktop from the start is how the Gantt is configured
+        if (!was && size === 'desktop') {
+            return;
+        }
+
+        // The columns, the sub grid and the time axis are there once the Gantt is painted
+        if (!me.isPainted) {
+            me.ion({ paint : () => me.updateSize(me.size, 'desktop'), once : true });
+
+            return;
+        }
+
+        me.element.classList.toggle('po-gantt-phone', size === 'phone');
+        me.rowHeight = rowHeight;
+        me.barMargin = barMargin;
+        // Stacked with the other cards the plan is as tall as its rows, the page scrolls
+        me.autoHeight = size !== 'desktop';
+        // As tall as its rows, a Gantt is as wide as its columns unless told
+        me.width = size === 'desktop' ? null : '100%';
+        me.subGrids.locked.width = locked;
+        ['owner', 'done'].forEach(id => me.columns.getById(id).hidden = hidden.includes(id));
+
+        if (size === 'phone' || was === 'phone') {
+            me.applyPreset();
+            // The status date's tab says "Now" on a phone, the gates lose their labels
+            me.outcomes && me.updateOutcomes(me.outcomes);
+            me.refreshRows();
         }
     }
 
@@ -174,7 +231,7 @@ export default class ProgrammeGantt extends Gantt {
         me.features.outcomeStrips.show(outcomes);
         // Lines through the strips and the rows. The store takes the new set and redraws what changed
         me.features.timeRanges.store.data = [
-            line('status', 'po-line-status', statusDate, `Status ${dayDate(statusDate)}`),
+            line('status', 'po-line-status', statusDate, me.size === 'phone' ? 'Now' : `Status ${dayDate(statusDate)}`),
             // In a scenario the plan's date stays as a dashed line, and the distance between the two is named
             scenario && line('fifty-plan', 'po-line-fifty-plan', was),
             line('fifty', scenario ? 'po-line-fifty po-line-late' : 'po-line-fifty', fifty),
@@ -223,7 +280,8 @@ export default class ProgrammeGantt extends Gantt {
             // Before the gate only in the last eighth of the time axis, where a label after it would be cut
             atEnd                  = (task.startDate - startDate) / (endDate - startDate) > 0.875;
 
-        if (!task.milestone || !task.startDate || before !== atEnd) {
+        // On a phone the diamonds stand alone: their dates are in the tooltip
+        if (!task.milestone || !task.startDate || before !== atEnd || this.size === 'phone') {
             return '';
         }
 

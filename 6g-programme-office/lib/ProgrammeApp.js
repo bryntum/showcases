@@ -14,7 +14,10 @@ import './site/SiteView.js';
 import { generateSites, preparedBy } from './model/Sites.js';
 
 // The site selected in the grids and shown in the site view from the start, the one of the design
-const firstSite = 'SE-STO-0142';
+const
+    firstSite  = 'SE-STO-0142',
+    // The plan's call to action, a Button's text as DomConfigs
+    whatIfText = [{ tag : 'span', text : 'What if the licence award slips?' }, { tag : 'b', text : 'Drag the gate' }];
 
 /**
  * The app: the top strip with the key figures, the programme plan and the side column. The plan is the Gantt's
@@ -45,6 +48,21 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
          * @prp {Boolean}
          */
         scenarioOpen : false,
+
+        /**
+         * `desktop`, `tablet` or `phone`, set by the `responsive` states from the app's width. A tablet and a phone
+         * stack the cards and scroll the page; a phone shows the least of each
+         * @prp {String}
+         */
+        size : null,
+
+        // The mixin's own state names, with this app's widths
+        responsive : {
+            small  : { when : 700, size : 'phone' },
+            medium : { when : 1100, size : 'tablet' },
+            large  : { size : 'desktop' },
+            '*'    : { size : 'desktop' }
+        },
 
         cls     : 'po-app',
         bodyCls : 'po-app-body',
@@ -82,7 +100,46 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
 
         // Several changes made together redraw once (`buffer`)
         project.on({ dataReady : 'onPlanReady', buffer : 1, thisObj : me });
+        // The responsive state may have been set before the items existed
+        me.updateSize(me.size ?? 'desktop');
     }
+
+    //region The responsive layout
+
+    // Side by side, or stacked in a page that scrolls. The cards stay where they are; their sizes, the rows' height
+    // and the columns shown change (resources/responsive.css has the rest)
+    updateSize(size) {
+        const
+            me        = this,
+            { parts } = me,
+            phone     = size === 'phone',
+            stacked   = size !== 'desktop';
+
+        ['tablet', 'phone'].forEach(name => me.element?.classList.toggle(`po-${name}`, size === name));
+        me.element?.classList.toggle('po-stacked', stacked);
+
+        if (parts) {
+            const { gantt, side, readiness, portfolio, sitesView, siteView, whatIf, zoom } = parts;
+
+            me.scrollable = stacked ? { overflowY : true } : false;
+            // The plan's time axis is there once the plan is placed (start)
+            me.started && (gantt.size = size);
+            siteView.size = size;
+            // A tablet has the map and the grid side by side under the plan, a phone one under the other
+            side.width = stacked ? null : 416;
+            side.height = size === 'tablet' ? '25rem' : null;
+            readiness.height = stacked ? null : '21.5rem';
+            portfolio.height = phone ? '34rem' : null;
+            portfolio.columnSet = phone ? 'phone' : 'compact';
+            sitesView.columnSet = phone ? 'phone' : size === 'tablet' ? 'tablet' : 'full';
+            // Rows a finger can hit
+            portfolio.rowHeight = sitesView.rowHeight = stacked ? 44 : null;
+            whatIf.text = phone ? 'Try a what-if' : whatIfText;
+            zoom.hidden = phone;
+        }
+    }
+
+    //endregion
 
     itemsConfig({ programme, network, topology }) {
         const
@@ -122,7 +179,7 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
                         value     : 'plan',
                         onSelect  : 'up.onScenarioPick'
                     },
-                    kpis : { type : 'kpistrip', flex : 1 }
+                    kpis : { type : 'kpistrip' }
                 }
             },
             // Takes the top strip's place while a scenario is open
@@ -134,7 +191,6 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
             main : {
                 type   : 'container',
                 cls    : 'po-main',
-                flex   : 1,
                 // A view takes the other's place at once
                 layout : { type : 'card', animateCardChange : false },
                 items  : {
@@ -149,6 +205,7 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
                             sitesView : {
                                 type      : 'siteportfolio',
                                 columnSet : 'full',
+                                everySite : true,
                                 firstSite,
                                 network,
                                 listeners : { openSite : 'up.onOpenSite' }
@@ -177,19 +234,20 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
                 plan : {
                     type   : 'panel',
                     cls    : 'po-card po-plan',
-                    flex   : 1,
                     title  : 'Programme plan',
                     layout : 'fit',
                     strips : {
                         actions : {
-                            type  : 'toolbar',
-                            dock  : 'header',
-                            cls   : 'po-card-tools',
-                            items : {
+                            type     : 'toolbar',
+                            dock     : 'header',
+                            cls      : 'po-card-tools',
+                            // The tools wrap where they do not fit (responsive.css), rather than going into a menu
+                            overflow : null,
+                            items    : {
                                 whatIf : {
                                     type    : 'button',
                                     cls     : 'po-chip',
-                                    text    : [{ tag : 'span', text : 'What if the licence award slips?' }, { tag : 'b', text : 'Drag the gate' }],
+                                    text    : whatIfText,
                                     tooltip : 'Or press here to move it six months',
                                     onClick : 'up.onWhatIfClick'
                                 },
@@ -217,8 +275,10 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
                         }
                     },
                     bbar : {
-                        cls   : 'po-legend',
-                        items : {
+                        cls      : 'po-legend',
+                        // The key wraps where it does not fit, rather than going into a menu
+                        overflow : null,
+                        items    : {
                             keys : {
                                 type : 'widget',
                                 html : [
@@ -266,7 +326,6 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
                             type      : 'siteportfolio',
                             firstSite,
                             network,
-                            flex      : 1,
                             listeners : { openSite : 'up.onOpenSite' }
                         }
                     }
@@ -449,8 +508,13 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
      * @returns {Promise}
      */
     async start() {
-        await this.parts.gantt.project.commitAsync();
-        await this.onPlanReady();
+        const me = this;
+
+        await me.parts.gantt.project.commitAsync();
+        await me.onPlanReady();
+        // The time axis is there now: the plan takes the size the app has (updateSize)
+        me.started = true;
+        me.parts.gantt.size = me.size ?? 'desktop';
     }
 
     /**

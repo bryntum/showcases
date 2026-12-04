@@ -222,7 +222,8 @@
 }
 
 /* The crew: its members, then its visits around this one */
-.po-crew-card.b-panel {
+.po-site-right, .po-crew-card.b-panel {
+    flex       : 1;
     min-height : 0;
 }
 

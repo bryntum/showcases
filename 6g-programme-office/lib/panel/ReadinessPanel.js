@@ -51,10 +51,12 @@ export default class ReadinessPanel extends Panel {
 
         strips : {
             tools : {
-                type  : 'toolbar',
-                dock  : 'header',
-                cls   : 'po-card-tools',
-                items : {
+                type     : 'toolbar',
+                dock     : 'header',
+                cls      : 'po-card-tools',
+                // The tools wrap where they do not fit (responsive.css), rather than going into a menu
+                overflow : null,
+                items    : {
                     slips : { type : 'widget', cls : 'po-late-note', hidden : true },
                     view  : {
                         type        : 'buttongroup',
@@ -78,7 +80,7 @@ export default class ReadinessPanel extends Panel {
                 cls    : 'po-map-view',
                 layout : 'hbox',
                 items  : {
-                    mapChart : { type : 'widget', cls : 'po-chart po-map-chart', flex : 1 },
+                    mapChart : { type : 'widget', cls : 'po-chart po-map-chart' },
                     key      : {
                         type   : 'container',
                         cls    : 'po-map-key',

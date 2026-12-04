@@ -42,6 +42,8 @@
     --b-event-label-font-weight    : 500;
     --b-column-lines-major-color   : var(--po-line);
     --b-task-non-working-time-background : repeating-linear-gradient(135deg, var(--po-frost) 0 1px, transparent 1px 5px);
+    /* The key under the plan names the hatch */
+    --b-task-non-working-time-color      : transparent;
     --b-time-range-line-width          : 1px;
     --b-time-range-line-opacity        : 1;
     --b-time-range-color               : var(--po-on-ink);
@@ -172,6 +174,7 @@
     }
 
     .po-task-name {
+        min-width     : 0;
         overflow      : hidden;
         text-overflow : ellipsis;
     }

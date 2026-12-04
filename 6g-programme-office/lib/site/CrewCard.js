@@ -44,10 +44,12 @@ export default class CrewCard extends Panel {
 
         strips : {
             tools : {
-                type  : 'toolbar',
-                dock  : 'header',
-                cls   : 'po-card-tools',
-                items : {
+                type     : 'toolbar',
+                dock     : 'header',
+                cls      : 'po-card-tools',
+                // The tools wrap where they do not fit (responsive.css), rather than going into a menu
+                overflow : null,
+                items    : {
                     faces  : { type : 'widget', cls : 'po-avatars' },
                     onSite : { type : 'widget', cls : 'po-card-note' },
                     assign : {

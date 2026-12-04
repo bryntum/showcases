@@ -122,6 +122,8 @@ export default class OutcomeStrips extends GanttFeature {
         const
             { plan, measured } = this.outcomes ?? {},
             { scenario }       = this.client,
+            // A phone has room for the names alone (the keys are hidden in strips.css)
+            phone              = this.client.size === 'phone',
             peak               = plan?.capex.reduce((top, quarter) => (quarter.capex > top.capex ? quarter : top)),
             cost               = scenario && plan && costOf(plan, measured),
             key                = (cls, text) => `<span class="po-key ${cls}">${text}</span>`,
@@ -140,11 +142,11 @@ export default class OutcomeStrips extends GanttFeature {
         <div class="po-axis-label">
             <span class="po-axis-row po-axis-row-head">Task</span>
             <span class="po-axis-row po-axis-row-coverage">
-                <b>Population coverage</b>
+                <b>${phone ? 'Coverage' : 'Population coverage'}</b>
                 <span class="po-keys">${coverageKeys}</span>
             </span>
             <span class="po-axis-row po-axis-row-capex">
-                <b>Capex per quarter${cost ? ` <em>+${money(cost.extra)}</em>` : ''}</b>
+                <b>${phone ? 'Capex' : 'Capex per quarter'}${cost ? ` <em>+${money(cost.extra)}</em>` : ''}</b>
                 <span class="po-keys">${capexKeys}</span>
                 <small>${note}</small>
             </span>

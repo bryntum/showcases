@@ -75,6 +75,7 @@
 /* The figures: a value over its label, the answer first and in the brand colour */
 .po-kpis {
     display         : flex;
+    flex            : 1;
     justify-content : flex-end;
     gap             : 1.25rem;
     min-width       : 0;
@@ -108,9 +109,16 @@
 }
 
 .po-main {
+    flex       : 1;
     min-height : 0;
 
     --b-container-padding : 0;
+}
+
+/* The plan takes the room the side column leaves, the grid what the map leaves. In CSS, not the widgets' `flex`,
+   so the stacked layouts can let go of it (responsive.css) */
+.po-plan, .po-side .po-portfolio {
+    flex : 1;
 }
 
 .po-side {

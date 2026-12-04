@@ -55,6 +55,12 @@ export default class SiteGantt extends Gantt {
          */
         plan : null,
 
+        /**
+         * `desktop`, `tablet` or `phone`: a phone keeps the task column alone
+         * @prp {String}
+         */
+        size : 'desktop',
+
         cls                       : 'po-gantt po-site-gantt',
         rowHeight                 : 44,
         barMargin                 : 13,
@@ -131,6 +137,23 @@ export default class SiteGantt extends Gantt {
             renderData.wrapperCls.toggle('po-external', Boolean(taskRecord.external));
         }
     };
+
+    updateSize(size, was) {
+        const
+            me    = this,
+            phone = size === 'phone';
+
+        if (!me.isPainted) {
+            size !== 'desktop' && me.ion({ paint : () => me.updateSize(me.size, 'desktop'), once : true });
+        }
+        else if (was || size !== 'desktop') {
+            // Stacked with the other cards the plan is as tall as its steps, and as wide as its card
+            me.autoHeight = size !== 'desktop';
+            me.width = size === 'desktop' ? null : '100%';
+            me.subGrids.locked.width = phone ? 172 : 352;
+            ['dates', 'done'].forEach(id => me.columns.getById(id).hidden = phone);
+        }
+    }
 
     async updatePlan(plan) {
         if (!plan) {

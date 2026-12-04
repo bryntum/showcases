@@ -3,10 +3,12 @@ import { statusIcon } from '../util/Icons.js';
 import { flag } from '../util/Flags.js';
 import { count, slip } from '../util/Format.js';
 
-// The columns shown at each width of the grid: in the side card, on a phone, and where there is room for all
+// The columns shown at each width of the grid: in the side card, on a phone, on a tablet, and where there is room
+// for all
 export const columnSets = {
     compact : ['id', 'municipality', 'permit', 'history', 'readiness'],
     phone   : ['id', 'municipality', 'permit', 'history', 'readiness'],
+    tablet  : ['id', 'municipality', 'type', 'upgradePath', 'permit', 'crew', 'history', 'readiness'],
     full    : ['id', 'municipality', 'type', 'upgradePath', 'permit', 'backhaul', 'crew', 'history', 'readiness']
 };
 
@@ -56,7 +58,7 @@ export function siteColumns({ crewAvatars }) {
             headerName   : 'Municipality',
             flex         : 1,
             minWidth     : 84,
-            cellRenderer : ({ data, value, context }) => (context.columnSet === 'full' ? flag(data.country) : '') + text(value)
+            cellRenderer : ({ data, value, context }) => (['full', 'tablet'].includes(context.columnSet) ? flag(data.country) : '') + text(value)
         },
         { colId : 'type', field : 'type', headerName : 'Type', width : 96 },
         {

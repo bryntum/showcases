@@ -45,10 +45,22 @@ export default class SitePortfolio extends Panel {
         slips : null,
 
         /**
-         * `compact`, `phone` or `full`: the columns shown (grid/SiteColumns.js)
+         * `compact`, `phone`, `tablet` or `full`: the columns shown (grid/SiteColumns.js)
          * @prp {String}
          */
         columnSet : 'compact',
+
+        /**
+         * The rows' height in px; `null` for the theme's (grid/AgGridSetup.js). Taller on a touch screen
+         * @prp {Number|null}
+         */
+        rowHeight : null,
+
+        /**
+         * The grid of every site, not the side card's: several sites can be selected
+         * @config {Boolean}
+         */
+        everySite : false,
 
         /**
          * The id of the site selected from the start
@@ -67,10 +79,12 @@ export default class SitePortfolio extends Panel {
 
         strips : {
             tools : {
-                type  : 'toolbar',
-                dock  : 'header',
-                cls   : 'po-card-tools',
-                items : {
+                type     : 'toolbar',
+                dock     : 'header',
+                cls      : 'po-card-tools',
+                // The tools wrap where they do not fit (responsive.css), rather than going into a menu
+                overflow : null,
+                items    : {
                     // In a scenario: only the sites it moves, with their number
                     affected : {
                         type       : 'button',
@@ -115,6 +129,7 @@ export default class SitePortfolio extends Panel {
             theme                   : agTheme,
             rowData                 : sites,
             context,
+            rowHeight               : me.rowHeight ?? undefined,
             getRowId                : ({ data }) => data.id,
             columnDefs              : siteColumns({ crewAvatars : crew => me.crewAvatars(crew) }),
             defaultColDef           : { sortable : true, resizable : false, suppressMovable : true },
@@ -123,10 +138,7 @@ export default class SitePortfolio extends Panel {
             groupRowRendererParams  : { innerRenderer : renderGroup, suppressCount : true },
             isGroupOpenByDefault    : ({ rowNode }) => me.openGroups.has(rowNode.key),
             suppressAggFuncInHeader : true,
-            // One site at a time in the side card; with every column shown, any number by their checkboxes
-            rowSelection            : me.columnSet === 'full' ?
-                { mode : 'multiRow', checkboxes : true, headerCheckbox : false, enableClickSelection : true } :
-                { mode : 'singleRow', checkboxes : false, enableClickSelection : true },
+            rowSelection            : me.selection(),
             isExternalFilterPresent : () => Boolean(me.filter?.wave || me.filter?.region || me.slips),
             doesExternalFilterPass  : ({ data }) => me.passes(data),
             onSelectionChanged      : () => me.onSelectionChanged(),
@@ -188,12 +200,29 @@ export default class SitePortfolio extends Panel {
             context.slips = slips;
             gridApi.setColumnsVisible(['slip'], Boolean(slips));
             // The permit keeps its icon and makes room for the slip
-            gridApi.setColumnWidths([{ key : 'permit', newWidth : slips ? 36 : 98 }]);
+            gridApi.setColumnWidths([{ key : 'permit', newWidth : slips || this.columnSet === 'phone' ? 36 : 98 }]);
             gridApi.onFilterChanged();
             // The group rows name the slip
             gridApi.refreshCells({ force : true });
             gridApi.redrawRows();
         }
+    }
+
+    updateRowHeight(rowHeight) {
+        const { gridApi } = this;
+
+        if (gridApi) {
+            gridApi.setGridOption('rowHeight', rowHeight ?? undefined);
+            gridApi.resetRowHeights();
+        }
+    }
+
+    // One site at a time in the side card; in the grid of every site any number, by their checkboxes where there is
+    // room for them
+    selection() {
+        return this.everySite ?
+            { mode : 'multiRow', checkboxes : this.columnSet !== 'phone', headerCheckbox : false, enableClickSelection : true } :
+            { mode : 'singleRow', checkboxes : false, enableClickSelection : true };
     }
 
     updateColumnSet() {
@@ -207,8 +236,11 @@ export default class SitePortfolio extends Panel {
             const shown = columnSets[columnSet];
 
             context.columnSet = columnSet;
+            gridApi.setGridOption('rowSelection', this.selection());
             gridApi.setColumnsVisible(shown, true);
             gridApi.setColumnsVisible(columnSets.full.filter(column => !shown.includes(column)), false);
+            // On a phone the permit is its icon alone
+            gridApi.setColumnWidths([{ key : 'permit', newWidth : columnSet === 'phone' || context.slips ? 36 : 98 }]);
             gridApi.refreshCells({ force : true });
         }
     }
