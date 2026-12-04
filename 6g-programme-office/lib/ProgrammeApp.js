@@ -1,4 +1,4 @@
-import { DateHelper, Panel, Responsive, StringHelper, Toast } from '@bryntum/core-enterprise';
+import { Container, DateHelper, Responsive, StringHelper, Toast } from '@bryntum/core-enterprise';
 import ProgrammeTask from './model/ProgrammeTask.js';
 import { costOf, outcomeOf } from './model/Programme.js';
 import { dayMs } from './model/Outcomes.js';
@@ -26,9 +26,10 @@ const
  *
  * Learn more:
  * https://bryntum.com/docs/api/Gantt/model/ProjectModel#event-dataReady
- * https://bryntum.com/docs/api/Core/widget/Panel
+ * https://bryntum.com/docs/api/Core/widget/Container
+ * https://bryntum.com/docs/api/Core/widget/mixin/Responsive
  */
-export default class ProgrammeApp extends Panel.mixin(Responsive) {
+export default class ProgrammeApp extends Container.mixin(Responsive) {
     static $name = 'ProgrammeApp';
 
     static type = 'programmeapp';
@@ -64,9 +65,8 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
             '*'    : { size : 'desktop' }
         },
 
-        cls     : 'po-app',
-        bodyCls : 'po-app-body',
-        layout  : 'vbox'
+        cls    : 'po-app',
+        layout : 'vbox'
     };
 
     construct(config) {

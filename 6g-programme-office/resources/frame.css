@@ -1,11 +1,9 @@
-/* The frame of the app (ProgrammeApp.js): the tinted panel, the top strip with the key figures (KpiStrip.js) and the
+/* The frame of the app (ProgrammeApp.js): the tinted frame, the top strip with the key figures (KpiStrip.js) and the
  * cards, plus the inline SVG icons (util/Icons.js) */
 
-.po-app.b-panel {
+.po-app.b-container {
     --b-primary               : var(--po-brand);
-    --b-panel-background      : var(--po-panel);
-    --b-panel-padding         : 0.875rem;
-    --b-panel-gap             : var(--po-gap);
+    --b-container-padding     : 0.875rem;
     --b-container-gap         : var(--po-gap);
     --b-widget-border-radius  : var(--po-radius-control);
     /* The shell frames the app with this radius (shared/shell.css) */
@@ -34,8 +32,9 @@ body {
     }
 }
 
-.po-app-body {
-    gap : var(--po-gap);
+/* The app's padding is its own: what is in it starts from none */
+.po-app > * {
+    --b-container-padding : 0;
 }
 
 /* The top strip: no card, the title, the view and scenario pickers, then the figures at the end */

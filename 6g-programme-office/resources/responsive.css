@@ -132,7 +132,7 @@
 
 /* A phone: one column, the answer first */
 .po-app.po-phone {
-    --b-panel-padding : 0.5rem;
+    --b-container-padding : 0.5rem;
 
     .po-top {
         --b-container-gap : 0.625rem;
