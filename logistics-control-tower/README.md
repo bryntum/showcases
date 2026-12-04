@@ -55,17 +55,8 @@ To run it locally, see the [root README](../README.md#running-locally).
 ## AG Grid Enterprise
 
 AG Grid Enterprise is a separately licensed third-party library, not part of Bryntum. If you use it in your own app,
-review [its licensing terms](https://www.ag-grid.com/license-pricing/). The showcase reads the key at build time from
-the `VITE_AG_LICENSE_KEY` environment variable, for example from a `.env.local` file at the repository root, which git
-ignores:
-
-```shell
-VITE_AG_LICENSE_KEY=<your AG Grid licence key>
-```
-
-Without a key AG Grid runs unlicensed: it shows its watermark and logs a licence notice in the console. The Playwright
-tests always run without it, and tolerate that notice only. Vite inlines the key into the build, so a build made with
-it holds the key: do not publish one.
+review [its licensing terms](https://www.ag-grid.com/license-pricing/). Without a licence key it runs with a watermark
+and a notice in the console.
 
 The sparklines are drawn by AG Charts Community (`ag-charts-community`), MIT licensed.
 
