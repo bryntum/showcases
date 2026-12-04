@@ -99,9 +99,11 @@
         }
     }
 
+    /* On the critical path a gate takes the colour, not the bars' ring: its outline stays as light as the others' */
     &.b-critical .b-milestone {
         --b-sch-event-border-color : var(--po-critical);
         --b-sch-event-color        : var(--po-critical);
+        --b-gantt-task-box-shadow  : none;
     }
 
     /* The done part of a bar is its workstream's colour, solid. The bar sets its own tint, so it is set on it */

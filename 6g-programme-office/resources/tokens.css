@@ -7,7 +7,7 @@
        lift the panel to the cards' own tone */
     --po-page          : light-dark(var(--b-neutral-97), #0f1216);
     --po-panel         : light-dark(rgb(222 229 239 / 62%), rgb(16 19 23 / 55%));
-    --po-panel-border  : light-dark(rgb(255 255 255 / 95%), rgb(255 255 255 / 7%));
+    --po-panel-border  : transparent;
     --po-surface       : light-dark(#fff, #1e232a);
     --po-surface-2     : light-dark(#f5f7fa, #22272e);
     --po-surface-3     : light-dark(#eaf0f7, #2b323b);
