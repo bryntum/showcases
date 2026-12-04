@@ -61,6 +61,13 @@ export default class ProgrammeGantt extends Gantt {
         scenario : false,
 
         /**
+         * The gate at risk that can be moved pulses, to say where the what-if starts. From the start for a few
+         * seconds (resources/plan.css), or until the gate is pointed at or pressed
+         * @prp {Boolean}
+         */
+        nudge : true,
+
+        /**
          * The outcome of the plan and of the plan it is measured against, `{ plan, measured }` (Programme.js)
          * @prp {Object}
          */
@@ -135,6 +142,22 @@ export default class ProgrammeGantt extends Gantt {
         });
 
         me.tip = new TaskTip(me);
+        // The pulse has run its course, or its gate has been found
+        me.element.addEventListener('animationend', ({ animationName }) => animationName === 'po-nudge' && (me.nudge = false));
+        me.on({
+            taskMouseOver : ({ taskRecord }) => me.isNudged(taskRecord) && (me.nudge = false),
+            taskClick     : ({ taskRecord }) => me.isNudged(taskRecord) && (me.nudge = false),
+            scenarioOpen  : () => me.nudge = false
+        });
+    }
+
+    updateNudge(nudge) {
+        this.element.classList.toggle('po-nudging', nudge);
+    }
+
+    // The gate the what-if is about: one that can be moved and is at risk
+    isNudged(task) {
+        return task.status === 'risk' && this.features.scenario.canMove(task);
     }
 
     doDestroy() {
@@ -248,6 +271,7 @@ export default class ProgrammeGantt extends Gantt {
         }
 
         renderData.wrapperCls.toggle('po-external', Boolean(taskRecord.external));
+        renderData.wrapperCls.toggle('po-nudge', this.isNudged(taskRecord));
         // In a scenario what moved stands out, the rest steps back
         renderData.wrapperCls.toggle('po-unmoved', this.scenario && !taskRecord.slipDays);
         renderData.wrapperCls.toggle('po-moved', this.scenario && Boolean(taskRecord.slipDays));

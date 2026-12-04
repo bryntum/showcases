@@ -382,3 +382,34 @@
 .po-gantt .b-sch-dependency.b-critical {
     stroke-width : 1px;
 }
+
+/* The gate the what-if starts at pulses for some seconds after the start (ProgrammeGantt#nudge): a ring of the late
+ * colour growing out of the diamond. Not where motion is not wanted */
+@keyframes po-nudge {
+    from {
+        opacity : 0.45;
+        scale   : 0.4;
+    }
+
+    to {
+        opacity : 0;
+        scale   : 1;
+    }
+}
+
+@media (prefers-reduced-motion : no-preference) {
+    .po-gantt.po-nudging .po-nudge::after {
+        content        : '';
+        position       : absolute;
+        inset-block    : 50% auto;
+        inset-inline   : 0 auto;
+        width          : 2.75rem;
+        aspect-ratio   : 1;
+        margin         : -1.375rem;
+        border-radius  : 50%;
+        background     : var(--po-late);
+        opacity        : 0;
+        pointer-events : none;
+        animation      : po-nudge 1.6s ease-out 0.8s 5;
+    }
+}
