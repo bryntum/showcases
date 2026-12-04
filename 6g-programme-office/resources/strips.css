@@ -5,8 +5,14 @@
    sets a header row's height, the rows share the header's evenly */
 .po-gantt .b-sch-header-row {
     &.b-sch-header-row-0 { flex : 0 0 20px; }
-    &.b-sch-header-row-1 { flex : 0 0 18px; --b-horizontal-time-axis-border-width : 0; }
-    &.b-sch-header-row-2 { flex : 0 0 var(--po-axis-coverage); }
+    /* The quarters stand unruled, on the line that ends the dates over the two strips */
+    &.b-sch-header-row-1 {
+        flex             : 0 0 18px;
+        border-block-end : 1px solid var(--po-border);
+
+        --b-horizontal-time-axis-border-width : 0;
+    }
+    &.b-sch-header-row-2 { flex : 0 0 var(--po-axis-coverage); border-block-end : 1px solid var(--po-line); }
     &.b-sch-header-row-3 { flex : 0 0 var(--po-axis-capex); }
 }
 
@@ -147,4 +153,20 @@
 
 .po-gantt .b-grid-header[data-column-id='done'] {
     padding-inline-end : 0.875rem;
+}
+
+/* The columns' names are a slim header of their own, ruled off like the dates beside them, and the strips' names
+   run under it across the columns. A column's header is one cell as tall as the dates and the strips, so the cells
+   are see-through and unruled, and the two lines (under the names, between the strips) are drawn behind them */
+.po-gantt .b-grid-headers-locked {
+    background :
+        linear-gradient(var(--po-border), var(--po-border)) 0 calc(var(--po-axis-dates) - 1px) / 100% 1px no-repeat,
+        linear-gradient(var(--po-line), var(--po-line)) 0 calc(var(--po-axis-dates) + var(--po-axis-coverage) - 1px) / 100% 1px no-repeat,
+        var(--po-surface);
+
+    .b-grid-header {
+        border-inline-end-color : transparent;
+
+        --b-grid-header-background : transparent;
+    }
 }

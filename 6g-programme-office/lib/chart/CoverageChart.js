@@ -59,7 +59,14 @@ export default class CoverageChart extends HostedChart {
             lost   = scenario && plan.coverage.map(({ time, coverage }, index) => ({
                 time, low : coverage, high : Math.max(coverage, measured.coverage[index].coverage)
             })),
-            accent = scenario ? c.late : c.plan;
+            accent = scenario ? c.late : c.plan,
+            // A plumb line from under the target's name, which is drawn over its end, down to the foot of the strip
+            drop   = (time, above = 0) => ({
+                data        : [{ time, coverage : 0 }, { time, coverage : coverageTarget + above }],
+                yKey        : 'coverage',
+                strokeWidth : 1,
+                tooltip     : off
+            });
 
         return {
             padding    : 0,
@@ -108,6 +115,9 @@ export default class CoverageChart extends HostedChart {
                     strokeWidth : 2.5,
                     tooltip     : off
                 },
+                // The 50% lines of the task rows, carried up to their markers: from under the name, not through it
+                was && { ...series, ...drop(measured.fifty), stroke : c.muted, lineDash : [3, 3] },
+                target && { ...series, ...drop(plan.fifty, top * 0.12), stroke : scenario ? c.late : c.plan },
                 was && {
                     ...series,
                     data        : was,

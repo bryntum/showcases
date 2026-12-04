@@ -178,6 +178,8 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
                         cls       : 'po-scenarios',
                         ariaLabel : 'Scenario',
                         editable  : false,
+                        // With the plan of record alone there is nothing to pick: shown once a scenario is kept
+                        hidden    : true,
                         items     : [{ value : 'plan', text : 'Plan of record' }],
                         value     : 'plan',
                         onSelect  : 'up.onScenarioPick'
@@ -434,6 +436,7 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
 
         (this.kept ??= new Map()).set(value, moves);
         scenarios.store.add({ value, text });
+        scenarios.hidden = false;
         Toast.show(`Saved as “${text}”. The plan of record is unchanged.`);
     }
 

@@ -267,7 +267,8 @@
 
     &.po-line-status {
         --b-time-range-line-color             : color-mix(in srgb, var(--po-ink) 55%, transparent);
-        --b-time-range-line-header-background : var(--po-ink);
+        --b-time-range-line-header-background : var(--po-status-tab);
+        --b-time-range-color                  : var(--po-on-status-tab);
     }
 
     &.po-line-fifty {

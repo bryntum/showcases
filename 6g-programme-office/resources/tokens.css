@@ -53,6 +53,9 @@
 
     /* Scenario mode: ink reversed */
     --po-ink    : light-dark(#15181d, #eef0f3);
+    /* The status date's tab: ink in light; in dark a raised surface, never light on dark */
+    --po-status-tab    : light-dark(#15181d, #3a424d);
+    --po-on-status-tab : light-dark(#fff, #eef0f3);
     --po-on-ink : light-dark(#fff, #15181d);
     /* The late colour on the ink: lighter on the dark bar of light mode, darker on the light bar of dark mode */
     /* A scenario's bar: a deep navy of the brand's hue in light, never black on the pale page; in dark a raised
@@ -78,7 +81,7 @@
     --po-control     : 2rem;
     /* The plan's header: the years and quarters, then the two strips (strips.css) */
     --po-axis-dates    : 38px;
-    --po-axis-coverage : 74px;
+    --po-axis-coverage : 96px;
     --po-axis-capex    : 58px;
 
     --po-size-xs   : 0.6875rem;

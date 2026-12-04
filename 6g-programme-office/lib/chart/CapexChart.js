@@ -1,4 +1,4 @@
-import HostedChart, { bare, off, planAxis } from './HostedChart.js';
+import HostedChart, { bare, fiftyLines, off, planAxis } from './HostedChart.js';
 import { money } from '../util/Format.js';
 
 const
@@ -25,6 +25,8 @@ export default class CapexChart extends HostedChart {
         actual   : '--po-ws-core',
         forecast : '--po-capex-forecast',
         scenario : '--po-brand',
+        plan     : '--po-brand',
+        late     : '--po-late',
         planned  : '--po-text-2',
         muted    : '--po-text-3'
     };
@@ -84,7 +86,7 @@ export default class CapexChart extends HostedChart {
                 }
             ].filter(Boolean),
             axes : {
-                x : planAxis(this.element, span),
+                x : planAxis(this.element, span, fiftyLines({ plan, measured, scenario }, c)),
                 // A third of headroom, for the note the header draws over the bars
                 y : { ...bare, position : 'left', min : 0, max : peak * 1.45, gridLine : off }
             }
