@@ -18,6 +18,19 @@
 </head>
 
 <body>
+    <!-- WORKAROUND: the dependency lines' arrowheads. Each Gantt defines the markers under the same ids, and a url(#id)
+         resolves to the first one in the document: the programme plan's, which is not rendered while another view
+         is shown, so the site plan's lines lost their arrowheads. These copies come first and are always rendered -->
+    <svg class="po-markers" width="0" height="0" aria-hidden="true" focusable="false">
+        <defs>
+            <marker id="arrowEnd" markerWidth="11" markerHeight="11" refX="8.5" refY="3" viewBox="0 0 9 6" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+                <path d="M3,0 L3,6 L9,3 z" fill="context-stroke"></path>
+            </marker>
+            <marker id="arrowEndCritical" markerWidth="11" markerHeight="11" refX="8.5" refY="3" viewBox="0 0 9 6" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+                <path d="M3,0 L3,6 L9,3 z" fill="context-stroke"></path>
+            </marker>
+        </defs>
+    </svg>
     <script type="module" src="./app.js"></script>
 </body>
 

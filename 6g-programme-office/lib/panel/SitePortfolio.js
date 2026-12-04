@@ -3,6 +3,7 @@ import { createGrid } from 'ag-grid-community';
 import { agTheme } from '../grid/AgGridSetup.js';
 import { columnSets, permitFull, permitIcon, renderGroup, setSparklineColors, siteColumns } from '../grid/SiteColumns.js';
 import { cssColor } from '../chart/HostedChart.js';
+import { face } from '../util/Faces.js';
 import { count } from '../util/Format.js';
 
 /**
@@ -308,11 +309,9 @@ export default class SitePortfolio extends Panel {
 
         return DomHelper.createElement({
             class    : 'po-avatars',
-            children : members.map(id => {
-                const person = people.find(candidate => candidate.id === id);
-
-                return me.avatars.getResourceAvatar({ initials : id, color : person?.color, alt : person?.name });
-            })
+            children : members
+                .map(id => people.find(person => person.id === id) ?? { id })
+                .map(person => me.avatars.getResourceAvatar(face(person)))
         });
     }
 

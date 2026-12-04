@@ -1,4 +1,5 @@
 import { AvatarRendering, DateHelper, DomHelper, Panel, StringHelper } from '@bryntum/core-enterprise';
+import { face } from '../util/Faces.js';
 
 const
     // What each place in a crew does, and what it is certified for
@@ -106,7 +107,7 @@ export default class CrewCard extends Panel {
             me        = this,
             { faces, onSite, members, scheduleTitle, visits } = me.widgetMap,
             avatars   = me.avatars ??= new AvatarRendering({ element : me.element }),
-            avatar    = ({ id, color, name }) => avatars.getResourceAvatar({ initials : id, color, alt : name }),
+            avatar    = person => avatars.getResourceAvatar(face(person)),
             own       = crew.visits.find(visit => visit.own);
 
         me.title = `Crew ${crew.id}`;

@@ -72,4 +72,5 @@ notice in the console.
 The region boundaries in `data/nordic-regions.json` are made with [Natural Earth](https://www.naturalearthdata.com),
 free vector map data in the public domain. The icons are [Phosphor Icons](https://phosphoricons.com) (MIT), from
 `@phosphor-icons/core`. Site ids are set in [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (SIL OFL 1.1), from
-`@fontsource-variable/jetbrains-mono`.
+`@fontsource-variable/jetbrains-mono`. The crews' photos are the ones of Bryntum's own examples, from
+[randomuser.me](https://randomuser.me/photos).

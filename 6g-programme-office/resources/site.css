@@ -200,8 +200,14 @@
         font-variant-numeric : tabular-nums;
     }
 
-    /* The titles start where their cells' text does; no variable pads one header */
-    .b-grid-header {
+    /* The header is the dates alone, ruled off by its cells: not the line the plan draws under its columns' names */
+    .b-grid-headers-locked {
+        background : var(--po-surface);
+    }
+
+    /* The columns' titles start where their cells' text does (not the time axis, which keeps to its ticks); no
+       variable pads one header */
+    .b-grid-header:not(.b-sch-time-axis-column) {
         padding-inline : 0.5em;
 
         &[data-column-id='name'] {
