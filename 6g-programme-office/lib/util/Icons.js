@@ -46,3 +46,12 @@ export function statusIcon(status) {
 
     return icon(name, `po-status po-status-${status}`, label);
 }
+
+/**
+ * A status in words
+ * @param {String} status
+ * @returns {String}
+ */
+export function statusLabel(status) {
+    return (statuses[status] ?? statuses.ok).label;
+}

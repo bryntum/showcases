@@ -118,10 +118,13 @@ export default class SiteGantt extends Gantt {
                 before : { renderer : ({ taskRecord }) => (taskRecord.milestone ? taskRecord.note : '') }
             },
             percentBar  : { allowResize : false },
+            // The frame of the programme plan's tooltips (resources/tips.css): the step and when it is
             taskTooltip : {
-                template : ({ taskRecord }) => StringHelper.xss`<div class="po-tip"><b>${taskRecord.name}</b>
-                    <dl><dt>${taskRecord.milestone ? 'Date' : 'Dates'}</dt><dd>${taskRecord.milestone ?
-                    dayDate(taskRecord.startDate) : `${dayDate(taskRecord.startDate)} – ${dayDate(taskRecord.endDate)}`}</dd></dl></div>`
+                cls         : 'po-task-tip',
+                textContent : false,
+                template    : ({ taskRecord }) => StringHelper.xss`<div class="po-tip"><div class="po-tip-name">${taskRecord.name}</div>
+                    <div class="po-tip-when"><strong>${taskRecord.milestone ? dayDate(taskRecord.startDate) :
+                    `${dayDate(taskRecord.startDate)} – ${dayDate(taskRecord.endDate)}`}</strong></div></div>`
             },
             cellMenu           : false,
             headerMenu         : false,

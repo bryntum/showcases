@@ -37,6 +37,9 @@ To run it locally, see the [getting started guide](../CONTRIBUTING.md).
 * **Charts in the time axis.** Two extra header rows of the view preset host AG Charts on the plan's own time scale,
   so a date is the same x everywhere. A custom feature, `lib/feature/OutcomeStrips.js`
 * **Baselines, the critical path and non-working time** as the features draw them, styled through CSS variables
+* **Tooltips that say why a task matters.** The task tooltip and the drag tooltip read the engine: the slack as a
+  line to the date it runs out, what a critical gate holds up, the months a seasonal calendar works in, and on a
+  moved gate what the scenario costs. `lib/plan/TaskTip.js`
 * **Bryntum and AG side by side.** A Bryntum Panel hosts AG Grid; a selection in one narrows the other
 * **A second Gantt from a template**, read-only, for one site
 * **Light and dark, desktop, tablet and phone.** Below 1160px the cards stack and the rows grow; below 700px the plan
@@ -49,6 +52,7 @@ To run it locally, see the [getting started guide](../CONTRIBUTING.md).
 | The app: the views, the top strip, the responsive sizes | `lib/ProgrammeApp.js` |
 | The plan's data: tasks, dependencies, calendars | `data/programme.json`, `lib/model/ProgrammeTask.js` |
 | The Gantt, its columns | `lib/plan/ProgrammeGantt.js`, `lib/plan/PlanColumns.js` |
+| The plan's tooltips | `lib/plan/TaskTip.js`, `resources/tips.css` |
 | The what-if scenario | `lib/feature/Scenario.js`, `lib/ScenarioBar.js` |
 | The charts in the time axis | `lib/feature/OutcomeStrips.js`, `lib/chart/CoverageChart.js`, `lib/chart/CapexChart.js` |
 | Coverage and capex worked out from the plan's dates | `lib/model/Programme.js`, `lib/model/Outcomes.js` |
