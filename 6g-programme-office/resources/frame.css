@@ -273,7 +273,7 @@ body {
 /* The top strip of a scenario (ScenarioBar.js): ink reversed, so it is not taken for the plan */
 .po-scenario-bar {
     align-items   : center;
-    min-height    : 3.625rem;
+    min-height    : 3.25rem;
     border-radius : var(--po-radius-card);
     background    : var(--po-scenario);
     color         : var(--po-on-scenario);
@@ -303,7 +303,9 @@ body {
         }
     }
 
+    /* In CSS, not the widget's `flex`: the figures take a line of their own where the bar wraps (responsive.css) */
     .po-kpis {
+        flex            : 1;
         justify-content : flex-start;
         gap             : 0;
     }

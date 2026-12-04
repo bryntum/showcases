@@ -53,9 +53,9 @@ export default class EnergyChart extends HostedChart {
                     position          : 'left',
                     line              : off,
                     label             : { color : c.ink, fontSize : 11, fontWeight : 600 },
-                    paddingInner      : 0.2,
+                    paddingInner      : 0.12,
                     paddingOuter      : 0.05,
-                    groupPaddingInner : 0.12
+                    groupPaddingInner : 0.06
                 },
                 y : { type : 'number', position : 'bottom', label : off, line : off, gridLine : off }
             },

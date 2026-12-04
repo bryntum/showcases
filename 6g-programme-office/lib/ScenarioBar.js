@@ -29,7 +29,7 @@ export default class ScenarioBar extends Container {
         items : {
             mark  : { type : 'widget', cls : 'po-scenario-mark', html : icon('flask') },
             title : { type : 'widget', cls : 'po-title' },
-            kpis  : { type : 'kpistrip', flex : 1 },
+            kpis  : { type : 'kpistrip' },
             undo  : {
                 type      : 'button',
                 cls       : 'po-scenario-undo',

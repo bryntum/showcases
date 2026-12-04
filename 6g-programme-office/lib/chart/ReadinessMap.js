@@ -127,13 +127,25 @@ export default class ReadinessMap extends HostedChart {
                     data          : [{ name : 'Arctic Circle' }],
                     idKey         : 'name',
                     topologyIdKey : 'name',
-                    labelKey      : 'name',
                     stroke        : c.muted,
                     strokeWidth   : 1,
                     lineDash      : [3, 3],
-                    label         : { color : c.muted, fontSize : 10 },
                     tooltip       : off,
                     showInLegend  : false
+                },
+                // The line's name, over its western end and clear of the land: an unseen marker carrying a label
+                {
+                    type         : 'map-marker',
+                    data         : [{ name : 'Arctic Circle', lat : 66.56, lon : 9.5 }],
+                    latitudeKey  : 'lat',
+                    longitudeKey : 'lon',
+                    labelKey     : 'name',
+                    size         : 1,
+                    fillOpacity  : 0,
+                    strokeWidth  : 0,
+                    label        : { color : c.muted, fontSize : 10, placement : 'top', spacing : 1 },
+                    tooltip      : off,
+                    showInLegend : false
                 },
                 {
                     type         : 'map-marker',

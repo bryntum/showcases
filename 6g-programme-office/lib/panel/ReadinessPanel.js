@@ -85,7 +85,6 @@ export default class ReadinessPanel extends Panel {
                         type   : 'container',
                         cls    : 'po-map-key',
                         layout : 'vbox',
-                        width  : '13.5em',
                         items  : {
                             // The key of the map's colours, the scale of the countries' bars under it too
                             ramp : {

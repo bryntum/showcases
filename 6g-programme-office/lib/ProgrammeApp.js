@@ -1,4 +1,4 @@
-import { DateHelper, Panel, Responsive, Toast } from '@bryntum/core-enterprise';
+import { DateHelper, Panel, Responsive, StringHelper, Toast } from '@bryntum/core-enterprise';
 import ProgrammeTask from './model/ProgrammeTask.js';
 import { costOf, outcomeOf } from './model/Programme.js';
 import { dayMs } from './model/Outcomes.js';
@@ -86,6 +86,9 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
 
         // The waves' rows name their sites
         project.taskStore.forEach(task => task.wave && task.set('sites', byWave[task.wave].sites));
+        // "6 gates · 5 workstreams · 4 waves": the groups by the last word of their names
+        me.parts.summary.html = project.taskStore.rootNode.children
+            .map(group => `${group.children.length} ${group.name.split(' ').pop().toLowerCase()}`).join(' · ');
 
         // Picking a wave in the plan narrows the grid to it and outlines its regions; a region on the map narrows
         // the grid to it
@@ -244,7 +247,9 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
                             // The tools wrap where they do not fit (responsive.css), rather than going into a menu
                             overflow : null,
                             items    : {
-                                whatIf : {
+                                // What the plan is made of; it takes the room, so the tools are at the far end
+                                summary : { type : 'widget', cls : 'po-card-note' },
+                                whatIf  : {
                                     type      : 'button',
                                     cls       : 'po-chip',
                                     text      : whatIfText,
@@ -258,11 +263,10 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
                                     type   : 'widget',
                                     cls    : 'po-card-note',
                                     hidden : true,
-                                    html   : 'Baselines show the plan of record'
+                                    html   : 'Baselines: plan of record'
                                 },
-                                moves  : { type : 'widget', cls : 'po-late-note', hidden : true },
-                                spacer : '->',
-                                zoom   : {
+                                moves : { type : 'widget', cls : 'po-late-note', hidden : true },
+                                zoom  : {
                                     type        : 'buttongroup',
                                     cls         : 'po-segments',
                                     rendition   : 'padded',
@@ -382,7 +386,7 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
         const
             me                                      = this,
             { top, scenarioBar, plan, readiness, portfolio, scenarios } = me.parts,
-            { whatIf, record, moves }               = plan.widgetMap,
+            { whatIf, summary, record, moves }      = plan.widgetMap,
             tag                                     = open ? '<span class="po-tag">Scenario</span>' : '';
 
         top.hidden = open;
@@ -393,7 +397,7 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
         plan.title = `Programme plan${tag}`;
         readiness.title = `Regional readiness${tag}`;
         portfolio.title = `Site portfolio${tag}`;
-        whatIf.hidden = open;
+        whatIf.hidden = summary.hidden = open;
         record.hidden = moves.hidden = !open;
 
         if (!open) {
@@ -452,7 +456,8 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
      */
     showScenario(plan, measured, tasks) {
         const
-            { gantt, scenarioBar, plan : planCard, readiness, portfolio } = this.parts,
+            me     = this,
+            { gantt, scenarioBar, plan : planCard, readiness, portfolio } = me.parts,
             cost   = costOf(plan, measured),
             gates  = gantt.features.scenario.moves,
             moved  = tasks.filter(task => task.slipDays),
@@ -478,7 +483,16 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
                 { id : 'later', value : money(cost.later), label : `Moves into ${cost.laterFrom}–${cost.laterTo % 100}` }
             ]
         };
-        planCard.widgetMap.moves.html = `${icon('clock')}${moved.length} of ${tasks.length} tasks move`;
+        // The engine's critical path in the scenario, against the plan of record's: where it ends now, if it changed
+        const
+            { recordCritical } = me,
+            critical  = tasks.filter(task => task.critical),
+            unchanged = critical.length === recordCritical.size && critical.every(task => recordCritical.has(task.id)),
+            path      = unchanged ? 'critical path unchanged' :
+                `critical path now ${critical.at(-1)?.name.split(' · ')[0] ?? 'gone'}`;
+
+        planCard.widgetMap.moves.html = icon('clock') +
+            StringHelper.xss`${moved.length} of ${tasks.length} tasks move<span class="po-note-more"> · ${path}</span>`;
         readiness.lost = {
             waves : lost.map(wave => wave.wave),
             sites : lost.reduce((sum, wave) => sum + wave.sites, 0)
@@ -517,6 +531,9 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
         await me.parts.gantt.project.commitAsync();
         await me.onPlanReady();
         // The time axis is there now: the plan takes the size the app has (updateSize)
+        // The plan of record's critical path, to tell whether a scenario changes it
+        me.recordCritical = new Set(me.parts.gantt.taskStore.allRecords.filter(task => task.isLeaf && task.critical)
+            .map(task => task.id));
         me.started = true;
         me.parts.gantt.size = me.size ?? 'desktop';
     }

@@ -10,6 +10,7 @@
 }
 
 .po-card-count {
+    flex        : none;
     white-space : nowrap;
     margin-inline-end : auto;
     color             : var(--po-text-2);
@@ -35,6 +36,8 @@
 
 .po-map-key {
     align-self : center;
+    /* In CSS, not the widget's `width`: under the map it takes the card's width (responsive.css) */
+    width      : 13.5em;
 
     --b-container-padding : 0;
     --b-container-gap     : 0.375em;
@@ -142,8 +145,14 @@
     --b-text-field-background : var(--po-surface-2);
 }
 
+/* "Open site" is a soft pill, the way out to the site's own view */
 .po-open-site.b-button {
+    border        : 0;
+    border-radius : var(--po-radius-button);
+
     --b-button-height      : 2rem;
+    --b-button-background  : var(--po-surface-2);
+    --b-button-color       : var(--po-text);
     --b-button-font-weight : 600;
 }
 
@@ -169,6 +178,7 @@
     .po-permit, .po-crew-cell {
         display     : flex;
         align-items : center;
+        height      : 100%;
         gap         : 0.5em;
     }
 

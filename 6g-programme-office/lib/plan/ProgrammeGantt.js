@@ -13,7 +13,7 @@ const
     // By the size of the app (ProgrammeApp#size): the rows, the bars' margin, the locked columns' width and the columns
     // that give way. A touch screen gets taller rows; a phone keeps the task alone
     sizes   = {
-        desktop : { rowHeight : 26, barMargin : 6, locked : 336, hidden : [] },
+        desktop : { rowHeight : 26, barMargin : 6, locked : 354, hidden : [] },
         tablet  : { rowHeight : 32, barMargin : 9, locked : 296, hidden : ['owner'] },
         phone   : { rowHeight : 34, barMargin : 10, locked : 166, hidden : ['owner', 'done'] }
     },
@@ -90,7 +90,7 @@ export default class ProgrammeGantt extends Gantt {
         readOnly                  : false,
 
         subGridConfigs : {
-            locked : { width : 336 }
+            locked : { width : 354 }
         },
 
         features : {

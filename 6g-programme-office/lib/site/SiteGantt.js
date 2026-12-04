@@ -99,7 +99,7 @@ export default class SiteGantt extends Gantt {
                 renderer    : ({ record }) => statusIcon(record.health) +
                     StringHelper.xss`<span class="po-task-name">${record.name}</span>`
             },
-            { id : 'dates', text : 'Dates', width : 116, sortable : false, renderer : ({ record }) => (record.startDate && record.endDate ? span(record) : '') },
+            { id : 'dates', text : 'Dates', width : 134, sortable : false, renderer : ({ record }) => (record.startDate && record.endDate ? span(record) : '') },
             {
                 type     : 'percentdone',
                 id       : 'done',

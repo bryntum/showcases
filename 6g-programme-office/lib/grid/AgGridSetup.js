@@ -77,7 +77,7 @@ export const agTheme = themeQuartz.withParams({
     rowHeight                       : 32,
     headerHeight                    : 36,
     spacing                         : 6,
-    cellHorizontalPadding           : 10,
+    cellHorizontalPadding           : 8,
     wrapperBorder                   : false,
     wrapperBorderRadius             : 0,
     borderRadius                    : 4,

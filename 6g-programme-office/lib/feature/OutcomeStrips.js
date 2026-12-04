@@ -5,8 +5,6 @@ import CapexChart from '../chart/CapexChart.js';
 import { costOf } from '../model/Programme.js';
 import { money } from '../util/Format.js';
 
-const quarterOf = time => `Q${Math.floor(new Date(time).getMonth() / 3) + 1} ${new Date(time).getFullYear()}`;
-
 /**
  * The two outcome strips of the plan: the population coverage and the capex per quarter, each an AG Charts chart in
  * a row of the Gantt's time axis header, under the years and quarters and over the task rows. A strip is a header
@@ -136,7 +134,7 @@ export default class OutcomeStrips extends GanttFeature {
                 key('po-key-spent', 'Actual') + key('po-key-forecast', 'Forecast'),
             note               = !plan ? '' : scenario ?
                 `${money(cost.later)} moves into ${cost.laterFrom}–${cost.laterTo % 100}` :
-                `${money(plan.total)} programme · peak ${money(peak.capex)} in ${quarterOf(peak.time)}`;
+                `${money(plan.total)} programme · peak ${money(peak.capex)}`;
 
         return `
         <div class="po-axis-label">

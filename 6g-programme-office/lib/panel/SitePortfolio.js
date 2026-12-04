@@ -102,16 +102,19 @@ export default class SitePortfolio extends Panel {
                         ariaLabel            : 'Search sites',
                         placeholder          : 'Search',
                         clearable            : true,
-                        width                : '6.5em',
+                        triggers             : { find : { cls : 'b-icon-search', align : 'start' } },
+                        width                : '7em',
                         keyStrokeChangeDelay : 150,
                         onChange             : 'up.onSearchChange'
                     },
                     open : {
-                        type     : 'button',
-                        cls      : 'po-open-site',
-                        text     : 'Open site',
-                        disabled : true,
-                        onClick  : 'up.onOpenClick'
+                        type      : 'button',
+                        cls       : 'po-open-site',
+                        text      : 'Open site',
+                        icon      : 'b-icon-next',
+                        iconAlign : 'end',
+                        disabled  : true,
+                        onClick   : 'up.onOpenClick'
                     }
                 }
             }
@@ -198,9 +201,11 @@ export default class SitePortfolio extends Panel {
             shown.hidden = search.hidden = open.hidden = Boolean(slips);
 
             context.slips = slips;
+            // The permit keeps its icon and makes room for the slip. Its width first: showing or hiding a column is
+            // what shares the width out again
+            gridApi.setColumnWidths([{ key : 'permit', newWidth : slips || this.columnSet === 'phone' ? 36 : 94 }]);
             gridApi.setColumnsVisible(['slip'], Boolean(slips));
-            // The permit keeps its icon and makes room for the slip
-            gridApi.setColumnWidths([{ key : 'permit', newWidth : slips || this.columnSet === 'phone' ? 36 : 98 }]);
+            gridApi.refreshHeader();
             gridApi.onFilterChanged();
             // The rows are drawn again: the permit as its icon, the group rows naming the slip
             gridApi.redrawRows();
@@ -239,7 +244,8 @@ export default class SitePortfolio extends Panel {
             gridApi.setColumnsVisible(shown, true);
             gridApi.setColumnsVisible(columnSets.full.filter(column => !shown.includes(column)), false);
             // On a phone the permit is its icon alone
-            gridApi.setColumnWidths([{ key : 'permit', newWidth : columnSet === 'phone' || context.slips ? 36 : 98 }]);
+            gridApi.setColumnWidths([{ key : 'permit', newWidth : columnSet === 'phone' || context.slips ? 36 : 94 }]);
+            gridApi.refreshHeader();
             gridApi.refreshCells({ force : true });
         }
     }

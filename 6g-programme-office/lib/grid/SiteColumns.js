@@ -18,8 +18,8 @@ const
     text         = value => StringHelper.encodeHtml(value ?? ''),
     // The sparkline's options by readiness, two stable objects: the colours are set by setSparklineColors
     sparkline    = {
-        ready : { type : 'line', strokeWidth : 1.5, marker : { enabled : false }, padding : { top : 7, bottom : 7, left : 14 } },
-        low   : { type : 'line', strokeWidth : 1.5, marker : { enabled : false }, padding : { top : 7, bottom : 7, left : 14 } }
+        ready : { type : 'line', strokeWidth : 1.5, marker : { enabled : false }, padding : { top : 7, bottom : 7, left : 2 } },
+        low   : { type : 'line', strokeWidth : 1.5, marker : { enabled : false }, padding : { top : 7, bottom : 7, left : 2 } }
     };
 
 /**
@@ -51,7 +51,7 @@ export function siteColumns({ crewAvatars }) {
             rowGroup    : true,
             hide        : true
         },
-        { colId : 'id', field : 'id', headerName : 'Site ID', width : 100, sort : 'asc', cellClass : 'po-site-id' },
+        { colId : 'id', field : 'id', headerName : 'Site ID', width : 96, sort : 'asc', cellClass : 'po-site-id' },
         {
             colId        : 'municipality',
             field        : 'municipality',
@@ -69,12 +69,14 @@ export function siteColumns({ crewAvatars }) {
             cellRenderer : ({ value }) => `<span class="po-chip-soft">${text(value)}</span>`
         },
         {
-            colId        : 'permit',
-            field        : 'permit',
-            headerName   : 'Permit',
-            width        : 98,
+            colId             : 'permit',
+            field             : 'permit',
+            headerName        : 'Permit',
+            // Where the permit is its icon alone there is no room for its title
+            headerValueGetter : ({ context }) => (context.columnSet === 'phone' || context.slips ? '' : 'Permit'),
+            width             : 94,
             // The status as an icon with a label, never by colour alone; on a phone the icon carries the label
-            cellRenderer : ({ data, value, context }) => `<span class="po-permit">${statusIcon(data.permitStatus)}${
+            cellRenderer      : ({ data, value, context }) => `<span class="po-permit">${statusIcon(data.permitStatus)}${
                 context.columnSet === 'phone' || context.slips ? '' : text(shortPermit(value))}</span>`
         },
         { colId : 'backhaul', field : 'backhaul', headerName : 'Backhaul', width : 124 },
@@ -105,9 +107,9 @@ export function siteColumns({ crewAvatars }) {
         {
             colId              : 'history',
             field              : 'history',
-            headerName         : 'Readiness',
-            headerClass        : 'ag-right-aligned-header',
-            width              : 78,
+            // The readiness' title is over the figure beside the sparkline
+            headerName         : '',
+            width              : 52,
             sortable           : false,
             cellRenderer       : 'agSparklineCellRenderer',
             cellRendererParams : ({ data }) => ({
@@ -117,11 +119,11 @@ export function siteColumns({ crewAvatars }) {
         {
             colId          : 'readiness',
             field          : 'readiness',
-            headerName     : '',
-            width          : 52,
+            headerName     : 'Readiness',
+            width          : 82,
             type           : 'rightAligned',
             aggFunc        : 'avg',
-            cellClass      : 'po-readiness',
+            cellClass      : ['ag-right-aligned-cell', 'po-readiness'],
             valueFormatter : ({ value }) => (value == null ? '' : `${Math.round(value?.value ?? value)}%`)
         }
     ];
