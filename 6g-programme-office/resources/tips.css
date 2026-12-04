@@ -76,8 +76,14 @@
         font-weight : 700;
     }
 
-    &.po-tip-slip strong {
-        color : var(--po-tip-late);
+    /* A slip over its dates, in figures of one width: neither moves the other while a gate is dragged */
+    &.po-tip-slip {
+        flex-direction       : column;
+        font-variant-numeric : tabular-nums;
+
+        strong {
+            color : var(--po-tip-late);
+        }
     }
 }
 

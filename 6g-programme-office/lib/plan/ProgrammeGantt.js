@@ -143,12 +143,19 @@ export default class ProgrammeGantt extends Gantt {
 
         me.tip = new TaskTip(me);
         // The pulse has run its course, or its gate has been found
-        me.element.addEventListener('animationend', ({ animationName }) => animationName === 'po-nudge' && (me.nudge = false));
+        me.element.addEventListener('animationend', ({ animationName }) => animationName === 'po-nudge' && me.endNudge());
         me.on({
-            taskMouseOver : ({ taskRecord }) => me.isNudged(taskRecord) && (me.nudge = false),
-            taskClick     : ({ taskRecord }) => me.isNudged(taskRecord) && (me.nudge = false),
-            scenarioOpen  : () => me.nudge = false
+            taskMouseOver : ({ taskRecord }) => me.endNudge(taskRecord),
+            taskClick     : ({ taskRecord }) => me.endNudge(taskRecord),
+            scenarioOpen  : () => me.endNudge()
         });
+    }
+
+    // Ends the pulse, for a task only if it is the one that pulses. Returns nothing: `false` would veto the event
+    endNudge(task) {
+        if (!task || this.isNudged(task)) {
+            this.nudge = false;
+        }
     }
 
     updateNudge(nudge) {
