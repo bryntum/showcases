@@ -23,6 +23,6 @@
         "@fontsource-variable/montserrat": "^5.3.0"
     },
     "peerDependencies": {
-        "@bryntum/core-enterprise": "8.0.0"
+        "@bryntum/core-enterprise": "8.0.2"
     }
 }
