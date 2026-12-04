@@ -1,23 +1,18 @@
-import { Container, DateHelper, Responsive, StringHelper, Toast } from '@bryntum/core-enterprise';
-import ProgrammeTask from './model/ProgrammeTask.js';
+import { Container, DateHelper, Responsive } from '@bryntum/core-enterprise';
 import { costOf, outcomeOf } from './model/Programme.js';
 import { dayMs } from './model/Outcomes.js';
 import { count, dayDate, dayMonth, money, monthYear, slip } from './util/Format.js';
-// Also registers the widget types used below
-import './KpiStrip.js';
+// Register the widget types used below
+import './TopStrip.js';
 import './ScenarioBar.js';
-import { icon } from './util/Icons.js';
-import './plan/ProgrammeGantt.js';
+import './plan/PlanCard.js';
 import './panel/ReadinessPanel.js';
 import './panel/SitePortfolio.js';
 import './site/SiteView.js';
 import { generateSites, preparedBy } from './model/Sites.js';
 
 // The site selected in the grids and shown in the site view from the start, the one of the design
-const
-    firstSite  = 'SE-STO-0142',
-    // The plan's call to action, a Button's text as DomConfigs
-    whatIfText = [{ tag : 'span', text : 'What if the licence award slips?' }, { tag : 'b', text : 'Drag the gate' }];
+const firstSite = 'SE-STO-0142';
 
 /**
  * The app: the top strip with the key figures, the programme plan and the side column. The plan is the Gantt's
@@ -86,9 +81,6 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
 
         // The waves' rows name their sites
         project.taskStore.forEach(task => task.wave && task.set('sites', byWave[task.wave].sites));
-        // "6 gates · 5 workstreams · 4 waves": the groups by the last word of their names
-        me.parts.summary.html = project.taskStore.rootNode.children
-            .map(group => `${group.children.length} ${group.name.split(' ').pop().toLowerCase()}`).join(' · ');
 
         // Picking a wave in the plan narrows the grid to it and outlines its regions; a region on the map narrows
         // the grid to it
@@ -123,7 +115,7 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
         me.element?.classList.toggle('po-stacked', stacked);
 
         if (parts) {
-            const { gantt, side, readiness, portfolio, sitesView, siteView, whatIf, zoom } = parts;
+            const { gantt, plan, side, readiness, portfolio, sitesView, siteView } = parts;
 
             me.scrollable = stacked ? { overflowY : true } : false;
             // The plan's time axis is there once the plan is placed (start)
@@ -138,60 +130,25 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
             sitesView.columnSet = phone ? 'phone' : size === 'tablet' ? 'tablet' : 'full';
             // Rows a finger can hit
             portfolio.rowHeight = sitesView.rowHeight = stacked ? 44 : null;
-            whatIf.text = phone ? 'Try a what-if' : whatIfText;
-            zoom.hidden = phone;
+            plan.compact = phone;
         }
     }
 
     //endregion
 
+    // The top strip, the scenario bar that takes its place, and the three views as the cards of a card layout
     itemsConfig({ programme, network, topology }) {
-        const
-            me = this,
-            { project } = programme;
-
         return {
             top : {
-                type   : 'container',
-                cls    : 'po-top',
-                layout : 'hbox',
-                items  : {
-                    title : {
-                        type : 'widget',
-                        cls  : 'po-title',
-                        html : `<h2>Nordvik 6G rollout</h2><p>Status ${dayDate(project.statusDate)}</p>`
-                    },
-                    views : {
-                        type        : 'buttongroup',
-                        cls         : 'po-segments',
-                        rendition   : 'padded',
-                        toggleGroup : true,
-                        items       : [
-                            { text : 'Programme', value : 'programme', pressed : true },
-                            { text : 'Sites', value : 'sites' },
-                            { text : 'Site view', value : 'site' }
-                        ],
-                        onAction : ({ source }) => me.view = source.value
-                    },
-                    scenarios : {
-                        type      : 'combo',
-                        cls       : 'po-scenarios',
-                        ariaLabel : 'Scenario',
-                        editable  : false,
-                        // With the plan of record alone there is nothing to pick: shown once a scenario is kept
-                        hidden    : true,
-                        items     : [{ value : 'plan', text : 'Plan of record' }],
-                        value     : 'plan',
-                        onSelect  : 'up.onScenarioPick'
-                    },
-                    kpis : { type : 'kpistrip' }
-                }
+                type       : 'topstrip',
+                statusDate : programme.project.statusDate,
+                listeners  : { viewPick : 'up.onViewPick' }
             },
             // Takes the top strip's place while a scenario is open
             scenarioBar : {
                 type      : 'scenariobar',
                 hidden    : true,
-                listeners : { undo : 'up.onScenarioUndo', keep : 'up.onScenarioKeep' }
+                listeners : { undo : 'up.onScenarioUndo' }
             },
             main : {
                 type   : 'container',
@@ -199,10 +156,33 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
                 // A view takes the other's place at once
                 layout : { type : 'card', animateCardChange : false },
                 items  : {
-                    programmeView : me.programmeConfig(programme, network, topology),
+                    // The plan card and the side column
+                    programmeView : {
+                        type   : 'container',
+                        cls    : 'po-programme',
+                        layout : 'hbox',
+                        items  : {
+                            plan : { type : 'plancard', programme },
+                            side : {
+                                type   : 'container',
+                                cls    : 'po-side',
+                                layout : 'vbox',
+                                width  : 416,
+                                items  : {
+                                    readiness : { type : 'readinesspanel', network, topology, height : '21.5rem' },
+                                    portfolio : {
+                                        type      : 'siteportfolio',
+                                        firstSite,
+                                        network,
+                                        listeners : { openSite : 'up.onOpenSite' }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     // Every site with every column
                     // A card layout hides the header of a panel that is its card, so the grid's panel is in one
-                    sitesCard     : {
+                    sitesCard : {
                         type   : 'container',
                         cls    : 'po-sites',
                         layout : 'fit',
@@ -227,133 +207,22 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
         };
     }
 
-    // The programme view: the plan card and the side column
-    programmeConfig({ project, calendars, resources, tasks, assignments, dependencies }, network, topology) {
-        const me = this;
-
-        return {
-            type   : 'container',
-            cls    : 'po-programme',
-            layout : 'hbox',
-            items  : {
-                plan : {
-                    type   : 'panel',
-                    cls    : 'po-card po-plan',
-                    title  : 'Programme plan',
-                    layout : 'fit',
-                    strips : {
-                        actions : {
-                            type     : 'toolbar',
-                            dock     : 'header',
-                            cls      : 'po-card-tools',
-                            // The tools wrap where they do not fit (responsive.css), rather than going into a menu
-                            overflow : null,
-                            items    : {
-                                // What the plan is made of; it takes the room, so the tools are at the far end
-                                summary : { type : 'widget', cls : 'po-card-note' },
-                                whatIf  : {
-                                    type      : 'button',
-                                    cls       : 'po-chip',
-                                    text      : whatIfText,
-                                    // Named by what it does; without it the tooltip would be its name
-                                    ariaLabel : 'What if the licence award slips? Move the gate six months',
-                                    tooltip   : 'Or press here to move it six months',
-                                    onClick   : 'up.onWhatIfClick'
-                                },
-                                // In a scenario: what the baselines are, and how much of the plan moves
-                                record : {
-                                    type   : 'widget',
-                                    cls    : 'po-card-note',
-                                    hidden : true,
-                                    html   : 'Baselines: plan of record'
-                                },
-                                moves : { type : 'widget', cls : 'po-late-note', hidden : true },
-                                zoom  : {
-                                    type        : 'buttongroup',
-                                    cls         : 'po-segments',
-                                    rendition   : 'padded',
-                                    toggleGroup : true,
-                                    items       : [
-                                        { text : 'Quarters', value : 'quarters', pressed : true },
-                                        { text : 'Years', value : 'years' }
-                                    ],
-                                    onAction : ({ source }) => me.parts.gantt.zoom = source.value
-                                }
-                            }
-                        }
-                    },
-                    bbar : {
-                        cls      : 'po-legend',
-                        // The key wraps where it does not fit, rather than going into a menu
-                        overflow : null,
-                        items    : {
-                            keys : {
-                                type : 'widget',
-                                html : [
-                                    ['work', 'Work and progress'], ['baseline', 'Baseline'],
-                                    ['critical', 'Critical path'], ['gate', 'External gate'],
-                                    ['frost', 'Ground frost']
-                                ].map(([key, text]) => `<span class="po-legend-key po-legend-${key}">${text}</span>`).join('')
-                            },
-                            credit : {
-                                type : 'widget',
-                                cls  : 'po-legend-credit',
-                                html : 'Plan: Bryntum Gantt · Curves: AG Charts'
-                            }
-                        }
-                    },
-                    items : {
-                        gantt : {
-                            type      : 'programmegantt',
-                            startDate : project.timeAxis.startDate,
-                            endDate   : project.timeAxis.endDate,
-                            project   : {
-                                taskModelClass       : ProgrammeTask,
-                                calendar             : 'general',
-                                // A lag is calendar days, also into a task that stops for the frost
-                                dependenciesCalendar : 'Project',
-                                startDate            : project.startDate,
-                                statusDate           : project.statusDate,
-                                calendars,
-                                resources,
-                                tasks,
-                                assignments,
-                                dependencies
-                            }
-                        }
-                    }
-                },
-                side : {
-                    type   : 'container',
-                    cls    : 'po-side',
-                    layout : 'vbox',
-                    width  : 416,
-                    items  : {
-                        readiness : { type : 'readinesspanel', network, topology, height : '21.5rem' },
-                        portfolio : {
-                            type      : 'siteportfolio',
-                            firstSite,
-                            network,
-                            listeners : { openSite : 'up.onOpenSite' }
-                        }
-                    }
-                }
-            }
-        };
+    onViewPick({ view }) {
+        this.view = view;
     }
 
     updateView(view) {
         const
-            me                               = this,
-            { main, views, kpis, siteView } = me.parts ?? {};
+            me                      = this,
+            { main, top, siteView } = me.parts ?? {};
 
         if (main) {
             main.layout.activeItem = me.parts[{ programme : 'programmeView', sites : 'sitesCard', site : 'siteView' }[view]];
-            views.items.forEach(button => button.pressed = button.value === view);
+            top.view = view;
             // The grid of every site: 4,012 rows grouped, made the first time it is asked for
             view === 'sites' && (me.parts.sitesView.sites ??= me.sites);
             // The top strip's figures are the programme's, or the site's
-            kpis.figures = view === 'site' ? me.siteFigures : me.programmeFigures;
+            top.figures = view === 'site' ? me.siteFigures : me.programmeFigures;
             siteView.site ??= me.sites.find(site => site.id === firstSite) ?? me.sites[0];
         }
     }
@@ -368,7 +237,7 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
         this.siteFigures = figures;
 
         if (this.view === 'site') {
-            this.parts.kpis.figures = figures;
+            this.parts.top.figures = figures;
         }
     }
 
@@ -386,25 +255,21 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
         }
 
         const
-            me                                      = this,
-            { top, scenarioBar, plan, readiness, portfolio, scenarios } = me.parts,
-            { whatIf, summary, record, moves }      = plan.widgetMap,
-            tag                                     = open ? '<span class="po-tag">Scenario</span>' : '';
+            me                                               = this,
+            { top, scenarioBar, plan, readiness, portfolio } = me.parts,
+            tag                                              = open ? '<span class="po-tag">Scenario</span>' : '';
 
         top.hidden = open;
         scenarioBar.hidden = !open;
         me.element.classList.toggle('po-scenario-open', open);
 
         // Every card says it
-        plan.title = `Programme plan${tag}`;
+        plan.scenarioOpen = open;
         readiness.title = `Regional readiness${tag}`;
         portfolio.title = `Site portfolio${tag}`;
-        whatIf.hidden = summary.hidden = open;
-        record.hidden = moves.hidden = !open;
 
         if (!open) {
             readiness.lost = portfolio.slips = null;
-            scenarios.value = 'plan';
         }
     }
 
@@ -419,36 +284,6 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
 
     onScenarioUndo() {
         return this.parts.gantt.features.scenario.undo();
-    }
-
-    // Keeps the scenario beside the plan of record: its moves are saved under a name, the plan is restored
-    async onScenarioKeep() {
-        const
-            { gantt, scenarios } = this.parts,
-            { scenario }         = gantt.features,
-            moves                = scenario.moves.map(({ id, startDate }) => ({ id, date : startDate })),
-            text                 = scenario.moves.map(gate => `${gate.name} ${slip(gate.slipDays)}`).join(', ');
-
-        await scenario.undo();
-
-        // The kept scenarios by their combo value: each the gates it moved and where to
-        const value = `kept-${scenarios.store.count}`;
-
-        (this.kept ??= new Map()).set(value, moves);
-        scenarios.store.add({ value, text });
-        scenarios.hidden = false;
-        Toast.show(`Saved as “${text}”. The plan of record is unchanged.`);
-    }
-
-    // The scenario combo: the plan of record, or a kept scenario opened again
-    async onScenarioPick({ record }) {
-        const
-            { scenario } = this.parts.gantt.features,
-            moves        = this.kept?.get(record?.value);
-
-        for (const { id, date } of moves ?? []) {
-            await scenario.move(id, date);
-        }
     }
 
     /**
@@ -494,8 +329,7 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
             path      = unchanged ? 'critical path unchanged' :
                 `critical path now ${critical.at(-1)?.name.split(' · ')[0] ?? 'gone'}`;
 
-        planCard.widgetMap.moves.html = icon('clock') +
-            StringHelper.xss`${moved.length} of ${tasks.length} tasks move<span class="po-note-more"> · ${path}</span>`;
+        planCard.moves = { moved : moved.length, of : tasks.length, path };
         readiness.lost = {
             waves : lost.map(wave => wave.wave),
             sites : lost.reduce((sum, wave) => sum + wave.sites, 0)
@@ -548,7 +382,7 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
     async onPlanReady() {
         const
             me                    = this,
-            { gantt, kpis }       = me.parts,
+            { gantt, top }        = me.parts,
             { project }           = gantt,
             tasks                 = project.taskStore.allRecords.filter(task => task.isLeaf),
             read                  = baseline => outcomeOf({
@@ -589,7 +423,7 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
         ];
 
         if (me.view !== 'site') {
-            kpis.figures = me.programmeFigures;
+            top.figures = me.programmeFigures;
         }
     }
 }

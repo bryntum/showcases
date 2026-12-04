@@ -74,16 +74,6 @@ test.describe('6G Programme Office', () => {
         await expect(gantt(page).locator('.po-moved')).toHaveCount(0);
     });
 
-    test('Keep names the scenario in the picker', async({ page }) => {
-        await open(page);
-        await openWhatIf(page);
-        await button(page, 'Keep scenario').click();
-
-        await expect(page.locator('.po-scenario-bar')).toBeHidden();
-        await page.locator('.po-scenarios').click();
-        await expect(page.getByRole('option', { name : /licence award \+\d+ d/ })).toBeVisible();
-    });
-
     test('a wave selected in the plan narrows the grid', async({ page }) => {
         await open(page);
         await gantt(page).locator('.b-grid-row', { hasText : 'Wave 4 · North' }).first().click();

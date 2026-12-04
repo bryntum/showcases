@@ -122,7 +122,6 @@ export default class OutcomeStrips extends GanttFeature {
             { scenario }       = this.client,
             // A phone has room for the names alone (the keys are hidden in strips.css)
             phone              = this.client.size === 'phone',
-            peak               = plan?.capex.reduce((top, quarter) => (quarter.capex > top.capex ? quarter : top)),
             cost               = scenario && plan && costOf(plan, measured),
             key                = (cls, text) => `<span class="po-key ${cls}">${text}</span>`,
             // In a scenario the legends name the scenario and the plan of record it is compared with
@@ -132,9 +131,8 @@ export default class OutcomeStrips extends GanttFeature {
             capexKeys          = scenario ?
                 key('po-key-scenario', 'Scenario') + key('po-key-planned', 'Planned') :
                 key('po-key-spent', 'Actual') + key('po-key-forecast', 'Forecast'),
-            note               = !plan ? '' : scenario ?
-                `${money(cost.later)} moves into ${cost.laterFrom}–${cost.laterTo % 100}` :
-                `${money(plan.total)} programme · peak ${money(peak.capex)}`;
+            // In a scenario: what it moves into later years
+            note               = plan && scenario ? `${money(cost.later)} moves into ${cost.laterFrom}–${cost.laterTo % 100}` : '';
 
         return `
         <div class="po-axis-label">
@@ -146,7 +144,7 @@ export default class OutcomeStrips extends GanttFeature {
             <span class="po-axis-row po-axis-row-capex">
                 <b>${phone ? 'Capex' : 'Capex per quarter'}${cost ? ` <em>+${money(cost.extra)}</em>` : ''}</b>
                 <span class="po-keys">${capexKeys}</span>
-                <small>${note}</small>
+                ${note && `<small>${note}</small>`}
             </span>
         </div>`;
     }

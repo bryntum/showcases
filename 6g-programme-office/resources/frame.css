@@ -75,13 +75,6 @@ body {
     --b-button-font-weight                     : 500;
 }
 
-.po-scenarios.b-combo {
-    /* In CSS, not the widget's `width`: it narrows where the top strip is short of room (responsive.css) */
-    width : 11.5em;
-
-    --b-text-field-background : var(--po-surface);
-}
-
 /* The figures: a value over its label, the answer first and in the brand colour */
 .po-kpis {
     display         : flex;
@@ -341,13 +334,6 @@ body {
         --b-button-hover-background : color-mix(in srgb, var(--po-on-scenario) 12%, transparent);
         --b-button-color            : var(--po-on-scenario);
         --b-button-border-color     : color-mix(in srgb, var(--po-on-scenario) 34%, transparent);
-    }
-
-    .po-scenario-keep {
-        --b-button-background       : var(--po-brand);
-        --b-button-hover-background : var(--po-accent-solid);
-        --b-button-color            : var(--po-on-accent);
-        --b-button-border-color     : transparent;
     }
 }
 

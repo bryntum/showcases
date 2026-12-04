@@ -16,10 +16,6 @@
         min-width : 2.75rem;
     }
 
-    .po-scenarios.b-combo {
-        --b-text-field-height : 2.75rem;
-    }
-
     /* The top strip wraps: the title and the pickers, then the figures from the start of their own line */
     .po-top {
         flex       : none;
@@ -138,8 +134,8 @@
         --b-container-gap : 0.625rem;
     }
 
-    /* The views' picker and the scenarios fill the width */
-    .po-top .po-segments, .po-top .po-scenarios.b-combo {
+    /* The views' picker fills the width */
+    .po-top .po-segments {
         flex : 1 0 100%;
 
         /* A button group lays its buttons out in its content element */
@@ -162,7 +158,7 @@
         display : none;
     }
 
-    /* The template is named by the plan's steps, the plan's parts by its groups */
+    /* The template is named by the plan's steps, the baselines by the key */
     .po-site-plan .po-card-note, .po-plan .po-card-note {
         display : none;
     }
@@ -266,10 +262,6 @@
 
         --b-panel-header-padding : 0.5rem 0.625rem 0.5rem 1rem;
     }
-
-    .po-legend-credit {
-        flex : 1 0 100%;
-    }
 }
 
 /* The plan on a phone: the strips keep their names, the years stand alone over the status date's tab */
@@ -279,19 +271,15 @@
     }
 }
 
-/* Between a tablet and a wide desktop the top strip's figures move closer, and the key under the plan drops its
- * credit, so nothing is cut. By the room each has, not the window's */
-.po-top, .po-main, .po-legend.b-toolbar {
+/* Between a tablet and a wide desktop the top strip's figures move closer and the plan's header keeps to its
+ * title and tools, so nothing is cut. By the room each has, not the window's */
+.po-top, .po-main {
     container-type : inline-size;
 }
 
 @container (width < 82rem) {
-    .po-app:not(.po-stacked) :is(.po-title, .po-segments, .po-scenarios) {
+    .po-app:not(.po-stacked) :is(.po-title, .po-segments) {
         margin-inline-end : -0.5rem;
-    }
-
-    .po-app:not(.po-stacked) .po-scenarios.b-combo {
-        width : 10.4em;
     }
 
     .po-app:not(.po-stacked) .po-title h2 {
@@ -322,8 +310,3 @@
     }
 }
 
-@container (width < 52rem) {
-    .po-legend-credit {
-        display : none;
-    }
-}

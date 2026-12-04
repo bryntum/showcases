@@ -1,16 +1,10 @@
 import { DateHelper, StringHelper } from '@bryntum/core-enterprise';
-import { Gantt, TaskModel } from '@bryntum/gantt-enterprise';
+import { Gantt } from '@bryntum/gantt-enterprise';
 // The TimeRanges feature is the Scheduler's, importing the package registers it
 import '@bryntum/scheduler-enterprise';
+import SiteTask from '../model/SiteTask.js';
 import { statusIcon } from '../util/Icons.js';
 import { dayDate } from '../util/Format.js';
-
-// A step of a site's plan: its note is the label beside its bar, its health the icon before its name
-class SiteTask extends TaskModel {
-    static $name = 'SiteTask';
-
-    static fields = ['note', { name : 'health', defaultValue : 'pending' }, { name : 'external', type : 'boolean' }];
-}
 
 const
     sameYear = (a, b) => a.getFullYear() === b.getFullYear(),

@@ -1,8 +1,11 @@
-import HostedChart, { bare, fiftyLines, off, planAxis } from './HostedChart.js';
+import HostedChart, { bare, off, planAxis } from './HostedChart.js';
 import { money } from '../util/Format.js';
 
 const
-    series  = { type : 'bar', xKey : 'mid', stacked : true, highlight : off, showInLegend : false },
+    // A bar takes three fifths of its quarter, centred in it: air between the bars, each under its tick of the axis
+    series  = {
+        type : 'bar', xKey : 'mid', stacked : true, widthRatio : 0.6, cornerRadius : 4, highlight : off, showInLegend : false
+    },
     quarter = time => `Q${Math.floor(new Date(time).getMonth() / 3) + 1} ${new Date(time).getFullYear()}`,
     tip     = ({ datum }) => ({
         heading : quarter(datum.time),
@@ -25,10 +28,7 @@ export default class CapexChart extends HostedChart {
         actual   : '--po-ws-core',
         forecast : '--po-capex-forecast',
         scenario : '--po-brand',
-        plan     : '--po-brand',
-        late     : '--po-late',
-        planned  : '--po-text-2',
-        muted    : '--po-text-3'
+        planned  : '--po-text-2'
     };
 
     /**
@@ -60,14 +60,13 @@ export default class CapexChart extends HostedChart {
             legend     : off,
             data,
             series     : [
-                { ...series, yKey : 'actual', yName : 'Actual', fill : c.actual, cornerRadius : 2, tooltip : { renderer : tip } },
+                { ...series, yKey : 'actual', yName : 'Actual', fill : c.actual, tooltip : { renderer : tip } },
                 {
                     ...series,
-                    yKey         : 'forecast',
-                    yName        : 'Forecast',
-                    fill         : scenario ? c.scenario : c.forecast,
-                    cornerRadius : 2,
-                    tooltip      : { renderer : tip }
+                    yKey    : 'forecast',
+                    yName   : 'Forecast',
+                    fill    : scenario ? c.scenario : c.forecast,
+                    tooltip : { renderer : tip }
                 },
                 // Always there, empty without a scenario, so an update is new data in the same series
                 {
@@ -87,7 +86,7 @@ export default class CapexChart extends HostedChart {
                 }
             ],
             axes : {
-                x : planAxis(this.element, span, fiftyLines({ plan, measured, scenario }, c)),
+                x : planAxis(this.element, span),
                 // A third of headroom, for the note the header draws over the bars
                 y : { ...bare, position : 'left', min : 0, max : peak * 1.45, gridLine : off }
             }

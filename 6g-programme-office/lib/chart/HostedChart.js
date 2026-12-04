@@ -198,21 +198,3 @@ export function planAxis(element, { from, to }, extra) {
 
     return { ...bare, position : 'bottom', min : from - nudge, max : to - nudge, gridLine : off, ...extra };
 }
-
-/**
- * The plan's 50% line carried through a strip, so it runs unbroken from its name down the task rows: a cross line
- * where the coverage reaches its target and, in a scenario, a dashed one where the plan of record did
- * @param {Object} shown What the chart shows: `{ plan, measured, scenario }`
- * @param {Object} colors `{ plan, late, muted }`
- * @returns {Object} More options for planAxis
- */
-export function fiftyLines({ plan, measured, scenario }, colors) {
-    const line = (value, stroke, lineDash) => value && { type : 'line', value, stroke, strokeWidth : 1, lineDash };
-
-    return {
-        crossLines : [
-            scenario && measured.fifty !== plan.fifty && line(measured.fifty, colors.muted, [3, 3]),
-            line(plan.fifty, scenario ? colors.late : colors.plan)
-        ].filter(Boolean)
-    };
-}

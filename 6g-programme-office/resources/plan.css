@@ -37,7 +37,7 @@
     --b-baseline-flex              : 0 0 3px;
     --b-baseline-wrap-size         : 0;
     --b-dependency-color           : var(--po-dep);
-    --b-dependency-stroke-width    : 1.5px;
+    --b-dependency-stroke-width    : 1px;
     --b-event-label-color          : var(--po-text-2);
     --b-event-label-font-size      : var(--po-size-xs);
     --b-event-label-font-weight    : 500;
@@ -213,26 +213,32 @@
         --b-sch-event-border-color : var(--po-brand);
         --b-gantt-task-box-shadow  : 0 0 0 4px color-mix(in oklab, var(--po-brand) 25%, transparent);
     }
+}
 
-    /* Where a moved gate was in the plan of record: the Baselines feature's mark, drawn as a dashed ghost on the
-       gate's own line. No variable shapes or places a baseline */
-    &.b-milestone-wrap.po-moved .b-task-baseline {
-        --b-baseline-background : transparent;
+/* A gate's baseline is a speck under its diamond, so it shows only where a scenario moved the gate (the class is the
+   baseline renderer's, ProgrammeGantt#renderBaseline): the Baselines feature's mark drawn as a dashed ghost on the
+   gate's own line. No variable shows, shapes or places a baseline */
+.po-gantt .b-task-baseline-milestone {
+    display : none;
+}
 
-        overflow : visible;
+.po-gantt .b-task-baseline.po-moved {
+    display  : block;
+    overflow : visible;
 
-        &::before {
-            content       : '';
-            position      : absolute;
-            inset         : 50% auto auto 50%;
-            box-sizing    : border-box;
-            width         : 10px;
-            height        : 10px;
-            border        : 1.5px dashed var(--po-text-3);
-            border-radius : 2px;
-            background    : none;
-            transform     : translate(-50%, calc(-50% - 11px)) rotate(45deg);
-        }
+    --b-baseline-background : transparent;
+
+    &::before {
+        content       : '';
+        position      : absolute;
+        inset         : 50% auto auto 50%;
+        box-sizing    : border-box;
+        width         : 10px;
+        height        : 10px;
+        border        : 1.5px dashed var(--po-text-3);
+        border-radius : 2px;
+        background    : none;
+        transform     : translate(-50%, calc(-50% - 11.5px)) rotate(45deg);
     }
 }
 
@@ -266,7 +272,7 @@
     }
 
     &.po-line-status {
-        --b-time-range-line-color             : color-mix(in srgb, var(--po-ink) 55%, transparent);
+        --b-time-range-line-color             : var(--po-status-line);
         --b-time-range-line-header-background : var(--po-status-tab);
         --b-time-range-color                  : var(--po-on-status-tab);
     }
@@ -314,7 +320,26 @@
     border-radius : 8px 8px 0 0;
     translate     : -50%;
 
-    &:is(.po-line-fifty, .po-line-fifty-plan, .po-dimension) {
+    /* Its line goes on down through the two strips to the line in the rows: drawn from the same element as that
+       one is placed, so the two are on the same pixels, which a line drawn by the charts is not */
+    &::after {
+        content             : '';
+        position            : absolute;
+        inset-block-start   : calc(100% + var(--po-line-skip, 0px));
+        inset-inline-start  : 50%;
+        height              : calc(var(--po-axis-coverage) + var(--po-axis-capex) + 1px - var(--po-line-skip, 0px));
+        border-inline-start : 1px var(--b-time-range-line-style, solid) var(--b-time-range-line-color);
+    }
+
+    /* The 50% dates have no tab: their line starts under the ring on the coverage curve, which names them */
+    &:is(.po-line-fifty, .po-line-fifty-plan) {
+        height  : 0;
+        padding : 0;
+
+        --po-line-skip : 50px;
+    }
+
+    &.po-dimension {
         display : none;
     }
 }
@@ -329,12 +354,6 @@
     border-block-start : 1px solid var(--po-border);
     color              : var(--po-text-2);
     font-size          : var(--po-size-sm);
-
-    .po-legend-credit {
-        margin-inline-start : auto;
-        color               : var(--po-text-3);
-        white-space         : nowrap;
-    }
 }
 
 .po-legend-key {
@@ -377,4 +396,9 @@
         border-radius : 0;
         background    : repeating-linear-gradient(135deg, var(--po-frost) 0 1px, transparent 1px 4px);
     }
+}
+
+/* A line on the critical path is as thin as the others, told apart by its colour. No variable sets its width */
+.po-gantt .b-sch-dependency.b-critical {
+    stroke-width : 1px;
 }

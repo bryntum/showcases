@@ -8,25 +8,19 @@ import { planColumns } from './PlanColumns.js';
 import { dayDate, monthYear, slip } from '../util/Format.js';
 
 const
-    // The time axis presets: years over quarters, or years over half-years, then the two outcome strips
+    // The time axis presets: years over quarters, then the two outcome strips
     year    = { unit : 'year', dateFormat : 'YYYY', align : 'start' },
     // By the size of the app (ProgrammeApp#size): the rows, the bars' margin, the locked columns' width and the columns
     // that give way. A touch screen gets taller rows; a phone keeps the task alone
     sizes   = {
-        desktop : { rowHeight : 26, barMargin : 6, locked : 354, hidden : [] },
+        desktop : { rowHeight : 30, barMargin : 8, locked : 354, hidden : [] },
         tablet  : { rowHeight : 32, barMargin : 9, locked : 296, hidden : ['owner'] },
         phone   : { rowHeight : 34, barMargin : 10, locked : 166, hidden : ['owner', 'done'] }
     },
     presets = {
-        quarters : [year, { unit : 'quarter', align : 'center', renderer : date => `Q${Math.floor(date.getMonth() / 3) + 1}` }],
-        years    : [year, {
-            unit      : 'quarter',
-            increment : 2,
-            align     : 'center',
-            renderer  : date => `H${date.getMonth() < 6 ? 1 : 2}`
-        }],
+        quarters : [year, { unit : 'quarter', align : 'start', renderer : date => `Q${Math.floor(date.getMonth() / 3) + 1}` }],
         // On a phone: the years alone, the row under them left to the status date's tab
-        phone : [{ unit : 'year', dateFormat : '’YY', align : 'center' }, { unit : 'quarter', increment : 2, renderer : () => '' }]
+        phone    : [{ unit : 'year', dateFormat : '’YY', align : 'center' }, { unit : 'quarter', increment : 2, renderer : () => '' }]
     };
 
 /**
@@ -34,7 +28,7 @@ const
  * workstreams and the rollout waves. The scheduling engine places everything from durations, dependencies,
  * constraints and calendars; moving a gate moves what depends on it.
  *
- * - The time axis fits the plan's six years to the width (`forceFit`), in quarters or half-years
+ * - The time axis fits the plan's six years to the width (`forceFit`), in quarters
  * - Baselines under the bars, the critical path, percent done and rounded dependency lines are the features' own
  *   drawing, coloured through CSS variables (resources/plan.css)
  * - Wave 4 is on the `north` calendar: TaskNonWorkingTime hatches the ground frost on its row
@@ -55,12 +49,6 @@ export default class ProgrammeGantt extends Gantt {
 
     static configurable = {
         /**
-         * `quarters` or `years`: the time axis' lower row
-         * @prp {String}
-         */
-        zoom : 'quarters',
-
-        /**
          * `desktop`, `tablet` or `phone`: the density of the rows and the columns shown
          * @prp {String}
          */
@@ -79,9 +67,9 @@ export default class ProgrammeGantt extends Gantt {
         outcomes : null,
 
         cls                       : 'po-gantt',
-        rowHeight                 : 26,
+        rowHeight                 : 30,
         // A 14px bar, the baseline under it in the margin
-        barMargin                 : 6,
+        barMargin                 : 8,
         // The whole programme at a glance: the time axis fills the width, no horizontal scroll
         forceFit                  : true,
         zoomOnMouseWheel          : false,
@@ -130,44 +118,39 @@ export default class ProgrammeGantt extends Gantt {
             taskRenderer : data => me.renderBar(data),
             features     : {
                 ...config.features,
+                baselines : { renderer : data => me.renderBaseline(data) },
                 // A gate names its month after it, or before it where the time axis ends
-                labels : {
+                labels    : {
                     after  : { renderer : ({ taskRecord }) => me.milestoneLabel(taskRecord, false) },
                     before : { renderer : ({ taskRecord }) => me.milestoneLabel(taskRecord, true) }
                 },
                 taskTooltip : { template : ({ taskRecord }) => me.taskTip(taskRecord) }
             },
             columns    : planColumns(() => me.features?.outcomeStrips),
-            viewPreset : me.constructor.preset(config.zoom ?? 'quarters', () => me.features?.outcomeStrips)
+            viewPreset : me.constructor.preset('quarters', () => me.features?.outcomeStrips)
         });
     }
 
-    // The view preset of a zoom: its two date rows, then the strips
-    static preset(zoom, feature) {
+    // A view preset: its two date rows (`quarters`, or `phone`), then the strips
+    static preset(name, feature) {
         return {
-            id                : `po-${zoom}`,
+            id                : `po-${name}`,
             tickWidth         : 20,
             displayDateFormat : 'D MMM YYYY',
             shiftUnit         : 'year',
             timeResolution    : { unit : 'day', increment : 1 },
-            headers           : [...presets[zoom], ...OutcomeStrips.headers(feature, {
-                unit      : presets[zoom][1].unit,
-                increment : presets[zoom][1].increment ?? 1
+            headers           : [...presets[name], ...OutcomeStrips.headers(feature, {
+                unit      : presets[name][1].unit,
+                increment : presets[name][1].increment ?? 1
             })]
         };
     }
 
-    updateZoom(zoom, was) {
-        if (was) {
-            this.applyPreset();
-        }
-    }
-
-    // The preset of the zoom; on a phone the years alone, whatever the zoom
+    // Years over quarters; on a phone the years alone
     applyPreset() {
         const me = this;
 
-        me.viewPreset = me.constructor.preset(me.size === 'phone' ? 'phone' : me.zoom, () => me.features.outcomeStrips);
+        me.viewPreset = me.constructor.preset(me.size === 'phone' ? 'phone' : 'quarters', () => me.features.outcomeStrips);
     }
 
     updateSize(size, was) {
@@ -257,6 +240,11 @@ export default class ProgrammeGantt extends Gantt {
         // In a scenario what moved stands out, the rest steps back
         renderData.wrapperCls.toggle('po-unmoved', this.scenario && !taskRecord.slipDays);
         renderData.wrapperCls.toggle('po-moved', this.scenario && Boolean(taskRecord.slipDays));
+    }
+
+    // A gate's baseline is told apart where a scenario moved the gate: only there it is drawn (resources/plan.css)
+    renderBaseline({ taskRecord, renderData }) {
+        renderData.className['po-moved'] = this.scenario && taskRecord.milestone && Boolean(taskRecord.slipDays);
     }
 
     // A task's tooltip: its dates and owner; in a scenario, where it was in the plan of record and how far it moved

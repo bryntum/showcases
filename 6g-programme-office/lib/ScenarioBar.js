@@ -4,7 +4,7 @@ import './KpiStrip.js';
 
 /**
  * The top strip while a what-if scenario is open, in reversed ink so it cannot be taken for the plan: what was moved,
- * what it costs as figures with their difference to the plan of record, then Undo and Keep scenario.
+ * what it costs as figures with their difference to the plan of record, then Undo.
  *
  * Learn more:
  * https://bryntum.com/docs/api/Core/widget/Container
@@ -39,15 +39,6 @@ export default class ScenarioBar extends Container {
                 ariaLabel : 'Undo',
                 tooltip   : 'Back to the plan of record',
                 onClick   : 'up.onUndoClick'
-            },
-            keep : {
-                type      : 'button',
-                cls       : 'po-scenario-keep',
-                icon      : 'b-icon-check',
-                text      : 'Keep scenario',
-                ariaLabel : 'Keep scenario',
-                tooltip   : 'Save it beside the plan of record, which stays as it is',
-                onClick   : 'up.onKeepClick'
             }
         }
     };
@@ -65,14 +56,6 @@ export default class ScenarioBar extends Container {
          * @event undo
          */
         this.trigger('undo');
-    }
-
-    onKeepClick() {
-        /**
-         * Keep scenario was pressed
-         * @event keep
-         */
-        this.trigger('keep');
     }
 }
 

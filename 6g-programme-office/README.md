@@ -22,7 +22,7 @@ To run it locally, see the [getting started guide](../CONTRIBUTING.md).
    moves into later years. The baselines keep the plan of record under the bars, the curve shades the coverage lost
 3. **See why the north slips a season.** Wave 4 lands in the ground frost, hatched on its row, and waits for May. The
    map hatches its regions, the grid shows each site's slip
-4. **Undo** takes every task back in one step, **Keep scenario** names it in the picker beside the views
+4. **Undo** takes every task back in one step
 5. **Select a wave** in the plan: the map outlines its regions, the grid narrows to its sites. A country in the map's
    key narrows the grid too
 6. **Open a site.** Select a row and press **Open site**: its plan is a second Gantt made from the template of its
@@ -33,7 +33,7 @@ To run it locally, see the [getting started guide](../CONTRIBUTING.md).
 * **A plan the engine places.** Durations, dependencies with lags, constraints on the external gates and a calendar
   with a recurring non-working season. The app supplies those and reads the dates
 * **A what-if as one transaction.** Moving a gate opens a transaction of the Gantt's undo manager and takes a
-  baseline; Undo rolls it back, Keep ends it. A custom feature, `lib/feature/Scenario.js`
+  baseline; Undo rolls it back. A custom feature, `lib/feature/Scenario.js`
 * **Charts in the time axis.** Two extra header rows of the view preset host AG Charts on the plan's own time scale,
   so a date is the same x everywhere. A custom feature, `lib/feature/OutcomeStrips.js`
 * **Baselines, the critical path and non-working time** as the features draw them, styled through CSS variables
