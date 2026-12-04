@@ -58,7 +58,7 @@ export default class ReadinessMap extends HostedChart {
         const { c, shown } = this;
 
         // A season lost: hatched in the late colour over the region's own fill
-        if (shown.scenario && datum.north) {
+        if (shown.lost?.some(wave => datum.waves.includes(wave))) {
             return {
                 fill : {
                     type           : 'pattern',
@@ -82,7 +82,7 @@ export default class ReadinessMap extends HostedChart {
      * @param {Object[]} shown.regions `{ name, share, sites, north, waves }`
      * @param {Object[]} shown.capitals `{ capital, lat, lon }`
      * @param {Number} [shown.wave] The wave picked in the plan
-     * @param {Boolean} [shown.scenario] A what-if scenario is open
+     * @param {Number[]} [shown.lost] The waves that lose a season in the open what-if scenario
      * @param {Object} c The resolved palette
      * @returns {Object} AG Charts options
      */

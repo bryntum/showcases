@@ -1,10 +1,12 @@
-import { Panel, Responsive } from '@bryntum/core-enterprise';
+import { DateHelper, Panel, Responsive, Toast } from '@bryntum/core-enterprise';
 import ProgrammeTask from './model/ProgrammeTask.js';
-import { outcomeOf } from './model/Programme.js';
+import { costOf, outcomeOf } from './model/Programme.js';
 import { dayMs } from './model/Outcomes.js';
-import { count, dayDate, money, monthYear, slip } from './util/Format.js';
+import { count, dayDate, dayMonth, money, monthYear, slip } from './util/Format.js';
 // Also registers the widget types used below
 import './KpiStrip.js';
+import './ScenarioBar.js';
+import { icon } from './util/Icons.js';
 import './plan/ProgrammeGantt.js';
 import './panel/ReadinessPanel.js';
 import './panel/SitePortfolio.js';
@@ -27,6 +29,12 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
     static configurable = {
         // The parsed data files, `{ programme, network, topology }`
         data : null,
+
+        /**
+         * A what-if scenario is open: the top strip, the cards' headers, the grid and the map say so
+         * @prp {Boolean}
+         */
+        scenarioOpen : false,
 
         cls     : 'po-app',
         bodyCls : 'po-app-body',
@@ -53,7 +61,12 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
 
         // Picking a wave in the plan narrows the grid to it and outlines its regions; a region on the map narrows
         // the grid to it
-        gantt.on({ selectionChange : 'onTaskSelection', thisObj : me });
+        gantt.on({
+            selectionChange : 'onTaskSelection',
+            scenarioOpen    : () => me.scenarioOpen = true,
+            scenarioClose   : () => me.scenarioOpen = false,
+            thisObj         : me
+        });
         readiness.on({ regionSelect : ({ region }) => me.narrow({ region }), thisObj : me });
         readiness.sites = portfolio.sites = me.sites;
 
@@ -95,10 +108,17 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
                         editable  : false,
                         width     : '11.5em',
                         items     : [{ value : 'plan', text : 'Plan of record' }],
-                        value     : 'plan'
+                        value     : 'plan',
+                        onSelect  : 'up.onScenarioPick'
                     },
                     kpis : { type : 'kpistrip', flex : 1 }
                 }
+            },
+            // Takes the top strip's place while a scenario is open
+            scenarioBar : {
+                type      : 'scenariobar',
+                hidden    : true,
+                listeners : { undo : 'up.onScenarioUndo', keep : 'up.onScenarioKeep' }
             },
             main : {
                 type   : 'container',
@@ -119,11 +139,21 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
                                 cls   : 'po-card-tools',
                                 items : {
                                     whatIf : {
-                                        type : 'button',
-                                        cls  : 'po-chip',
-                                        text : 'What if the licence award slips? Drag the gate'
+                                        type    : 'button',
+                                        cls     : 'po-chip',
+                                        text    : 'What if the licence award slips? <b>Drag the gate</b>',
+                                        tooltip : 'Or press here to move it six months',
+                                        onClick : 'up.onWhatIfClick'
                                     },
-                                    zoom : {
+                                    // In a scenario: what the baselines are, and how much of the plan moves
+                                    record : {
+                                        type   : 'widget',
+                                        cls    : 'po-card-note',
+                                        hidden : true,
+                                        html   : 'Baselines show the plan of record'
+                                    },
+                                    moves : { type : 'widget', cls : 'po-late-note', hidden : true },
+                                    zoom  : {
                                         type        : 'buttongroup',
                                         cls         : 'po-segments',
                                         rendition   : 'padded',
@@ -191,6 +221,119 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
         };
     }
 
+    updateScenarioOpen(open) {
+        // Nothing to say before the app is built
+        if (!this.parts) {
+            return;
+        }
+
+        const
+            me                                      = this,
+            { top, scenarioBar, plan, readiness, portfolio, scenarios } = me.parts,
+            { whatIf, record, moves }               = plan.widgetMap,
+            tag                                     = open ? '<span class="po-tag">Scenario</span>' : '';
+
+        top.hidden = open;
+        scenarioBar.hidden = !open;
+        me.element.classList.toggle('po-scenario-open', open);
+
+        // Every card says it
+        plan.title = `Programme plan${tag}`;
+        readiness.title = `Regional readiness${tag}`;
+        portfolio.title = `Site portfolio${tag}`;
+        whatIf.hidden = open;
+        record.hidden = moves.hidden = !open;
+
+        if (!open) {
+            readiness.lost = portfolio.slips = null;
+            scenarios.value = 'plan';
+        }
+    }
+
+    // The chip of the plan's header: the licence award six months later, as a drag of the gate would do it
+    onWhatIfClick() {
+        const
+            { gantt } = this.parts,
+            gate      = gantt.taskStore.getById('g2');
+
+        return gantt.features.scenario.move(gate.id, DateHelper.add(gate.startDate, 6, 'month'));
+    }
+
+    onScenarioUndo() {
+        return this.parts.gantt.features.scenario.undo();
+    }
+
+    // Keeps the scenario beside the plan of record: its moves are saved under a name, the plan is restored
+    async onScenarioKeep() {
+        const
+            { gantt, scenarios } = this.parts,
+            { scenario }         = gantt.features,
+            moves                = scenario.moves.map(({ id, startDate }) => ({ id, date : startDate })),
+            text                 = scenario.moves.map(gate => `${gate.name} ${slip(gate.slipDays)}`).join(', ');
+
+        await scenario.undo();
+
+        // The kept scenarios by their combo value: each the gates it moved and where to
+        const value = `kept-${scenarios.store.count}`;
+
+        (this.kept ??= new Map()).set(value, moves);
+        scenarios.store.add({ value, text });
+        Toast.show(`Saved as “${text}”. The plan of record is unchanged.`);
+    }
+
+    // The scenario combo: the plan of record, or a kept scenario opened again
+    async onScenarioPick({ record }) {
+        const
+            { scenario } = this.parts.gantt.features,
+            moves        = this.kept?.get(record?.value);
+
+        for (const { id, date } of moves ?? []) {
+            await scenario.move(id, date);
+        }
+    }
+
+    /**
+     * The scenario's cost in the bar, the plan's header, the grid and the map
+     * @param {Object} plan The outcome of the plan as it stands
+     * @param {Object} measured The outcome of the plan of record
+     * @param {ProgrammeTask[]} tasks The leaf tasks
+     */
+    showScenario(plan, measured, tasks) {
+        const
+            { gantt, scenarioBar, plan : planCard, readiness, portfolio } = this.parts,
+            cost   = costOf(plan, measured),
+            gates  = gantt.features.scenario.moves,
+            moved  = tasks.filter(task => task.slipDays),
+            waves  = tasks.filter(task => task.wave),
+            // The waves that stop for the frost and now start a year later
+            lost   = waves.filter(wave => wave.frost &&
+                wave.startDate.getFullYear() > wave.measured.startDate.getFullYear()),
+            [gate] = gates;
+
+        scenarioBar.summary = {
+            moved : gates.length === 1 ?
+                `${gate.name} moved ${dayMonth(gate.measured.startDate)} → ${dayDate(gate.startDate)}` :
+                `${gates.length} gates moved`,
+            figures : [
+                { id : 'launch', value : dayDate(plan.launch), delta : slip(cost.launchSlip), label : 'Launch, capitals' },
+                {
+                    id    : 'fifty',
+                    value : plan.fifty ? monthYear(plan.fifty) : 'After 2032',
+                    delta : cost.fiftySlip == null ? '' : slip(cost.fiftySlip),
+                    label : 'Reaches 50% coverage'
+                },
+                { id : 'total', value : money(plan.total), delta : `+${money(cost.extra)}`, label : 'Programme capex' },
+                { id : 'later', value : money(cost.later), label : `Moves into ${cost.laterFrom}–${cost.laterTo % 100}` }
+            ]
+        };
+        planCard.widgetMap.moves.html = `${icon('clock')}${moved.length} of ${tasks.length} tasks move`;
+        readiness.lost = {
+            waves : lost.map(wave => wave.wave),
+            sites : lost.reduce((sum, wave) => sum + wave.sites, 0)
+        };
+        portfolio.slips = Object.fromEntries(waves.map(wave => [wave.wave, wave.slipDays]));
+    }
+
     // A wave selected in the plan: the grid and the map follow, any other row clears it
     onTaskSelection() {
         this.narrow({ wave : this.parts.gantt.selectedRecord?.wave ?? null });
@@ -246,6 +389,13 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
         }
 
         gantt.outcomes = { plan, measured };
+
+        if (gantt.features.scenario.isOpen) {
+            me.showScenario(plan, measured, tasks);
+
+            return;
+        }
+
         kpis.figures = [
             { id : 'fifty', cls : 'po-kpi-answer', value : plan.fifty ? monthYear(plan.fifty) : 'After 2032', label : '50% coverage · 0% today' },
             { id : 'sites', value : `0 / ${count(me.sites.length)}`, label : 'Sites upgraded' },

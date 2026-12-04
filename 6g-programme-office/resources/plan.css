@@ -37,8 +37,9 @@
     --b-baseline-wrap-size         : 0;
     --b-dependency-color           : var(--po-dep);
     --b-dependency-stroke-width    : 1.5px;
-    --b-label-color                : var(--po-text-2);
-    --b-label-font-size            : var(--po-size-xs);
+    --b-event-label-color          : var(--po-text-2);
+    --b-event-label-font-size      : var(--po-size-xs);
+    --b-event-label-font-weight    : 500;
     --b-column-lines-major-color   : var(--po-line);
     --b-task-non-working-time-background : repeating-linear-gradient(135deg, var(--po-frost) 0 1px, transparent 1px 5px);
     --b-time-range-line-width          : 1px;
@@ -190,8 +191,76 @@
     font-variant-numeric : tabular-nums;
 }
 
+/* In a scenario: what did not move steps back, what moved names its slip in the late colour, and the plan of
+   record's gates stay as dashed ghosts (the Baselines feature's own milestones) */
+.po-gantt.po-scenario .b-gantt-task-wrap {
+    &.po-unmoved {
+        opacity : 0.42;
+    }
+
+    &.po-moved {
+        --b-event-label-color       : var(--po-late);
+        --b-event-label-font-weight : 650;
+    }
+
+    /* The gate that was moved: filled in the brand colour, with a halo */
+    &.po-moved.po-external .b-milestone {
+        --b-sch-event-background   : var(--po-brand);
+        --b-sch-event-border-color : var(--po-brand);
+        --b-gantt-task-box-shadow  : 0 0 0 4px color-mix(in oklab, var(--po-brand) 25%, transparent);
+    }
+
+    /* Where a moved gate was in the plan of record: the Baselines feature's mark, drawn as a dashed ghost on the
+       gate's own line. No variable shapes or places a baseline */
+    &.b-milestone-wrap.po-moved .b-task-baseline {
+        --b-baseline-background : transparent;
+
+        overflow : visible;
+
+        &::before {
+            content       : '';
+            position      : absolute;
+            inset         : 50% auto auto 50%;
+            box-sizing    : border-box;
+            width         : 10px;
+            height        : 10px;
+            border        : 1.5px dashed var(--po-text-3);
+            border-radius : 2px;
+            background    : none;
+            transform     : translate(-50%, calc(-50% - 11px)) rotate(45deg);
+        }
+    }
+}
+
+.po-tip {
+    b {
+        font-weight : 650;
+    }
+
+    dl {
+        display               : grid;
+        grid-template-columns : auto auto;
+        gap                   : 0.125em 1.5em;
+        margin                : 0.25em 0 0;
+    }
+
+    dt {
+        opacity : 0.72;
+    }
+
+    dd {
+        margin     : 0;
+        text-align : end;
+    }
+}
+
 /* The lines through the strips and the rows: the status date in ink, the 50% date in the brand colour */
 .po-gantt .b-sch-time-range {
+    &.po-line-fifty-plan {
+        --b-time-range-line-color : var(--po-text-3);
+        --b-time-range-line-style : dashed;
+    }
+
     &.po-line-status {
         --b-time-range-line-color             : color-mix(in srgb, var(--po-ink) 55%, transparent);
         --b-time-range-line-header-background : var(--po-ink);
@@ -200,7 +269,36 @@
     &.po-line-fifty {
         --b-time-range-line-color : var(--po-brand);
     }
+
+    &.po-line-late {
+        --b-time-range-line-color : var(--po-late);
+    }
+
+    /* The distance between the plan's 50% date and the scenario's: a line with an arrowhead at each end, across
+       the first row */
+    &.po-dimension {
+        --b-time-range-background : linear-gradient(var(--po-late), var(--po-late)) 0 12px / 100% 1.5px no-repeat;
+        --b-time-range-opacity    : 1;
+
+        &::before, &::after {
+            content      : '';
+            position     : absolute;
+            inset-block-start : 9px;
+            border-block : 4px solid transparent;
+        }
+
+        &::before {
+            inset-inline-start  : 1px;
+            border-inline-end   : 6px solid var(--po-late);
+        }
+
+        &::after {
+            inset-inline-end    : 1px;
+            border-inline-start : 6px solid var(--po-late);
+        }
+    }
 }
+
 
 /* The status date's name: a tab at the foot of the dates, over its line. No variable places a time range's header
    element, which fills the lowest header row */
@@ -211,7 +309,7 @@
     border-radius : 8px 8px 0 0;
     translate     : -50%;
 
-    &.po-line-fifty {
+    &:is(.po-line-fifty, .po-line-fifty-plan, .po-dimension) {
         display : none;
     }
 }

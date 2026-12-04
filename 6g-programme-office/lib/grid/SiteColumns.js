@@ -73,7 +73,7 @@ export function siteColumns({ crewAvatars }) {
             width        : 98,
             // The status as an icon with a label, never by colour alone; on a phone the icon carries the label
             cellRenderer : ({ data, value, context }) => `<span class="po-permit">${statusIcon(data.permitStatus)}${
-                context.columnSet === 'phone' ? '' : text(shortPermit(value))}</span>`
+                context.columnSet === 'phone' || context.slips ? '' : text(shortPermit(value))}</span>`
         },
         { colId : 'backhaul', field : 'backhaul', headerName : 'Backhaul', width : 124 },
         {
@@ -93,7 +93,7 @@ export function siteColumns({ crewAvatars }) {
         {
             colId          : 'slip',
             headerName     : 'Slip',
-            width          : 78,
+            width          : 66,
             hide           : true,
             cellClass      : 'po-slip',
             // The slip of the site's wave, while a what-if scenario is open

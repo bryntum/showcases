@@ -132,6 +132,11 @@
     --b-panel-header-padding    : 0 0.625rem 0 1rem;
     --b-panel-header-font-size  : 0.9375rem;
 
+    /* The title keeps its width, the tools beside it give way */
+    .b-header-title {
+        flex : none;
+    }
+
     > .b-panel-header {
         min-height    : var(--po-card-header);
         border-block-end : 1px solid var(--po-border);
@@ -182,4 +187,143 @@
     margin     : auto;
     color      : var(--po-text-2);
     text-align : center;
+}
+
+/* A what-if scenario is open: an ink ring around the app, a tag in every card's header */
+.po-app.po-scenario-open {
+    border-color : var(--po-ink);
+    box-shadow   : 0 0 0 1px var(--po-ink);
+}
+
+.po-tag {
+    margin-inline-start : 0.75em;
+    padding             : 0.1875em 0.75em;
+    border-radius       : 1em;
+    background          : var(--po-ink);
+    color               : var(--po-on-ink);
+    font-size           : var(--po-size-xs);
+    font-weight         : 600;
+    vertical-align      : middle;
+}
+
+/* Beside a card's title while a scenario is open: a plain note, and what the scenario costs in the late colour */
+.po-card-note {
+    flex              : 1;
+    color             : var(--po-text-2);
+    font-size         : var(--po-size-base);
+    font-weight       : 400;
+}
+
+.po-late-note {
+    display       : inline-flex;
+    align-items   : center;
+    gap           : 0.5em;
+    padding       : 0.375em 0.75em;
+    border-radius : var(--po-radius-button);
+    background    : color-mix(in oklab, var(--po-late) 10%, var(--po-surface));
+    color         : var(--po-late);
+    font-size     : var(--po-size-base);
+    font-weight   : 600;
+    white-space   : nowrap;
+
+    &.b-button {
+        border : 0;
+
+        --b-button-height           : 2rem;
+        --b-button-background       : color-mix(in oklab, var(--po-late) 10%, var(--po-surface));
+        --b-button-hover-background : color-mix(in oklab, var(--po-late) 16%, var(--po-surface));
+        --b-button-color            : var(--po-late);
+
+        /* Not pressed: every site is shown, the filter is off */
+        &:not(.b-pressed) {
+            --b-button-background : var(--po-surface-2);
+            --b-button-color      : var(--po-text-2);
+        }
+    }
+}
+
+/* The top strip of a scenario (ScenarioBar.js): ink reversed, so it is not taken for the plan */
+.po-scenario-bar {
+    align-items   : center;
+    min-height    : 3.625rem;
+    border-radius : var(--po-radius-card);
+    background    : var(--po-ink);
+    color         : var(--po-on-ink);
+
+    --b-container-padding : 0 0.625rem 0 0.875rem;
+    --b-container-gap     : 1rem;
+
+    .po-scenario-mark {
+        display       : grid;
+        flex          : none;
+        place-items   : center;
+        width         : 2.125rem;
+        height        : 2.125rem;
+        margin-inline-end : -0.625rem;
+        border-radius : var(--po-radius-button);
+        background    : color-mix(in srgb, var(--po-on-ink) 14%, transparent);
+        font-size     : 1.25rem;
+    }
+
+    .po-title {
+        h2 {
+            font-size : 0.9375rem;
+        }
+
+        p {
+            color : color-mix(in srgb, var(--po-on-ink) 72%, transparent);
+        }
+    }
+
+    .po-kpis {
+        justify-content : flex-start;
+        gap             : 0;
+    }
+
+    .po-kpi {
+        padding-inline      : 1rem;
+        border-inline-start : 1px solid color-mix(in srgb, var(--po-on-ink) 18%, transparent);
+
+        .po-kpi-value {
+            font-size : 1.0625rem;
+        }
+
+        .po-kpi-label {
+            color : color-mix(in srgb, var(--po-on-ink) 72%, transparent);
+        }
+    }
+
+    .po-kpi-delta {
+        margin-inline-start : 0.5em;
+        color               : var(--po-late-on-ink);
+        font-size           : var(--po-size-sm);
+        font-weight         : 700;
+    }
+
+    .b-button {
+        --b-button-height      : 2.25rem;
+        --b-button-font-weight : 600;
+        --b-button-gap         : 0.5em;
+
+        border-radius : var(--po-radius-button);
+    }
+
+    .po-scenario-undo {
+        --b-button-background       : transparent;
+        --b-button-hover-background : color-mix(in srgb, var(--po-on-ink) 12%, transparent);
+        --b-button-color            : var(--po-on-ink);
+        --b-button-border-color     : color-mix(in srgb, var(--po-on-ink) 34%, transparent);
+    }
+
+    .po-scenario-keep {
+        --b-button-background       : var(--po-brand);
+        --b-button-hover-background : var(--po-accent-solid);
+        --b-button-color            : var(--po-on-accent);
+        --b-button-border-color     : transparent;
+    }
+}
+
+/* Not shown in the normal strip: a figure there has no difference to name */
+.po-kpi-delta:empty {
+    display : none;
 }

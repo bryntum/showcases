@@ -60,6 +60,21 @@
     span:nth-of-type(3) { text-align : end; }
 }
 
+/* In a scenario the note names the hatch of the regions that lose a season */
+.po-hatch-key {
+    display           : inline-block;
+    width             : 1rem;
+    height            : 0.625rem;
+    margin-inline-end : 0.5em;
+    background        : repeating-linear-gradient(135deg, var(--po-late) 0 1.5px, transparent 1.5px 4px);
+}
+
+.po-map-note.po-late-text {
+    color       : var(--po-late);
+    font-size   : var(--po-size-sm);
+    font-weight : 600;
+}
+
 .po-map-note {
     color       : var(--po-text-3);
     font-size   : var(--po-size-xs);
@@ -138,11 +153,6 @@
         font-weight : 600;
     }
 
-    /* The title keeps its width, the search gives way */
-    .b-header-title {
-        flex : none;
-    }
-
     /* The group's own row: its content fills it, the readiness at the end */
     .ag-full-width-row {
         .ag-group-value {
@@ -218,4 +228,10 @@
             margin-inline-start : -0.4em;
         }
     }
+}
+
+/* The readiness card's header is narrow: its note is a size smaller */
+.po-readiness-card .po-late-note {
+    padding-inline : 0.625em;
+    font-size      : var(--po-size-sm);
 }

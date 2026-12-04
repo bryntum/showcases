@@ -69,11 +69,18 @@
         color     : var(--po-text-3);
         font-size : var(--po-size-xs);
     }
+
+    em {
+        color       : var(--po-late);
+        font-style  : normal;
+        font-weight : 700;
+    }
 }
 
 .po-keys {
-    display : flex;
-    gap     : 0.75rem;
+    display   : flex;
+    flex-wrap : wrap;
+    gap       : 0.125rem 0.75rem;
 }
 
 /* A legend key: a line or a swatch before its name */
@@ -103,6 +110,28 @@
             border-radius : 2px;
             background    : var(--po-key-color);
         }
+    }
+
+    /* A scenario's legends */
+    &.po-key-record { --po-key-color : var(--po-text-3); &::before { border-block-start-style : dashed; } }
+
+    &.po-key-lost, &.po-key-scenario, &.po-key-planned {
+        &::before {
+            box-sizing    : border-box;
+            width         : 0.75rem;
+            height        : 0.5rem;
+            border        : 0;
+            border-radius : 2px;
+            background    : var(--po-key-color);
+        }
+    }
+
+    &.po-key-lost { --po-key-color : color-mix(in srgb, var(--po-late) 22%, transparent); }
+    &.po-key-scenario { --po-key-color : var(--po-brand); }
+
+    &.po-key-planned::before {
+        border     : 1px dashed var(--po-text-2);
+        background : none;
     }
 
     &.po-key-spent { --po-key-color : var(--po-ws-core); }

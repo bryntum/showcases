@@ -2,6 +2,7 @@ import { DomHelper } from '@bryntum/core-enterprise';
 import { GanttFeature } from '@bryntum/gantt-enterprise';
 import CoverageChart from '../chart/CoverageChart.js';
 import CapexChart from '../chart/CapexChart.js';
+import { costOf } from '../model/Programme.js';
 import { money } from '../util/Format.js';
 
 const quarterOf = time => `Q${Math.floor(new Date(time).getMonth() / 3) + 1} ${new Date(time).getFullYear()}`;
@@ -102,6 +103,7 @@ export default class OutcomeStrips extends GanttFeature {
             { client } = me,
             shown      = {
                 ...outcomes,
+                scenario   : client.scenario,
                 span       : { from : client.startDate.getTime(), to : client.endDate.getTime() },
                 statusDate : client.project.statusDate.getTime()
             };
@@ -118,21 +120,33 @@ export default class OutcomeStrips extends GanttFeature {
      */
     get labelHtml() {
         const
-            { plan } = this.outcomes ?? {},
-            peak     = plan?.capex.reduce((top, quarter) => (quarter.capex > top.capex ? quarter : top)),
-            key      = (cls, text) => `<span class="po-key ${cls}">${text}</span>`;
+            { plan, measured } = this.outcomes ?? {},
+            { scenario }       = this.client,
+            peak               = plan?.capex.reduce((top, quarter) => (quarter.capex > top.capex ? quarter : top)),
+            cost               = scenario && plan && costOf(plan, measured),
+            key                = (cls, text) => `<span class="po-key ${cls}">${text}</span>`,
+            // In a scenario the legends name the scenario and the plan of record it is compared with
+            coverageKeys       = scenario ?
+                key('po-key-plan', 'Scenario') + key('po-key-record', 'Plan of record') + key('po-key-lost', 'Coverage lost') :
+                key('po-key-plan', 'Plan') + key('po-key-baseline', 'Baseline') + key('po-key-actual', 'Actual'),
+            capexKeys          = scenario ?
+                key('po-key-scenario', 'Scenario') + key('po-key-planned', 'Planned') :
+                key('po-key-spent', 'Actual') + key('po-key-forecast', 'Forecast'),
+            note               = !plan ? '' : scenario ?
+                `${money(cost.later)} moves into ${cost.laterFrom}–${cost.laterTo % 100}` :
+                `${money(plan.total)} programme · peak ${money(peak.capex)} in ${quarterOf(peak.time)}`;
 
         return `
         <div class="po-axis-label">
             <span class="po-axis-row po-axis-row-head">Task</span>
             <span class="po-axis-row po-axis-row-coverage">
                 <b>Population coverage</b>
-                <span class="po-keys">${key('po-key-plan', 'Plan')}${key('po-key-baseline', 'Baseline')}${key('po-key-actual', 'Actual')}</span>
+                <span class="po-keys">${coverageKeys}</span>
             </span>
             <span class="po-axis-row po-axis-row-capex">
-                <b>Capex per quarter</b>
-                <span class="po-keys">${key('po-key-spent', 'Actual')}${key('po-key-forecast', 'Forecast')}</span>
-                ${plan ? `<small>${money(plan.total)} programme · peak ${money(peak.capex)} in ${quarterOf(peak.time)}</small>` : ''}
+                <b>Capex per quarter${cost ? ` <em>+${money(cost.extra)}</em>` : ''}</b>
+                <span class="po-keys">${capexKeys}</span>
+                <small>${note}</small>
             </span>
         </div>`;
     }

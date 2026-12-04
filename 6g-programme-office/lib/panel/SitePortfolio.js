@@ -65,6 +65,16 @@ export default class SitePortfolio extends Panel {
                 dock  : 'header',
                 cls   : 'po-card-tools',
                 items : {
+                    // In a scenario: only the sites it moves, with their number
+                    affected : {
+                        type       : 'button',
+                        cls        : 'po-late-note',
+                        hidden     : true,
+                        toggleable : true,
+                        pressed    : true,
+                        tooltip    : 'Show only the sites the scenario moves',
+                        onToggle   : 'up.onAffectedToggle'
+                    },
                     count  : { type : 'widget', cls : 'po-card-count' },
                     search : {
                         type                 : 'textfield',
@@ -144,7 +154,7 @@ export default class SitePortfolio extends Panel {
         const { filter, slips } = this;
 
         return (!filter?.wave || site.wave === filter.wave) && (!filter?.region || site.region === filter.region) &&
-            (!slips || Boolean(slips[site.wave]));
+            (!slips || !this.widgetMap.affected.pressed || Boolean(slips[site.wave]));
     }
 
     updateFilter() {
@@ -155,8 +165,16 @@ export default class SitePortfolio extends Panel {
         const { gridApi, context } = this;
 
         if (gridApi) {
+            const { affected, count : shown, search, open } = this.widgetMap;
+
+            // The header gives way to the scenario's filter
+            affected.hidden = !slips;
+            shown.hidden = search.hidden = open.hidden = Boolean(slips);
+
             context.slips = slips;
             gridApi.setColumnsVisible(['slip'], Boolean(slips));
+            // The permit keeps its icon and makes room for the slip
+            gridApi.setColumnWidths([{ key : 'permit', newWidth : slips ? 36 : 98 }]);
             gridApi.onFilterChanged();
             // The group rows name the slip
             gridApi.refreshCells({ force : true });
@@ -179,6 +197,10 @@ export default class SitePortfolio extends Panel {
             gridApi.setColumnsVisible(columnSets.full.filter(column => !shown.includes(column)), false);
             gridApi.refreshCells({ force : true });
         }
+    }
+
+    onAffectedToggle() {
+        this.gridApi?.onFilterChanged();
     }
 
     onSearchChange({ value }) {
@@ -221,6 +243,7 @@ export default class SitePortfolio extends Panel {
             shown              = gridApi.getDisplayedRowCount() && countLeaves(gridApi);
 
         this.widgetMap.count.html = shown === sites.length ? `${count(shown)} sites` : `${count(shown)} of ${count(sites.length)}`;
+        this.widgetMap.affected.text = `Affected only · ${count(sites.filter(site => this.slips?.[site.wave]).length)}`;
     }
 
     /**

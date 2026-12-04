@@ -1,4 +1,4 @@
-import { capexByQuarter, capexUntil, coverageSeries, dateReaching } from './Outcomes.js';
+import { capexByQuarter, capexUntil, coverageSeries, dateReaching, dayMs } from './Outcomes.js';
 
 // The coverage the programme is steered by, percent of the population
 export const coverageTarget = 50;
@@ -48,4 +48,28 @@ export function outcomeOf({ tasks, from, to, statusDate, baseline = false }) {
 // Frost-free seasons between the start a task is measured against and its start: one a year
 function seasonsLost(task) {
     return task.startDate.getFullYear() - task.measured.startDate.getFullYear();
+}
+
+/**
+ * What a scenario costs against the plan of record: the outcome of the one compared with the other
+ * @param {Object} scenario The outcome of the plan as it stands (outcomeOf)
+ * @param {Object} plan The outcome of the plan of record
+ * @returns {Object} `{ launchSlip, fiftySlip, extra, later, laterFrom, laterTo }`: days, million euro, and the capex
+ * that moves into the years after the planned launch with those years
+ */
+export function costOf(scenario, plan) {
+    const
+        // The years after the one the plan launches in
+        laterFrom = new Date(plan.launch).getFullYear() + 1,
+        pivot     = new Date(laterFrom, 0, 1).getTime(),
+        sumFrom   = outcome => outcome.capex.reduce((sum, { time, capex }) => sum + (time >= pivot ? capex : 0), 0);
+
+    return {
+        launchSlip : Math.round((scenario.launch - plan.launch) / dayMs),
+        fiftySlip  : scenario.fifty && plan.fifty ? Math.round((scenario.fifty - plan.fifty) / dayMs) : null,
+        extra      : scenario.total - plan.total,
+        later      : sumFrom(scenario) - sumFrom(plan),
+        laterFrom,
+        laterTo    : new Date(scenario.capex.at(-1).time).getFullYear()
+    };
 }

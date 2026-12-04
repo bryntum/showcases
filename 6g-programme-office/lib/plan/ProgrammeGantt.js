@@ -1,7 +1,9 @@
+import { StringHelper } from '@bryntum/core-enterprise';
 import { Gantt } from '@bryntum/gantt-enterprise';
 // The TimeRanges feature is the Scheduler's, importing the package registers it
 import '@bryntum/scheduler-enterprise';
 import OutcomeStrips from '../feature/OutcomeStrips.js';
+import '../feature/Scenario.js';
 import { planColumns } from './PlanColumns.js';
 import { dayDate, monthYear, slip } from '../util/Format.js';
 
@@ -87,6 +89,9 @@ export default class ProgrammeGantt extends Gantt {
             // Ground frost on the rows of the tasks whose calendar has it, at any zoom
             taskNonWorkingTime : { maxTimeAxisUnit : 'year' },
             outcomeStrips      : true,
+            // Moving a gate opens a what-if scenario (feature/Scenario.js); a task's length is not what is asked
+            scenario           : true,
+            taskResize         : false,
             // The plan changes by moving its dates, not its structure
             cellEdit           : false,
             rowReorder         : false,
@@ -110,7 +115,12 @@ export default class ProgrammeGantt extends Gantt {
             taskRenderer : data => me.renderBar(data),
             features     : {
                 ...config.features,
-                labels : { after : { renderer : ({ taskRecord }) => me.milestoneLabel(taskRecord) } }
+                // A gate names its month after it, or before it where the time axis ends
+                labels : {
+                    after  : { renderer : ({ taskRecord }) => me.milestoneLabel(taskRecord, false) },
+                    before : { renderer : ({ taskRecord }) => me.milestoneLabel(taskRecord, true) }
+                },
+                taskTooltip : { template : ({ taskRecord }) => me.taskTip(taskRecord) }
             },
             columns    : planColumns(() => me.features?.outcomeStrips),
             viewPreset : me.constructor.preset(config.zoom ?? 'quarters', () => me.features?.outcomeStrips)
@@ -156,11 +166,22 @@ export default class ProgrammeGantt extends Gantt {
             { statusDate } = me.project,
             { fifty }      = outcomes.plan;
 
+        const
+            { scenario } = me,
+            was          = outcomes.measured.fifty,
+            line         = (id, cls, time, name = '') => time && { id, cls, startDate : new Date(time), name };
+
         me.features.outcomeStrips.show(outcomes);
         // Lines through the strips and the rows. The store takes the new set and redraws what changed
         me.features.timeRanges.store.data = [
-            { id : 'status', cls : 'po-line-status', startDate : statusDate, name : `Status ${dayDate(statusDate)}` },
-            fifty && { id : 'fifty', cls : 'po-line-fifty', startDate : new Date(fifty), name : '' }
+            line('status', 'po-line-status', statusDate, `Status ${dayDate(statusDate)}`),
+            // In a scenario the plan's date stays as a dashed line, and the distance between the two is named
+            scenario && line('fifty-plan', 'po-line-fifty-plan', was),
+            line('fifty', scenario ? 'po-line-fifty po-line-late' : 'po-line-fifty', fifty),
+            scenario && was && fifty && fifty !== was && {
+                ...line('fifty-slip', 'po-dimension', Math.min(was, fifty)),
+                endDate : new Date(Math.max(was, fifty))
+            }
         ].filter(Boolean);
     }
 
@@ -176,12 +197,33 @@ export default class ProgrammeGantt extends Gantt {
         }
 
         renderData.wrapperCls.toggle('po-external', Boolean(taskRecord.external));
+        // In a scenario what moved stands out, the rest steps back
         renderData.wrapperCls.toggle('po-unmoved', this.scenario && !taskRecord.slipDays);
+        renderData.wrapperCls.toggle('po-moved', this.scenario && Boolean(taskRecord.slipDays));
+    }
+
+    // A task's tooltip: its dates and owner; in a scenario, where it was in the plan of record and how far it moved
+    taskTip(task) {
+        const
+            { measured, slipDays } = task,
+            date = task.milestone ? dayDate(task.startDate) : `${dayDate(task.startDate)} – ${dayDate(task.endDate)}`,
+            was  = task.milestone ? dayDate(measured.startDate) : `${dayDate(measured.startDate)} – ${dayDate(measured.endDate)}`,
+            row  = (label, value) => `<dt>${label}</dt><dd>${value}</dd>`;
+
+        return StringHelper.xss`<div class="po-tip"><b>${task.name}</b><dl>` + (this.scenario && slipDays ?
+            row('Plan of record', was) + row('Scenario', date) + row('Moved', `${slipDays > 0 ? '+' : '−'}${Math.abs(slipDays)} days`) :
+            row(task.milestone ? 'Date' : 'Dates', date) + row('Owner', StringHelper.encodeHtml(task.resources[0]?.name ?? ''))
+        ) + '</dl></div>';
     }
 
     // A milestone names its month, and in a scenario how far it moved
-    milestoneLabel(task) {
-        if (!task.milestone || !task.startDate) {
+    milestoneLabel(task, before) {
+        const
+            { startDate, endDate } = this,
+            // Before the gate only in the last eighth of the time axis, where a label after it would be cut
+            atEnd                  = (task.startDate - startDate) / (endDate - startDate) > 0.875;
+
+        if (!task.milestone || !task.startDate || before !== atEnd) {
             return '';
         }
 

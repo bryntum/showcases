@@ -1,6 +1,7 @@
 import HostedChart, { bare, off, planAxis } from './HostedChart.js';
 import { coverageTarget } from '../model/Programme.js';
-import { monthYear } from '../util/Format.js';
+import { dayMs } from '../model/Outcomes.js';
+import { monthYear, slip } from '../util/Format.js';
 
 const
     // The y axis: percent of the population, with room over the curve's end for the target's pill
@@ -29,6 +30,8 @@ export default class CoverageChart extends HostedChart {
         ink     : '--po-text',
         muted   : '--po-text-3',
         measure : '--po-baseline',
+        late    : '--po-late',
+        onLate  : '--po-surface',
         line    : '--po-border-strong',
         surface : '--po-surface'
     };
@@ -39,14 +42,24 @@ export default class CoverageChart extends HostedChart {
      * @param {Object} shown.plan The outcome of the plan (Programme.js)
      * @param {Object} shown.measured The outcome of the plan it is measured against
      * @param {Number} shown.statusDate ms
+     * @param {Boolean} [shown.scenario] A what-if scenario is open: `plan` is the scenario, `measured` the plan of
+     * record, and the coverage lost between them is a band
      * @param {Object} c The resolved palette
      * @returns {Object} AG Charts options
      */
-    options({ span, plan, measured, statusDate }, c) {
+    options({ span, plan, measured, statusDate, scenario }, c) {
         const
             actual = plan.coverage.filter(point => point.time <= statusDate),
             // The curve crosses the target here: a ring on the line, named in a pill above it
-            target = plan.fifty && [{ time : plan.fifty, coverage : coverageTarget }];
+            target = plan.fifty && [{ time : plan.fifty, coverage : coverageTarget }],
+            // In a scenario, where the plan of record crossed it: a ring and a plain name
+            was    = scenario && measured.fifty && [{ time : measured.fifty, coverage : coverageTarget }],
+            days   = was && target ? Math.round((plan.fifty - measured.fifty) / dayMs) : 0,
+            // Both curves have a point a month, the band lies between them
+            lost   = scenario && plan.coverage.map(({ time, coverage }, index) => ({
+                time, low : coverage, high : Math.max(coverage, measured.coverage[index].coverage)
+            })),
+            accent = scenario ? c.late : c.plan;
 
         return {
             padding    : 0,
@@ -54,12 +67,25 @@ export default class CoverageChart extends HostedChart {
             legend     : off,
             tooltip    : { mode : 'single' },
             series     : [
+                lost && {
+                    type         : 'range-area',
+                    data         : lost,
+                    xKey         : 'time',
+                    yLowKey      : 'low',
+                    yHighKey     : 'high',
+                    fill         : c.late,
+                    fillOpacity  : 0.14,
+                    strokeWidth  : 0,
+                    showInLegend : false,
+                    highlight    : off,
+                    tooltip      : off
+                },
                 {
                     ...series,
                     data        : measured.coverage,
                     yKey        : 'coverage',
                     yName       : 'Baseline',
-                    stroke      : c.measure,
+                    stroke      : scenario ? c.muted : c.measure,
                     strokeWidth : 1.5,
                     lineDash    : [4, 3],
                     tooltip     : off
@@ -82,22 +108,38 @@ export default class CoverageChart extends HostedChart {
                     strokeWidth : 2.5,
                     tooltip     : off
                 },
+                was && {
+                    ...series,
+                    data        : was,
+                    yKey        : 'coverage',
+                    strokeWidth : 0,
+                    marker      : { size : 7, fill : c.surface, stroke : c.muted, strokeWidth : 2 },
+                    label       : {
+                        placement  : 'left',
+                        spacing    : 6,
+                        color      : c.ink,
+                        fontSize   : 10,
+                        fontWeight : 600,
+                        formatter  : () => `Plan · ${monthYear(measured.fifty)}`
+                    },
+                    tooltip : off
+                },
                 target && {
                     ...series,
                     data        : target,
                     yKey        : 'coverage',
                     strokeWidth : 0,
-                    marker      : { size : 7, fill : c.surface, stroke : c.plan, strokeWidth : 2 },
+                    marker      : { size : 7, fill : c.surface, stroke : accent, strokeWidth : 2 },
                     label       : {
                         placement    : 'top',
                         spacing      : 6,
-                        color        : c.onPlan,
-                        fill         : c.accent,
+                        color        : scenario ? c.onLate : c.onPlan,
+                        fill         : scenario ? c.late : c.accent,
                         fontSize     : 10,
                         fontWeight   : 600,
                         cornerRadius : 8,
                         padding      : { top : 2, bottom : 2, left : 7, right : 7 },
-                        formatter    : () => `${coverageTarget}% · ${monthYear(plan.fifty)}`
+                        formatter    : () => `${coverageTarget}% · ${monthYear(plan.fifty)}${days ? ` · ${slip(days)}` : ''}`
                     },
                     tooltip : off
                 }

@@ -39,10 +39,11 @@ export default class ReadinessPanel extends Panel {
         wave : null,
 
         /**
-         * A what-if scenario is open: the regions that lose a season are hatched
-         * @prp {Boolean}
+         * While a what-if scenario is open, the waves that lose a season and their sites, `{ waves, sites }`: their
+         * regions are hatched on the map and the header says how many sites slip; `null` otherwise
+         * @prp {Object|null}
          */
-        scenario : false,
+        lost : null,
 
         title  : 'Regional readiness',
         cls    : 'po-card po-readiness-card',
@@ -54,7 +55,8 @@ export default class ReadinessPanel extends Panel {
                 dock  : 'header',
                 cls   : 'po-card-tools',
                 items : {
-                    view : {
+                    slips : { type : 'widget', cls : 'po-late-note', hidden : true },
+                    view  : {
                         type        : 'buttongroup',
                         cls         : 'po-segments',
                         rendition   : 'padded',
@@ -146,17 +148,35 @@ export default class ReadinessPanel extends Panel {
     }
 
     showMap() {
-        const { map, regions, network, topology, wave, scenario } = this;
+        const { map, regions, network, topology, wave, lost } = this;
 
-        map?.show({ topology, regions, capitals : network.countries, wave, scenario });
+        map?.show({ topology, regions, capitals : network.countries, wave, lost : lost?.waves });
     }
 
     updateWave() {
         this.showMap();
     }
 
-    updateScenario() {
-        this.showMap();
+    updateLost(lost) {
+        const
+            me                        = this,
+            { slips, view, note, map } = me.widgetMap,
+            sites                     = lost?.sites;
+
+        // The header and the key say what the hatch is; the map is what is shown
+        slips.html = sites ? `${count(sites)} sites slip a season` : '';
+        slips.hidden = !sites;
+        view.hidden = Boolean(lost);
+        note.html = sites ?
+            '<span class="po-hatch-key"></span>North misses the frost window and slips a full season' :
+            'Prepared means power and fibre are ready for the 6G radio.';
+        note.cls.toggle?.('po-late-text', Boolean(sites));
+
+        if (lost) {
+            me.layout.activeItem = map;
+        }
+
+        me.showMap();
     }
 
     onViewAction({ source }) {

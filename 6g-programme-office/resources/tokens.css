@@ -51,6 +51,8 @@
     /* Scenario mode: ink reversed */
     --po-ink    : light-dark(#15181d, #eef0f3);
     --po-on-ink : light-dark(#fff, #15181d);
+    /* The late colour on the ink: lighter on the dark bar of light mode, darker on the light bar of dark mode */
+    --po-late-on-ink : light-dark(#ff8a7a, #c93a2b);
 
     /* Segmented controls */
     --po-seg-bg : light-dark(rgb(21 24 29 / 6%), rgb(255 255 255 / 7%));

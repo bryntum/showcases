@@ -26,20 +26,20 @@ export default class StageFunnel extends HostedChart {
         return {
             minWidth  : 0,
             minHeight : 0,
-            padding : { top : 14, right : 20, bottom : 14, left : 8 },
-            data    : stages,
-            legend  : off,
-            series  : [{
-                type        : 'funnel',
-                stageKey    : 'stage',
-                valueKey    : 'sites',
-                direction   : 'vertical',
-                fills       : [c.fill],
+            padding   : { top : 14, right : 20, bottom : 14, left : 8 },
+            data      : stages,
+            legend    : off,
+            series    : [{
+                type         : 'funnel',
+                stageKey     : 'stage',
+                valueKey     : 'sites',
+                direction    : 'vertical',
+                fills        : [c.fill],
                 cornerRadius : 3,
                 // Each stage a step lighter than the one before it
-                itemStyler  : this.styleStage,
-                dropOff     : { enabled : true, fill : c.fill, fillOpacity : 0.08 },
-                label       : {
+                itemStyler   : this.styleStage,
+                dropOff      : { enabled : true, fill : c.fill, fillOpacity : 0.08 },
+                label        : {
                     color      : c.ink,
                     fontSize   : 11,
                     fontWeight : 600,
