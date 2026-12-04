@@ -95,8 +95,7 @@ export default class ReadinessMap extends HostedChart {
             // The card is smaller than a chart's least size by default
             minWidth  : 0,
             minHeight : 0,
-            // Room under Denmark for its capital's name
-            padding   : { top : 8, right : 0, bottom : 22, left : 8 },
+            padding   : { top : 8, right : 0, bottom : 8, left : 8 },
             topology,
             series    : [
                 {
@@ -146,7 +145,8 @@ export default class ReadinessMap extends HostedChart {
                     fill         : c.surface,
                     stroke       : c.ink,
                     strokeWidth  : 1.5,
-                    label        : { color : c.ink, fontSize : 11, fontWeight : 600 },
+                    // Beside its marker where there is room, as a name under Denmark would leave the map
+                    label        : { color : c.ink, fontSize : 11, fontWeight : 600, placement : ['right', 'top', 'left'], spacing : 3 },
                     tooltip      : off,
                     showInLegend : false
                 }

@@ -9,6 +9,9 @@ import { count } from '../util/Format.js';
  * https://www.ag-grid.com/charts/javascript/funnel-series/
  */
 export default class StageFunnel extends HostedChart {
+    // A stable reference, AG Charts caches the styler's results
+    styleStage = ({ datum }) => ({ fillOpacity : 0.85 - this.stages.indexOf(datum) * 0.14 });
+
     static palette = { fill : '--po-brand', ink : '--po-text', muted : '--po-text-3', onFill : '--po-on-accent' };
 
     /**
@@ -18,18 +21,24 @@ export default class StageFunnel extends HostedChart {
      * @returns {Object} AG Charts options
      */
     options({ stages }, c) {
+        this.stages = stages;
+
         return {
-            padding : { top : 12, right : 16, bottom : 12, left : 16 },
+            minWidth  : 0,
+            minHeight : 0,
+            padding : { top : 14, right : 20, bottom : 14, left : 8 },
             data    : stages,
             legend  : off,
             series  : [{
                 type        : 'funnel',
                 stageKey    : 'stage',
                 valueKey    : 'sites',
-                direction   : 'horizontal',
+                direction   : 'vertical',
                 fills       : [c.fill],
-                fillOpacity : 0.85,
-                dropOff     : { enabled : true, fill : c.fill, fillOpacity : 0.14 },
+                cornerRadius : 3,
+                // Each stage a step lighter than the one before it
+                itemStyler  : this.styleStage,
+                dropOff     : { enabled : true, fill : c.fill, fillOpacity : 0.08 },
                 label       : {
                     color      : c.ink,
                     fontSize   : 11,
