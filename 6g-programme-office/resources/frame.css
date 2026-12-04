@@ -18,6 +18,14 @@
     font-size        : var(--po-size-base);
 }
 
+/* The design fills the window: a narrow gutter where the shell has its wide one (shared/shell.css, whose rule for
+ * touch and small screens still takes the gutter away) */
+@media (width >= 1000px) and (height >= 700px) and (pointer: fine) {
+    :root {
+        --sc-gutter : 0.875rem;
+    }
+}
+
 .po-app-body {
     gap : var(--po-gap);
 }
@@ -117,8 +125,9 @@
     box-shadow    : var(--po-card-shadow);
 
     --b-panel-background        : var(--po-surface);
-    --b-panel-padding           : 0;
-    --b-panel-gap               : 0;
+    --b-panel-padding             : 0;
+    --b-panel-with-header-padding : 0;
+    --b-panel-gap                 : 0;
     --b-panel-header-background : var(--po-surface);
     --b-panel-header-padding    : 0 0.625rem 0 1rem;
     --b-panel-header-font-size  : 0.9375rem;

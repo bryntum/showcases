@@ -5,7 +5,7 @@
    sets a header row's height, the rows share the header's evenly */
 .po-gantt .b-sch-header-row {
     &.b-sch-header-row-0 { flex : 0 0 20px; }
-    &.b-sch-header-row-1 { flex : 0 0 18px; }
+    &.b-sch-header-row-1 { flex : 0 0 18px; --b-horizontal-time-axis-border-width : 0; }
     &.b-sch-header-row-2 { flex : 0 0 var(--po-axis-coverage); }
     &.b-sch-header-row-3 { flex : 0 0 var(--po-axis-capex); }
 }
@@ -21,6 +21,10 @@
     --b-grid-header-color       : var(--po-text);
     --b-grid-header-font-size   : var(--po-size-sm);
     --b-grid-header-font-weight : 600;
+
+    /* A year is named at its start. No variable aligns a time axis cell's text */
+    justify-content      : flex-start;
+    padding-inline-start : 7px;
 }
 
 /* The strips' rows: empty cells without lines, under their chart */
@@ -38,6 +42,7 @@
     display        : flex;
     flex-direction : column;
     width          : 100%;
+    padding-inline-start : 1rem;
     text-align     : start;
 
     .po-axis-row {
@@ -104,8 +109,13 @@
     &.po-key-forecast { --po-key-color : var(--po-capex-forecast); }
 }
 
-/* The owner's and the progress' titles sit beside the dates, like the task's */
-.po-gantt .b-grid-header:is([data-column='owner'], [data-column='done']) {
-    align-items : flex-start;
-    line-height : var(--po-axis-dates);
+/* The owner's and the progress' titles sit beside the dates, like the task's: at the top of their column's header.
+   No variable places a header's text */
+.po-gantt .b-grid-header:is([data-column-id='owner'], [data-column-id='done']) {
+    justify-content : flex-start;
+    line-height     : var(--po-axis-dates);
+}
+
+.po-gantt .b-grid-header[data-column-id='done'] {
+    padding-inline-end : 0.875rem;
 }

@@ -25,18 +25,25 @@ import '@bryntum/gantt-enterprise/svalbard.css';
 import './resources/app.css';
 // `?url` gives the URL of the data file in the build, wherever the showcase is deployed
 import programmeUrl from './data/programme.json?url';
+import networkUrl from './data/network.json?url';
+import topologyUrl from './data/nordic-regions.json?url';
 import ProgrammeApp from './lib/ProgrammeApp.js';
 
 const container = createShell({ title : '6G Programme Office', source : '6g-programme-office' });
 
 try {
-    const response = await fetch(programmeUrl);
+    const
+        load = async url => {
+            const response = await fetch(url);
 
-    if (!response.ok) {
-        throw new Error(`${response.status} ${response.statusText}`);
-    }
+            if (!response.ok) {
+                throw new Error(`${response.status} ${response.statusText}`);
+            }
 
-    const app = new ProgrammeApp({ appendTo : container, data : await response.json() });
+            return response.json();
+        },
+        [programme, network, topology] = await Promise.all([programmeUrl, networkUrl, topologyUrl].map(load)),
+        app = new ProgrammeApp({ appendTo : container, data : { programme, network, topology } });
 
     await app.start();
 

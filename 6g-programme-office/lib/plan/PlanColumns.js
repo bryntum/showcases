@@ -45,7 +45,9 @@ export function planColumns(strips) {
             align    : 'end',
             editor   : false,
             sortable : false,
-            renderer : ({ record, value }) => (record.isParent ? '' : value >= 100 ? 'Done' : `${Math.round(value)}%`)
+            // A gate is passed or not, a task has its share done
+            renderer : ({ record, value }) => (record.isParent ? '' : record.milestone ?
+                (value >= 100 ? 'Done' : '') : `${Math.round(value)}%`)
         }
     ];
 }

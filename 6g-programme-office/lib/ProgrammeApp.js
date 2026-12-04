@@ -6,6 +6,9 @@ import { count, dayDate, money, monthYear, slip } from './util/Format.js';
 // Also registers the widget types used below
 import './KpiStrip.js';
 import './plan/ProgrammeGantt.js';
+import './panel/ReadinessPanel.js';
+import './panel/SitePortfolio.js';
+import { generateSites, preparedBy } from './model/Sites.js';
 
 /**
  * The app: the top strip with the key figures, the programme plan and the side column. The plan is the Gantt's
@@ -22,7 +25,7 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
     static type = 'programmeapp';
 
     static configurable = {
-        // The parsed data/programme.json
+        // The parsed data files, `{ programme, network, topology }`
         data : null,
 
         cls     : 'po-app',
@@ -33,18 +36,35 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
     construct(config) {
         const me = this;
 
+        // The one set of sites every count on the screen is worked out from
+        me.sites = generateSites(config.data.network);
+
         super.construct({ ...config, items : me.itemsConfig(config.data) });
 
         me.parts = me.widgetMap;
 
-        const { project } = me.parts.gantt;
+        const
+            { gantt, readiness, portfolio } = me.parts,
+            { project }                     = gantt,
+            byWave                          = preparedBy(me.sites, 'wave');
+
+        // The waves' rows name their sites
+        project.taskStore.forEach(task => task.wave && task.set('sites', byWave[task.wave].sites));
+
+        // Picking a wave in the plan narrows the grid to it and outlines its regions; a region on the map narrows
+        // the grid to it
+        gantt.on({ selectionChange : 'onTaskSelection', thisObj : me });
+        readiness.on({ regionSelect : ({ region }) => me.narrow({ region }), thisObj : me });
+        readiness.sites = portfolio.sites = me.sites;
 
         // Several changes made together redraw once (`buffer`)
         project.on({ dataReady : 'onPlanReady', buffer : 1, thisObj : me });
     }
 
-    itemsConfig({ project, calendars, resources, tasks, assignments, dependencies }) {
-        const me = this;
+    itemsConfig({ programme, network, topology }) {
+        const
+            me = this,
+            { project, calendars, resources, tasks, assignments, dependencies } = programme;
 
         return {
             top : {
@@ -161,11 +181,35 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
                         cls    : 'po-side',
                         layout : 'vbox',
                         width  : 416,
-                        items  : {}
+                        items  : {
+                            readiness : { type : 'readinesspanel', network, topology, height : '21.5rem' },
+                            portfolio : { type : 'siteportfolio', network, flex : 1 }
+                        }
                     }
                 }
             }
         };
+    }
+
+    // A wave selected in the plan: the grid and the map follow, any other row clears it
+    onTaskSelection() {
+        this.narrow({ wave : this.parts.gantt.selectedRecord?.wave ?? null });
+    }
+
+    /**
+     * Narrows the site portfolio to a wave or a region, and outlines a wave's regions on the map
+     * @param {Object} filter `{ wave, region }`, either or neither
+     */
+    narrow(filter) {
+        const { readiness, portfolio } = this.parts;
+
+        // The same region clicked again clears it
+        if (filter.region && portfolio.filter?.region === filter.region) {
+            filter = {};
+        }
+
+        portfolio.filter = filter;
+        readiness.wave = filter.wave ?? null;
     }
 
     /**
@@ -204,7 +248,7 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
         gantt.outcomes = { plan, measured };
         kpis.figures = [
             { id : 'fifty', cls : 'po-kpi-answer', value : plan.fifty ? monthYear(plan.fifty) : 'After 2032', label : '50% coverage · 0% today' },
-            { id : 'sites', value : `0 / ${count(4012)}`, label : 'Sites upgraded' },
+            { id : 'sites', value : `0 / ${count(me.sites.length)}`, label : 'Sites upgraded' },
             { id : 'launch', value : dayDate(plan.launch), label : 'Launch, capitals' },
             { id : 'capex', value : money(plan.spent), label : 'Capex to date' },
             { id : 'slip', cls : 'po-kpi-divided', value : slip(Math.round((plan.launch - measured.launch) / dayMs)), label : 'Slip vs baseline' }

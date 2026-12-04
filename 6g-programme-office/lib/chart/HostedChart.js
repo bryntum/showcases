@@ -1,4 +1,7 @@
-import { AgCharts, AllCommunityModule, LicenseManager, ModuleRegistry } from 'ag-charts-enterprise';
+import {
+    AgCharts, AllCommunityModule, FunnelSeriesModule, GradientLegendModule, LicenseManager, MapLineSeriesModule,
+    MapMarkerSeriesModule, MapShapeSeriesModule, ModuleRegistry, RangeAreaSeriesModule
+} from 'ag-charts-enterprise';
 import { GlobalEvents } from '@bryntum/core-enterprise';
 
 // AG Charts Enterprise is licensed separately. The key is read at build time from `VITE_AG_LICENSE_KEY` (a gitignored
@@ -9,7 +12,12 @@ if (licenseKey) {
     LicenseManager.setLicenseKey(licenseKey);
 }
 
-ModuleRegistry.registerModules([AllCommunityModule]);
+ModuleRegistry.registerModules([
+    AllCommunityModule,
+    // Enterprise: the readiness map, the stages funnel and the scenario's band of coverage lost
+    MapShapeSeriesModule, MapMarkerSeriesModule, MapLineSeriesModule, GradientLegendModule, FunnelSeriesModule,
+    RangeAreaSeriesModule
+]);
 
 export const
     fontFamily = 'Montserrat Variable, Helvetica Neue, Arial, sans-serif',
