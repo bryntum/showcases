@@ -16,20 +16,20 @@ test.describe('Gallery', () => {
         expect(errors).toEqual([]);
     });
 
-    test('features the latest showcase, Offshore Wind Dispatch', async({ page }) => {
-        const featured = page.getByRole('region', { name : 'Offshore Wind Dispatch' });
+    test('features the latest showcase, 6G Programme Office', async({ page }) => {
+        const featured = page.getByRole('region', { name : '6G Programme Office' });
 
-        await expect(featured.getByRole('heading', { level : 2, name : 'Offshore Wind Dispatch' })).toBeVisible();
+        await expect(featured.getByRole('heading', { level : 2, name : '6G Programme Office' })).toBeVisible();
         await expect(featured.getByRole('list', { name : 'Built with' }).getByRole('listitem'))
-            .toHaveText(['Scheduler', 'AG Charts']);
+            .toHaveText(['Gantt', 'AG Grid', 'AG Charts']);
         await expect(featured.getByRole('link', { name : 'Live demo' }))
-            .toHaveAttribute('href', './offshore-wind-dispatch/');
+            .toHaveAttribute('href', './6g-programme-office/');
         await expect(featured.getByRole('link', { name : 'Source' }))
-            .toHaveAttribute('href', 'https://github.com/bryntum/showcases/tree/main/offshore-wind-dispatch');
+            .toHaveAttribute('href', 'https://github.com/bryntum/showcases/tree/main/6g-programme-office');
         await expect(page.getByRole('link', { name : 'Try the latest demo' }))
-            .toHaveAttribute('href', './offshore-wind-dispatch/');
+            .toHaveAttribute('href', './6g-programme-office/');
         // Every showcase has its card, the latest first
-        await expect(page.locator('[data-cards] .card h3')).toHaveText(['Offshore Wind Dispatch', '6G Programme Office',
+        await expect(page.locator('[data-cards] .card h3')).toHaveText(['6G Programme Office', 'Offshore Wind Dispatch',
             'Logistics Control Tower', 'EV Operations']);
     });
 

@@ -42,20 +42,6 @@ const
     // Latest first, the first is also the featured one in index.html
     showcases   = [
         {
-            title       : 'Offshore Wind Dispatch',
-            description : 'Crew transfer vessels and helicopters for a 60 turbine wind farm, planned against the ' +
-                'wave forecast: drag a crew onto a trip and see what it can still reach before the window closes.',
-            products : ['Scheduler', 'AG Charts'],
-            url      : './offshore-wind-dispatch/',
-            source   : 'https://github.com/bryntum/showcases/tree/main/offshore-wind-dispatch',
-            thumb    : {
-                light  : { webp : `${owdLightThumb800} 800w, ${owdLightThumb1600} 1600w`, png : owdLightThumbPng },
-                dark   : { webp : `${owdDarkThumb800} 800w, ${owdDarkThumb1600} 1600w`, png : owdDarkThumbPng },
-                width  : 1200,
-                height : 741
-            }
-        },
-        {
             title       : '6G Programme Office',
             description : 'A Nordic operator\'s 6G rollout of 4,000 sites: drag the spectrum licence gate and see ' +
                 'what a late award costs in launch date, coverage and capex, on the plan\'s own time axis.',
@@ -65,6 +51,20 @@ const
             thumb    : {
                 light  : { webp : `${poLightThumb800} 800w, ${poLightThumb1600} 1600w`, png : poLightThumbPng },
                 dark   : { webp : `${poDarkThumb800} 800w, ${poDarkThumb1600} 1600w`, png : poDarkThumbPng },
+                width  : 1200,
+                height : 741
+            }
+        },
+        {
+            title       : 'Offshore Wind Dispatch',
+            description : 'Crew transfer vessels and helicopters for a 60 turbine wind farm, planned against the ' +
+                'wave forecast: drag a crew onto a trip and see what it can still reach before the window closes.',
+            products : ['Scheduler', 'AG Charts'],
+            url      : './offshore-wind-dispatch/',
+            source   : 'https://github.com/bryntum/showcases/tree/main/offshore-wind-dispatch',
+            thumb    : {
+                light  : { webp : `${owdLightThumb800} 800w, ${owdLightThumb1600} 1600w`, png : owdLightThumbPng },
+                dark   : { webp : `${owdDarkThumb800} 800w, ${owdDarkThumb1600} 1600w`, png : owdDarkThumbPng },
                 width  : 1200,
                 height : 741
             }
