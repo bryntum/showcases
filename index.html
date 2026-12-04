@@ -13,10 +13,10 @@
     <meta property="og:title" content="Bryntum Showcases · Real-world use cases">
     <meta property="og:description" content="Realistic, fully front-end apps for real-world use cases, built on the public Bryntum and AG Grid npm packages, with the source on GitHub.">
     <!-- Absolute URL, the image is copied as is from public/gallery/ -->
-    <meta property="og:image" content="https://bryntum.com/showcase/gallery/og-offshore-wind-dispatch.png">
+    <meta property="og:image" content="https://bryntum.com/showcase/gallery/og-6g-programme-office.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="The Offshore Wind Dispatch showcase: crew transfer vessels and helicopters on a Bryntum Scheduler under an AG Charts wave forecast, next to a map of the wind farm">
+    <meta property="og:image:alt" content="The 6G Programme Office showcase: a rollout plan in Bryntum Gantt with coverage and capex charts in its time axis, next to a map of regional readiness and the site portfolio in AG Grid">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="./shared/logo-round.svg" type="image/svg+xml">
     <!-- vite.config.js injects the theme colour and the head script applying the stored light / dark choice -->
@@ -75,7 +75,7 @@
                         Browse showcases
                         <svg class="icon" aria-hidden="true"><use href="#icon-arrow-down"/></svg>
                     </a>
-                    <a class="button" href="./offshore-wind-dispatch/">
+                    <a class="button" href="./6g-programme-office/">
                         <svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg>
                         Try the latest demo
                     </a>
@@ -188,70 +188,71 @@
         <section class="featured wrap" aria-labelledby="featured-title">
             <div class="featured-grid">
                 <figure class="frame">
-                    <a href="./offshore-wind-dispatch/" tabindex="-1" aria-hidden="true">
+                    <a href="./6g-programme-office/" tabindex="-1" aria-hidden="true">
                         <!-- Light or dark screenshot: the system setting by the media queries, the viewer's choice by
                              gallery.js, which rewrites the media of the data-scheme sources -->
                         <picture>
                             <source type="image/webp" media="(prefers-color-scheme: light)" data-scheme="light"
-                                srcset="./gallery/offshore-wind-dispatch-light-800.webp 800w, ./gallery/offshore-wind-dispatch-light-1600.webp 1600w"
+                                srcset="./gallery/6g-programme-office-light-800.webp 800w, ./gallery/6g-programme-office-light-1600.webp 1600w"
                                 sizes="(max-width: 56rem) 100vw, 44rem">
                             <source type="image/webp"
-                                srcset="./gallery/offshore-wind-dispatch-dark-800.webp 800w, ./gallery/offshore-wind-dispatch-dark-1600.webp 1600w"
+                                srcset="./gallery/6g-programme-office-dark-800.webp 800w, ./gallery/6g-programme-office-dark-1600.webp 1600w"
                                 sizes="(max-width: 56rem) 100vw, 44rem">
                             <source media="(prefers-color-scheme: light)" data-scheme="light"
-                                srcset="./gallery/offshore-wind-dispatch-light-1200.png">
-                            <img src="./gallery/offshore-wind-dispatch-dark-1200.png" width="1200" height="741" fetchpriority="high"
-                                alt="Offshore Wind Dispatch: vessel and helicopter trips on a Bryntum Scheduler under an AG Charts wave height forecast, the crews waiting in the header, and a map of the wind farm with the selected turbine">
+                                srcset="./gallery/6g-programme-office-light-1200.png">
+                            <img src="./gallery/6g-programme-office-dark-1200.png" width="1200" height="741" fetchpriority="high"
+                                alt="6G Programme Office: a rollout plan in Bryntum Gantt with coverage and capex charts in its time axis, next to a map of regional readiness and the site portfolio in AG Grid">
                         </picture>
                     </a>
                 </figure>
 
                 <div>
-                    <h2 id="featured-title">Offshore Wind Dispatch</h2>
+                    <h2 id="featured-title">6G Programme Office</h2>
                     <ul class="tags" aria-label="Built with">
-                        <li><a href="https://bryntum.com/products/scheduler/">Scheduler</a></li>
+                        <li><a href="https://bryntum.com/products/gantt/">Gantt</a></li>
+                        <li><a href="https://www.ag-grid.com/">AG Grid</a></li>
                         <li><a href="https://www.ag-grid.com/charts/">AG Charts</a></li>
                     </ul>
                     <p class="summary">
-                        Bryntum Scheduler and AG Charts for wind farm maintenance: crews go out on vessels and
-                        helicopters, planned against a wave forecast that keeps changing the plan.
+                        Bryntum Gantt, AG Grid and AG Charts for a telecom rollout: a Nordic operator upgrades
+                        4,000 sites to 6G, and the plan says what a late spectrum licence costs.
                     </p>
                     <ul class="views" aria-label="Features">
                         <li>
-                            <span class="view-icon" data-icon="wind" aria-hidden="true"></span>
+                            <span class="view-icon" data-icon="flask" aria-hidden="true"></span>
                             <span>
-                                <strong>Weather window</strong>
-                                <span>The wave forecast in the time axis, no-go hours hatched per vessel</span>
+                                <strong>What-if on the plan</strong>
+                                <span>Drag the licence gate: the engine re-schedules, the screen names the cost</span>
                             </span>
                         </li>
                         <li>
-                            <span class="view-icon" data-icon="users-three" aria-hidden="true"></span>
+                            <span class="view-icon" data-icon="chart-line-up" aria-hidden="true"></span>
                             <span>
-                                <strong>Drag a crew onto a trip</strong>
-                                <span>See what it can still reach before the window closes</span>
+                                <strong>Outcomes in the time axis</strong>
+                                <span>Population coverage and capex per quarter, charted over the task bars</span>
                             </span>
                         </li>
                         <li>
                             <span class="view-icon" data-icon="map-trifold" aria-hidden="true"></span>
                             <span>
-                                <strong>Wind farm map</strong>
-                                <span>60 turbines, linked to the schedule, with pan and zoom</span>
+                                <strong>Regional readiness</strong>
+                                <span>A map of four countries and 4,012 sites in a grouped grid</span>
                             </span>
                         </li>
                         <li>
-                            <span class="view-icon" data-icon="calendar-dots" aria-hidden="true"></span>
+                            <span class="view-icon" data-icon="cell-tower" aria-hidden="true"></span>
                             <span>
-                                <strong>Day and week</strong>
-                                <span>Trips with their stops and sailing time, and a week board to plan ahead</span>
+                                <strong>Site view</strong>
+                                <span>Each site's own plan from a template, with its crew and their visits</span>
                             </span>
                         </li>
                     </ul>
                     <div class="button-row">
-                        <a class="button primary" href="./offshore-wind-dispatch/">
+                        <a class="button primary" href="./6g-programme-office/">
                             <svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg>
                             Live demo
                         </a>
-                        <a class="button" href="https://github.com/bryntum/showcases/tree/main/offshore-wind-dispatch">
+                        <a class="button" href="https://github.com/bryntum/showcases/tree/main/6g-programme-office">
                             <svg class="icon" aria-hidden="true"><use href="#icon-code"/></svg>
                             Source
                         </a>
@@ -275,16 +276,16 @@
                     <li>
                         <noscript>
                             <p>
-                                <a href="./offshore-wind-dispatch/">Offshore Wind Dispatch</a>: crew transfer
-                                vessels and helicopters for a wind farm, planned against the wave forecast.
+                                <a href="./6g-programme-office/">6G Programme Office</a>: a Nordic operator's
+                                6G rollout of 4,000 sites, and what a late spectrum licence costs.
                             </p>
                         </noscript>
                     </li>
                     <li>
                         <noscript>
                             <p>
-                                <a href="./6g-programme-office/">6G Programme Office</a>: a Nordic operator's
-                                6G rollout of 4,000 sites, and what a late spectrum licence costs.
+                                <a href="./offshore-wind-dispatch/">Offshore Wind Dispatch</a>: crew transfer
+                                vessels and helicopters for a wind farm, planned against the wave forecast.
                             </p>
                         </noscript>
                     </li>

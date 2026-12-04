@@ -939,20 +939,20 @@ a {
             mask-size          : contain;
             mask-repeat        : no-repeat;
 
-            &[data-icon="wind"] {
-                mask-image : url('./gallery/icons/wind.svg');
-            }
-
-            &[data-icon="users-three"] {
-                mask-image : url('./gallery/icons/users-three.svg');
-            }
-
             &[data-icon="map-trifold"] {
                 mask-image : url('./gallery/icons/map-trifold.svg');
             }
 
-            &[data-icon="calendar-dots"] {
-                mask-image : url('./gallery/icons/calendar-dots.svg');
+            &[data-icon="flask"] {
+                mask-image : url('./gallery/icons/flask.svg');
+            }
+
+            &[data-icon="chart-line-up"] {
+                mask-image : url('./gallery/icons/chart-line-up.svg');
+            }
+
+            &[data-icon="cell-tower"] {
+                mask-image : url('./gallery/icons/cell-tower.svg');
             }
         }
 

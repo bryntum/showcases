@@ -31,7 +31,7 @@ coverage and the capex per quarter are **AG Charts** in the Gantt's own time axi
 **AG Grid**.
 
 * Drag the spectrum licence gate: the plan re-schedules and the screen says what the delay costs in launch date,
-  coverage and capex. Undo it, or keep it as a named scenario
+  coverage and capex. Undo takes every task back in one step
 * The northern wave may only build while the ground is not frozen; a late licence costs it a whole season
 * Open a site for its own plan, a second Gantt made from a template, with its crew
 
