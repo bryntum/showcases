@@ -154,7 +154,12 @@ export default class HostedChart {
                 container : element,
                 theme     : {
                     baseTheme : 'ag-default',
-                    params    : { fontFamily, tooltipBackgroundColor, tooltipTextColor, tooltipBorder : { color : tooltipLine } }
+                    params    : {
+                        fontFamily,
+                        tooltipBackgroundColor,
+                        tooltipTextColor,
+                        tooltipBorder : { color : tooltipLine }
+                    }
                 },
                 background  : { visible : false },
                 // Not for someone who asked the system for less motion
