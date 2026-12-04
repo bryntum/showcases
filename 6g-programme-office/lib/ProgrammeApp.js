@@ -10,7 +10,11 @@ import { icon } from './util/Icons.js';
 import './plan/ProgrammeGantt.js';
 import './panel/ReadinessPanel.js';
 import './panel/SitePortfolio.js';
+import './site/SiteView.js';
 import { generateSites, preparedBy } from './model/Sites.js';
+
+// The site selected in the grids and shown in the site view from the start, the one of the design
+const firstSite = 'SE-STO-0142';
 
 /**
  * The app: the top strip with the key figures, the programme plan and the side column. The plan is the Gantt's
@@ -29,6 +33,12 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
     static configurable = {
         // The parsed data files, `{ programme, network, topology }`
         data : null,
+
+        /**
+         * `programme`, `sites` or `site`: the plan with its side column, every site in a grid, or one site
+         * @prp {String}
+         */
+        view : 'programme',
 
         /**
          * A what-if scenario is open: the top strip, the cards' headers, the grid and the map say so
@@ -52,7 +62,7 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
         me.parts = me.widgetMap;
 
         const
-            { gantt, readiness, portfolio } = me.parts,
+            { gantt, readiness, portfolio, sitesView, siteView } = me.parts,
             { project }                     = gantt,
             byWave                          = preparedBy(me.sites, 'wave');
 
@@ -68,7 +78,7 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
             thisObj         : me
         });
         readiness.on({ regionSelect : ({ region }) => me.narrow({ region }), thisObj : me });
-        readiness.sites = portfolio.sites = me.sites;
+        readiness.sites = portfolio.sites = sitesView.sites = siteView.sites = me.sites;
 
         // Several changes made together redraw once (`buffer`)
         project.on({ dataReady : 'onPlanReady', buffer : 1, thisObj : me });
@@ -77,7 +87,7 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
     itemsConfig({ programme, network, topology }) {
         const
             me = this,
-            { project, calendars, resources, tasks, assignments, dependencies } = programme;
+            { project } = programme;
 
         return {
             top : {
@@ -99,7 +109,8 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
                             { text : 'Programme', value : 'programme', pressed : true },
                             { text : 'Sites', value : 'sites' },
                             { text : 'Site view', value : 'site' }
-                        ]
+                        ],
+                        onAction : ({ source }) => me.view = source.value
                     },
                     scenarios : {
                         type      : 'combo',
@@ -124,101 +135,179 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
                 type   : 'container',
                 cls    : 'po-main',
                 flex   : 1,
-                layout : 'hbox',
+                // A view takes the other's place at once
+                layout : { type : 'card', animateCardChange : false },
                 items  : {
-                    plan : {
-                        type   : 'panel',
-                        cls    : 'po-card po-plan',
-                        flex   : 1,
-                        title  : 'Programme plan',
+                    programmeView : me.programmeConfig(programme, network, topology),
+                    // Every site with every column
+                    // A card layout hides the header of a panel that is its card, so the grid's panel is in one
+                    sitesCard     : {
+                        type   : 'container',
+                        cls    : 'po-sites',
                         layout : 'fit',
-                        strips : {
-                            actions : {
-                                type  : 'toolbar',
-                                dock  : 'header',
-                                cls   : 'po-card-tools',
-                                items : {
-                                    whatIf : {
-                                        type    : 'button',
-                                        cls     : 'po-chip',
-                                        text    : 'What if the licence award slips? <b>Drag the gate</b>',
-                                        tooltip : 'Or press here to move it six months',
-                                        onClick : 'up.onWhatIfClick'
-                                    },
-                                    // In a scenario: what the baselines are, and how much of the plan moves
-                                    record : {
-                                        type   : 'widget',
-                                        cls    : 'po-card-note',
-                                        hidden : true,
-                                        html   : 'Baselines show the plan of record'
-                                    },
-                                    moves : { type : 'widget', cls : 'po-late-note', hidden : true },
-                                    zoom  : {
-                                        type        : 'buttongroup',
-                                        cls         : 'po-segments',
-                                        rendition   : 'padded',
-                                        toggleGroup : true,
-                                        items       : [
-                                            { text : 'Quarters', value : 'quarters', pressed : true },
-                                            { text : 'Years', value : 'years' }
-                                        ],
-                                        onAction : ({ source }) => me.parts.gantt.zoom = source.value
-                                    }
-                                }
+                        items  : {
+                            sitesView : {
+                                type      : 'siteportfolio',
+                                columnSet : 'full',
+                                firstSite,
+                                network,
+                                listeners : { openSite : 'up.onOpenSite' }
                             }
-                        },
-                        bbar : {
-                            cls   : 'po-legend',
+                        }
+                    },
+                    siteView : {
+                        type      : 'siteview',
+                        network,
+                        listeners : { figures : 'up.onSiteFigures', siteChange : 'up.onSiteChange' }
+                    }
+                }
+            }
+        };
+    }
+
+    // The programme view: the plan card and the side column
+    programmeConfig({ project, calendars, resources, tasks, assignments, dependencies }, network, topology) {
+        const me = this;
+
+        return {
+            type   : 'container',
+            cls    : 'po-programme',
+            layout : 'hbox',
+            items  : {
+                plan : {
+                    type   : 'panel',
+                    cls    : 'po-card po-plan',
+                    flex   : 1,
+                    title  : 'Programme plan',
+                    layout : 'fit',
+                    strips : {
+                        actions : {
+                            type  : 'toolbar',
+                            dock  : 'header',
+                            cls   : 'po-card-tools',
                             items : {
-                                keys : {
-                                    type : 'widget',
-                                    html : [
-                                        ['work', 'Work and progress'], ['baseline', 'Baseline'],
-                                        ['critical', 'Critical path'], ['gate', 'External gate'],
-                                        ['frost', 'Ground frost']
-                                    ].map(([key, text]) => `<span class="po-legend-key po-legend-${key}">${text}</span>`).join('')
+                                whatIf : {
+                                    type    : 'button',
+                                    cls     : 'po-chip',
+                                    text    : [{ tag : 'span', text : 'What if the licence award slips?' }, { tag : 'b', text : 'Drag the gate' }],
+                                    tooltip : 'Or press here to move it six months',
+                                    onClick : 'up.onWhatIfClick'
                                 },
-                                credit : {
-                                    type : 'widget',
-                                    cls  : 'po-legend-credit',
-                                    html : 'Plan: Bryntum Gantt · Curves: AG Charts'
-                                }
-                            }
-                        },
-                        items : {
-                            gantt : {
-                                type      : 'programmegantt',
-                                startDate : project.timeAxis.startDate,
-                                endDate   : project.timeAxis.endDate,
-                                project   : {
-                                    taskModelClass       : ProgrammeTask,
-                                    calendar             : 'general',
-                                    // A lag is calendar days, also into a task that stops for the frost
-                                    dependenciesCalendar : 'Project',
-                                    startDate            : project.startDate,
-                                    statusDate           : project.statusDate,
-                                    calendars,
-                                    resources,
-                                    tasks,
-                                    assignments,
-                                    dependencies
+                                // In a scenario: what the baselines are, and how much of the plan moves
+                                record : {
+                                    type   : 'widget',
+                                    cls    : 'po-card-note',
+                                    hidden : true,
+                                    html   : 'Baselines show the plan of record'
+                                },
+                                moves  : { type : 'widget', cls : 'po-late-note', hidden : true },
+                                spacer : '->',
+                                zoom   : {
+                                    type        : 'buttongroup',
+                                    cls         : 'po-segments',
+                                    rendition   : 'padded',
+                                    toggleGroup : true,
+                                    items       : [
+                                        { text : 'Quarters', value : 'quarters', pressed : true },
+                                        { text : 'Years', value : 'years' }
+                                    ],
+                                    onAction : ({ source }) => me.parts.gantt.zoom = source.value
                                 }
                             }
                         }
                     },
-                    side : {
-                        type   : 'container',
-                        cls    : 'po-side',
-                        layout : 'vbox',
-                        width  : 416,
-                        items  : {
-                            readiness : { type : 'readinesspanel', network, topology, height : '21.5rem' },
-                            portfolio : { type : 'siteportfolio', network, flex : 1 }
+                    bbar : {
+                        cls   : 'po-legend',
+                        items : {
+                            keys : {
+                                type : 'widget',
+                                html : [
+                                    ['work', 'Work and progress'], ['baseline', 'Baseline'],
+                                    ['critical', 'Critical path'], ['gate', 'External gate'],
+                                    ['frost', 'Ground frost']
+                                ].map(([key, text]) => `<span class="po-legend-key po-legend-${key}">${text}</span>`).join('')
+                            },
+                            credit : {
+                                type : 'widget',
+                                cls  : 'po-legend-credit',
+                                html : 'Plan: Bryntum Gantt · Curves: AG Charts'
+                            }
+                        }
+                    },
+                    items : {
+                        gantt : {
+                            type      : 'programmegantt',
+                            startDate : project.timeAxis.startDate,
+                            endDate   : project.timeAxis.endDate,
+                            project   : {
+                                taskModelClass       : ProgrammeTask,
+                                calendar             : 'general',
+                                // A lag is calendar days, also into a task that stops for the frost
+                                dependenciesCalendar : 'Project',
+                                startDate            : project.startDate,
+                                statusDate           : project.statusDate,
+                                calendars,
+                                resources,
+                                tasks,
+                                assignments,
+                                dependencies
+                            }
+                        }
+                    }
+                },
+                side : {
+                    type   : 'container',
+                    cls    : 'po-side',
+                    layout : 'vbox',
+                    width  : 416,
+                    items  : {
+                        readiness : { type : 'readinesspanel', network, topology, height : '21.5rem' },
+                        portfolio : {
+                            type      : 'siteportfolio',
+                            firstSite,
+                            network,
+                            flex      : 1,
+                            listeners : { openSite : 'up.onOpenSite' }
                         }
                     }
                 }
             }
         };
+    }
+
+    updateView(view) {
+        const
+            me                               = this,
+            { main, views, kpis, siteView } = me.parts ?? {};
+
+        if (main) {
+            main.layout.activeItem = me.parts[{ programme : 'programmeView', sites : 'sitesCard', site : 'siteView' }[view]];
+            views.items.forEach(button => button.pressed = button.value === view);
+            // The top strip's figures are the programme's, or the site's
+            kpis.figures = view === 'site' ? me.siteFigures : me.programmeFigures;
+            siteView.site ??= me.sites.find(site => site.id === firstSite) ?? me.sites[0];
+        }
+    }
+
+    // "Open site" of a grid: the site view, on that site
+    onOpenSite({ site }) {
+        this.parts.siteView.site = site;
+        this.view = 'site';
+    }
+
+    onSiteFigures({ figures }) {
+        this.siteFigures = figures;
+
+        if (this.view === 'site') {
+            this.parts.kpis.figures = figures;
+        }
+    }
+
+    // A site's row changed in the site view: the grids show it
+    onSiteChange({ site }) {
+        const { portfolio, sitesView } = this.parts;
+
+        [portfolio, sitesView].forEach(grid => grid.refreshSite(site));
     }
 
     updateScenarioOpen(open) {
@@ -389,6 +478,13 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
         }
 
         gantt.outcomes = { plan, measured };
+        // What a site's own plan hangs on: the licence award and its rollout wave
+        me.parts.siteView.programme = {
+            statusDate : project.statusDate.getTime(),
+            gateDate   : project.taskStore.getById('g2').startDate.getTime(),
+            waves      : Object.fromEntries(tasks.filter(task => task.wave)
+                .map(wave => [wave.wave, { start : wave.startDate.getTime(), end : wave.endDate.getTime() }]))
+        };
 
         if (gantt.features.scenario.isOpen) {
             me.showScenario(plan, measured, tasks);
@@ -396,13 +492,17 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
             return;
         }
 
-        kpis.figures = [
+        me.programmeFigures = [
             { id : 'fifty', cls : 'po-kpi-answer', value : plan.fifty ? monthYear(plan.fifty) : 'After 2032', label : '50% coverage · 0% today' },
             { id : 'sites', value : `0 / ${count(me.sites.length)}`, label : 'Sites upgraded' },
             { id : 'launch', value : dayDate(plan.launch), label : 'Launch, capitals' },
             { id : 'capex', value : money(plan.spent), label : 'Capex to date' },
             { id : 'slip', cls : 'po-kpi-divided', value : slip(Math.round((plan.launch - measured.launch) / dayMs)), label : 'Slip vs baseline' }
         ];
+
+        if (me.view !== 'site') {
+            kpis.figures = me.programmeFigures;
+        }
     }
 }
 

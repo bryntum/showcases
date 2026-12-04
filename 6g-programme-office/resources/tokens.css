@@ -76,5 +76,5 @@
     --po-size-xs   : 0.6875rem;
     --po-size-sm   : 0.75rem;
     --po-size-base : 0.8125rem;
-    --po-font-mono : 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    --po-font-mono : 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, Menlo, monospace;
 }

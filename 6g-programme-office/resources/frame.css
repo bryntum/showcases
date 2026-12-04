@@ -145,6 +145,9 @@
 }
 
 .po-card-tools.b-toolbar {
+    /* The tools fill the header beside the title, a note among them pushing what follows to the far end */
+    flex : 1;
+
     --b-toolbar-padding    : 0;
     --b-toolbar-background : transparent;
     --b-toolbar-gap        : 0.625rem;
@@ -159,6 +162,11 @@
     --b-button-background : var(--po-brand-soft);
     --b-button-color      : var(--po-brand-text);
     --b-button-font-weight : 500;
+
+    b {
+        margin-inline-start : 0.35em;
+        font-weight         : 700;
+    }
 }
 
 /* Inline SVG icons, sized by the text */
@@ -209,6 +217,7 @@
 /* Beside a card's title while a scenario is open: a plain note, and what the scenario costs in the late colour */
 .po-card-note {
     flex              : 1;
+    white-space       : nowrap;
     color             : var(--po-text-2);
     font-size         : var(--po-size-base);
     font-weight       : 400;

@@ -50,6 +50,12 @@ export default class SitePortfolio extends Panel {
          */
         columnSet : 'compact',
 
+        /**
+         * The id of the site selected from the start
+         * @config {String}
+         */
+        firstSite : null,
+
         title  : 'Site portfolio',
         cls    : 'po-card po-portfolio',
         layout : 'fit',
@@ -117,7 +123,10 @@ export default class SitePortfolio extends Panel {
             groupRowRendererParams  : { innerRenderer : renderGroup, suppressCount : true },
             isGroupOpenByDefault    : ({ rowNode }) => me.openGroups.has(rowNode.key),
             suppressAggFuncInHeader : true,
-            rowSelection            : { mode : 'singleRow', checkboxes : false, enableClickSelection : true },
+            // One site at a time in the side card; with every column shown, any number by their checkboxes
+            rowSelection            : me.columnSet === 'full' ?
+                { mode : 'multiRow', checkboxes : true, headerCheckbox : false, enableClickSelection : true } :
+                { mode : 'singleRow', checkboxes : false, enableClickSelection : true },
             isExternalFilterPresent : () => Boolean(me.filter?.wave || me.filter?.region || me.slips),
             doesExternalFilterPass  : ({ data }) => me.passes(data),
             onSelectionChanged      : () => me.onSelectionChanged(),
@@ -135,8 +144,13 @@ export default class SitePortfolio extends Panel {
 
     // A site is selected from the start, so "Open site" has somewhere to go
     onFirstData() {
+        const
+            { gridApi } = this,
+            node        = gridApi.getRowNode(this.firstSite) ?? gridApi.getDisplayedRowAtIndex(1);
+
         this.showCount();
-        this.gridApi.getDisplayedRowAtIndex(1)?.setSelected(true);
+        node?.setSelected(true);
+        node && gridApi.ensureNodeVisible(node, 'middle');
     }
 
     // The groups open from the start: the first of the capitals, as in the design
@@ -199,6 +213,16 @@ export default class SitePortfolio extends Panel {
         }
     }
 
+    /**
+     * Draws a site's row again after the site changed
+     * @param {Object} site
+     */
+    refreshSite(site) {
+        const node = this.gridApi?.getRowNode(site.id);
+
+        node && this.gridApi.refreshCells({ rowNodes : [node], force : true });
+    }
+
     onAffectedToggle() {
         this.gridApi?.onFilterChanged();
     }
@@ -208,11 +232,11 @@ export default class SitePortfolio extends Panel {
     }
 
     /**
-     * The site selected in the grid
+     * The site selected in the grid, the last one of several
      * @returns {Object|undefined}
      */
     get selectedSite() {
-        return this.gridApi?.getSelectedRows()[0];
+        return this.gridApi?.getSelectedRows().at(-1);
     }
 
     onSelectionChanged() {

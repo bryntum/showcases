@@ -218,11 +218,22 @@
         }
     }
 
+    /* A site's flag before its municipality, where the group rows are not the only place for it */
+    .ag-cell .po-flag {
+        margin-inline-end : 0.5em;
+        vertical-align    : -0.125em;
+    }
+
     /* Stacked avatars */
     .po-avatars {
-        --b-avatar-size : 1.5em;
-
         display : flex;
+
+        --b-avatar-size                 : 1.5em;
+        --b-avatar-initials-font-weight : 700;
+
+        .b-resource-avatar {
+            font-size : 0.5rem;
+        }
 
         .b-resource-avatar + .b-resource-avatar {
             margin-inline-start : -0.4em;

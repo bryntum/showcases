@@ -1,0 +1,333 @@
+/* The site view (site/SiteView.js): the site's card with its drawing and facts, its plan (a second Gantt, styled as
+ * the programme's in plan.css) and its crew */
+
+.po-site-view, .po-site-right, .po-programme, .po-sites {
+    min-height : 0;
+
+    --b-container-padding : 0;
+}
+
+.po-site-card.b-panel {
+    --b-panel-padding     : 0;
+    --b-container-padding : 0;
+    --b-container-gap     : 0;
+}
+
+.po-site-head {
+    align-items : flex-start;
+
+    --b-container-padding : 0.875rem 1rem 0.75rem;
+    --b-container-gap     : 0.5rem;
+}
+
+.po-site-name {
+    display   : block;
+    min-width : 0;
+
+    .po-flag {
+        margin-inline-end : 0.5em;
+    }
+
+    /* One line: a long region gives way */
+    .po-site-where {
+        display     : flex;
+        align-items : center;
+        min-width   : 0;
+    }
+
+    .po-site-place {
+        overflow      : hidden;
+        color         : var(--po-text-2);
+        text-overflow : ellipsis;
+        white-space   : nowrap;
+    }
+
+    .po-site-id {
+        margin         : 0.25rem 0 0;
+        font-family    : var(--po-font-mono);
+        font-size      : 1.5rem;
+        font-weight    : 500;
+        letter-spacing : -0.01em;
+    }
+}
+
+/* Previous and next: square, quiet */
+.po-step.b-button, .po-quiet.b-button {
+    border        : 0;
+    border-radius : var(--po-radius-button);
+
+    --b-button-height           : 2rem;
+    --b-button-background       : var(--po-surface-2);
+    --b-button-hover-background : var(--po-surface-3);
+    --b-button-color            : var(--po-text);
+    --b-button-font-weight      : 600;
+}
+
+.po-site-about {
+    display : block;
+    padding : 0 1rem 0.75rem;
+
+    .po-site-chips {
+        display   : flex;
+        flex-wrap : wrap;
+        gap       : 0.5rem;
+        margin    : 0 0 0.875rem;
+    }
+
+    .po-chip-soft {
+        display       : inline-flex;
+        align-items   : center;
+        gap           : 0.375em;
+        padding       : 0.25em 0.75em;
+        border-radius : 1em;
+        background    : var(--po-surface-2);
+        font-size     : var(--po-size-base);
+    }
+}
+
+/* The drawing of a rooftop site (site/Illustration.js), in the showcase's colours */
+.po-site-drawing {
+    display       : block;
+    width         : 100%;
+    height        : auto;
+    border-radius : 0.625rem;
+    background    : var(--po-surface-3);
+    font-family   : inherit;
+    font-size     : 10px;
+    fill          : var(--po-text-2);
+
+    .po-d-far { fill : color-mix(in oklab, var(--po-text-3) 13%, var(--po-surface-3)); }
+    .po-d-near { fill : color-mix(in oklab, var(--po-text-3) 9%, var(--po-surface-3)); }
+    .po-d-window { fill : var(--po-surface-3); }
+    .po-d-building { fill : var(--po-surface); stroke : var(--po-border-strong); }
+    .po-d-roof, .po-d-panel { fill : var(--po-text-3); }
+    .po-d-pole { fill : none; stroke : var(--po-text-2); stroke-width : 2; stroke-linecap : round; }
+    .po-d-lattice { fill : none; stroke : var(--po-text-2); stroke-width : 1.5; stroke-linejoin : round; }
+    .po-d-mast { fill : none; stroke : var(--po-text-2); stroke-width : 3; stroke-linecap : round; }
+    .po-d-guy { fill : none; stroke : var(--po-text-3); }
+    .po-d-radio { fill : var(--po-brand); }
+    .po-d-callout { fill : none; stroke : var(--po-brand); stroke-width : 1.25; stroke-dasharray : 3 3; }
+    .po-d-callout-line { fill : none; stroke : var(--po-brand); stroke-width : 1.25; }
+    .po-d-title { fill : var(--po-brand-text); font-size : 11px; font-weight : 650; }
+    .po-d-leader { fill : none; stroke : var(--po-text-3); }
+    .po-d-cabinet { fill : var(--po-surface); stroke : var(--po-text-2); stroke-width : 1.25; }
+    .po-d-measure { fill : none; stroke : var(--po-text-2); }
+    .po-d-strong { font-weight : 600; }
+}
+
+.po-site-facts {
+    display               : grid;
+    grid-template-columns : 6.75rem 1fr;
+    gap                   : 0.5rem 0;
+    margin                : 1rem 0 0;
+
+    dt {
+        color : var(--po-text-2);
+    }
+
+    dd {
+        margin : 0;
+    }
+}
+
+.po-site-energy {
+    flex               : 1 0 14rem;
+    max-height         : 17rem;
+    border-block-start : 1px solid var(--po-border);
+
+    --b-container-padding : 0.75rem 0.25rem 0.25rem;
+    --b-container-gap     : 0;
+
+    .po-chart {
+        flex : 1;
+    }
+}
+
+.po-site-section {
+    margin      : 0;
+    padding     : 0 0.75rem;
+    font-size   : 0.9375rem;
+    font-weight : 600;
+}
+
+/* The site's plan: taller rows, each step's note beside its bar */
+.po-site-plan.b-panel {
+    flex : none;
+
+    /* The header, the two date rows and the eight steps of the longest template */
+    height : calc(var(--po-card-header) + 38px + 8 * 44px + 2px);
+}
+
+.po-risk-note {
+    display       : inline-flex;
+    align-items   : center;
+    gap           : 0.5em;
+    padding       : 0.375em 0.875em;
+    border-radius : var(--po-radius-button);
+    background    : color-mix(in oklab, var(--po-risk) 12%, var(--po-surface));
+    color         : var(--po-text);
+    font-size     : var(--po-size-base);
+    font-weight   : 500;
+    white-space   : nowrap;
+
+    .po-icon {
+        color : var(--po-risk);
+    }
+}
+
+.po-site-gantt.b-gantt {
+    --b-event-label-color : var(--po-text-2);
+    --b-event-label-gap   : 2.4em;
+    /* No strips under the dates here: the status date's tab sits at the foot of the header */
+    --po-axis-coverage    : 0px;
+    --po-axis-capex       : 0px;
+
+    /* A gate the plan does not own, in the colour of a risk */
+    .po-external .b-milestone {
+        --b-sch-event-border-color : var(--po-risk);
+        --b-sch-event-color        : var(--po-risk);
+    }
+
+    [data-column='dates'] {
+        --b-grid-cell-color     : var(--po-text-2);
+        --b-grid-cell-font-size : var(--po-size-sm);
+
+        font-variant-numeric : tabular-nums;
+    }
+
+    /* The titles start where their cells' text does; no variable pads one header */
+    .b-grid-header {
+        padding-inline : 0.5em;
+
+        &[data-column-id='name'] {
+            padding-inline-start : 1em;
+        }
+    }
+}
+
+/* The crew's faces beside its name, stacked */
+.po-crew-card .po-avatars {
+    display : flex;
+
+    --b-avatar-size                 : 1.625rem;
+    --b-avatar-initials-font-weight : 700;
+
+    .b-resource-avatar {
+        font-size : 0.5625rem;
+
+        + .b-resource-avatar {
+            margin-inline-start : -0.4em;
+        }
+    }
+}
+
+/* The crew: its members, then its visits around this one */
+.po-crew-card.b-panel {
+    min-height : 0;
+}
+
+.po-crew-members.b-list {
+    --b-list-item-padding      : 0.625rem 1rem;
+    --b-list-item-border-width : 0;
+    --b-list-item-gap          : 0.875rem;
+    --b-avatar-size            : 2.5rem;
+    --b-avatar-initials-font-weight : 700;
+
+    .b-list-item {
+        cursor : default;
+    }
+
+    .b-list-item-content {
+        display     : flex;
+        flex        : 1;
+        align-items : center;
+        gap         : 0.875rem;
+    }
+
+    .po-member {
+        display        : flex;
+        flex           : 1;
+        flex-direction : column;
+
+        b {
+            font-weight : 600;
+        }
+
+        small {
+            color     : var(--po-text-2);
+            font-size : var(--po-size-sm);
+        }
+    }
+
+    .po-chip-soft {
+        padding       : 0.1875em 0.75em;
+        border-radius : 1em;
+        background    : var(--po-surface-2);
+        font-size     : var(--po-size-sm);
+    }
+}
+
+.po-crew-schedule {
+    border-inline-start : 1px solid var(--po-border);
+
+    --b-container-padding : 1rem 1rem 1rem 0.25rem;
+    --b-container-gap     : 0.625rem;
+
+    .po-site-section {
+        font-size : var(--po-size-base);
+    }
+}
+
+.po-crew-visits.b-list {
+    --b-list-item-padding      : 0.5rem 0.625rem;
+    --b-list-item-border-width : 0;
+    --b-list-background        : transparent;
+
+    padding-inline-start : 0.75rem;
+
+    .b-list-item {
+        margin-block-end : 0.5rem;
+        border-radius    : var(--po-radius-control);
+        background       : var(--po-surface-2);
+        cursor           : default;
+
+        &.po-visit-own {
+            background  : var(--po-brand-soft);
+            color       : var(--po-brand-text);
+            font-weight : 600;
+        }
+    }
+
+    .b-list-item-content {
+        display     : flex;
+        flex        : 1;
+        align-items : center;
+        gap         : 0.75rem;
+        min-width   : 0;
+    }
+
+    .po-site-id {
+        font-family : var(--po-font-mono);
+        font-size   : var(--po-size-sm);
+    }
+
+    .po-visit-what {
+        flex          : 1;
+        overflow      : hidden;
+        text-overflow : ellipsis;
+        white-space   : nowrap;
+    }
+
+    .po-visit-when {
+        color                : var(--po-text-2);
+        font-size            : var(--po-size-sm);
+        font-variant-numeric : tabular-nums;
+    }
+}
+
+/* The site's status among the top strip's figures */
+.po-kpi {
+    &.po-kpi-ok .po-kpi-value, &.po-kpi-pending .po-kpi-value { color : var(--po-ok); }
+    &.po-kpi-risk .po-kpi-value { color : var(--po-risk); }
+    &.po-kpi-blocked .po-kpi-value { color : var(--po-blocked); }
+}

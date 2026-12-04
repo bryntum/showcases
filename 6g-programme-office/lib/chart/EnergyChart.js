@@ -32,7 +32,7 @@ export default class EnergyChart extends HostedChart {
         }));
 
         return {
-            padding : { top : 8, right : 16, bottom : 4, left : 12 },
+            padding : { top : 4, right : 16, bottom : 4, left : 12 },
             data,
             series  : keys.map((key, index) => ({
                 type         : 'bar',
@@ -43,23 +43,25 @@ export default class EnergyChart extends HostedChart {
                 fill         : c[key],
                 cornerRadius : 2,
                 // The other site types step back
-                itemStyler   : type ? ({ datum }) => ({ fillOpacity : datum.type === type ? 1 : 0.35 }) : undefined,
+                itemStyler   : type ? ({ datum }) => ({ fillOpacity : datum.type === type ? 1 : 0.5 }) : undefined,
                 label        : { placement : 'outside-end', color : c.muted, fontSize : 10 },
                 highlight    : off
             })),
             axes : {
                 x : {
-                    type         : 'category',
-                    position     : 'left',
-                    line         : off,
-                    label        : { color : c.ink, fontSize : 11, fontWeight : 600 },
-                    paddingInner : 0.3
+                    type              : 'category',
+                    position          : 'left',
+                    line              : off,
+                    label             : { color : c.ink, fontSize : 11, fontWeight : 600 },
+                    paddingInner      : 0.2,
+                    paddingOuter      : 0.05,
+                    groupPaddingInner : 0.12
                 },
                 y : { type : 'number', position : 'bottom', label : off, line : off, gridLine : off }
             },
             legend : {
-                position : 'top',
-                item     : { label : { color : c.muted, fontSize : 11 }, marker : { size : 8 }, paddingX : 12 }
+                position : 'top-left',
+                item     : { label : { color : c.muted, fontSize : 11 }, marker : { size : 8 } }
             },
             footnote : {
                 text      : 'kWh per site per day · forecast from vendor lab figures',

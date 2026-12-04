@@ -66,7 +66,16 @@
         "Mast": [41, 47, 36]
     },
     "sampleSites": [
-        { "id": "SE-STO-0142", "country": "SE", "region": "Stockholm–Mälardalen", "wave": 1, "municipality": "Solna", "type": "Rooftop", "upgradePath": "New radio", "permit": "Approved", "permitStatus": "ok", "backhaul": "Fibre 25G", "crew": "S-04", "readiness": 92 },
+        { "id": "SE-STO-0142", "country": "SE", "region": "Stockholm–Mälardalen", "wave": 1, "municipality": "Solna", "type": "Rooftop", "upgradePath": "New radio", "permit": "Approved", "permitStatus": "ok", "backhaul": "Fibre 25G", "crew": "S-04", "readiness": 92,
+          "record": {
+            "lat": 59.3602, "lon": 18.0004, "height": 24, "ring": "SOL-03", "installDay": 37,
+            "steps": {
+              "permit": { "start": "2027-10-01", "days": 104, "percentDone": 100, "note": "Approved 12 Jan" },
+              "structural": { "start": "2028-02-01", "days": 60, "percentDone": 60, "note": "Roof load within limits" },
+              "power": { "start": "2028-04-01", "days": 91, "percentDone": 0 },
+              "fibre": { "start": "2028-05-01", "days": 92, "percentDone": 0, "note": "25G on ring SOL-03" }
+            }
+          } },
         { "id": "SE-STO-0187", "country": "SE", "region": "Stockholm–Mälardalen", "wave": 1, "municipality": "Nacka", "type": "Tower", "upgradePath": "Power upgrade", "permit": "Overdue 14 d", "permitStatus": "risk", "backhaul": "Fibre 10→25G", "crew": "S-04", "readiness": 64 },
         { "id": "SE-STO-0203", "country": "SE", "region": "Stockholm–Mälardalen", "wave": 1, "municipality": "Sundbyberg", "type": "Rooftop", "upgradePath": "Software only", "permit": "Not required", "permitStatus": "ok", "backhaul": "Fibre 25G", "crew": "S-02", "readiness": 97 },
         { "id": "SE-STO-0318", "country": "SE", "region": "Stockholm–Mälardalen", "wave": 1, "municipality": "Huddinge", "type": "Mast", "upgradePath": "New radio", "permit": "Objection", "permitStatus": "blocked", "backhaul": "E-band radio", "crew": "S-07", "readiness": 31 },
