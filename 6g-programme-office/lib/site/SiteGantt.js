@@ -110,9 +110,13 @@ export default class SiteGantt extends Gantt {
             dependencies : { radius : 6 },
             projectLines : false,
             timeRanges   : { showHeaderElements : true, showCurrentTimeLine : false },
-            labels       : { after : { field : 'note' } },
-            percentBar   : { allowResize : false },
-            taskTooltip  : {
+            // A step's note after its bar; a gate's before its diamond, clear of the line to what waits for it
+            labels       : {
+                after  : { renderer : ({ taskRecord }) => (taskRecord.milestone ? '' : taskRecord.note) },
+                before : { renderer : ({ taskRecord }) => (taskRecord.milestone ? taskRecord.note : '') }
+            },
+            percentBar  : { allowResize : false },
+            taskTooltip : {
                 template : ({ taskRecord }) => StringHelper.xss`<div class="po-tip"><b>${taskRecord.name}</b>
                     <dl><dt>${taskRecord.milestone ? 'Date' : 'Dates'}</dt><dd>${taskRecord.milestone ?
                     dayDate(taskRecord.startDate) : `${dayDate(taskRecord.startDate)} – ${dayDate(taskRecord.endDate)}`}</dd></dl></div>`

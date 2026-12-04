@@ -141,7 +141,7 @@ export function sitePlan(site, { statusDate, gateDate, wave }) {
         { id : 'acceptance', name : 'Acceptance', note : 'On air', duration : 0, health : 'pending' }
     );
     links.push(
-        { fromEvent : 'gate', toEvent : 'install', fromSide : 'bottom' },
+        { fromEvent : 'gate', toEvent : 'install' },
         { fromEvent : 'install', toEvent : 'integration', lag : 3 },
         { fromEvent : 'integration', toEvent : 'acceptance', lag : 16 }
     );
