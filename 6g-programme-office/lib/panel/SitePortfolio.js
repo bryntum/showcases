@@ -7,7 +7,7 @@ import { count } from '../util/Format.js';
 
 /**
  * The site portfolio: a Bryntum Panel hosting an AG Grid of every site, grouped by region and wave. The header holds
- * the number of sites shown, the search and "Open site"; the body is AG Grid's own DOM. The grid is filtered from
+ * the number of sites shown and "Open site"; the body is AG Grid's own DOM. The grid is filtered from
  * outside (a wave picked in the plan, a region picked on the map, the sites a scenario moves) by an external filter,
  * and shows the columns that fit its width.
  *
@@ -15,7 +15,6 @@ import { count } from '../util/Format.js';
  * https://bryntum.com/docs/api/Core/widget/Panel
  * https://www.ag-grid.com/javascript-data-grid/grouping-group-rows/
  * https://www.ag-grid.com/javascript-data-grid/filter-external/
- * https://www.ag-grid.com/javascript-data-grid/filter-quick/
  */
 export default class SitePortfolio extends Panel {
     static $name = 'SitePortfolio';
@@ -95,19 +94,8 @@ export default class SitePortfolio extends Panel {
                         tooltip    : 'Show only the sites the scenario moves',
                         onToggle   : 'up.onAffectedToggle'
                     },
-                    count  : { type : 'widget', cls : 'po-card-count' },
-                    search : {
-                        type                 : 'textfield',
-                        cls                  : 'po-search',
-                        ariaLabel            : 'Search sites',
-                        placeholder          : 'Search',
-                        clearable            : true,
-                        triggers             : { find : { cls : 'b-icon-search', align : 'start' } },
-                        width                : '7em',
-                        keyStrokeChangeDelay : 150,
-                        onChange             : 'up.onSearchChange'
-                    },
-                    open : {
+                    count : { type : 'widget', cls : 'po-card-count' },
+                    open  : {
                         type      : 'button',
                         cls       : 'po-open-site',
                         text      : 'Open site',
@@ -194,11 +182,11 @@ export default class SitePortfolio extends Panel {
         const { gridApi, context } = this;
 
         if (gridApi) {
-            const { affected, count : shown, search, open } = this.widgetMap;
+            const { affected, count : shown, open } = this.widgetMap;
 
             // The header gives way to the scenario's filter
             affected.hidden = !slips;
-            shown.hidden = search.hidden = open.hidden = Boolean(slips);
+            shown.hidden = open.hidden = Boolean(slips);
 
             context.slips = slips;
             // The permit keeps its icon and makes room for the slip. Its width first: showing or hiding a column is
@@ -262,10 +250,6 @@ export default class SitePortfolio extends Panel {
 
     onAffectedToggle() {
         this.gridApi?.onFilterChanged();
-    }
-
-    onSearchChange({ value }) {
-        this.gridApi.setGridOption('quickFilterText', value);
     }
 
     /**

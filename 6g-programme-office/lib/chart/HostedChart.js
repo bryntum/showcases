@@ -1,6 +1,6 @@
 import {
-    AgCharts, AllCommunityModule, FunnelSeriesModule, GradientLegendModule, LicenseManager, MapLineSeriesModule,
-    MapMarkerSeriesModule, MapShapeSeriesModule, ModuleRegistry, RangeAreaSeriesModule
+    AgCharts, AllCommunityModule, AnimationModule, FunnelSeriesModule, GradientLegendModule, LicenseManager,
+    MapLineSeriesModule, MapMarkerSeriesModule, MapShapeSeriesModule, ModuleRegistry, RangeAreaSeriesModule
 } from 'ag-charts-enterprise';
 import { GlobalEvents } from '@bryntum/core-enterprise';
 
@@ -16,7 +16,9 @@ ModuleRegistry.registerModules([
     AllCommunityModule,
     // Enterprise: the readiness map, the stages funnel and the scenario's band of coverage lost
     MapShapeSeriesModule, MapMarkerSeriesModule, MapLineSeriesModule, GradientLegendModule, FunnelSeriesModule,
-    RangeAreaSeriesModule
+    RangeAreaSeriesModule,
+    // The charts draw themselves in, and move to a scenario's figures
+    AnimationModule
 ]);
 
 export const
@@ -130,7 +132,8 @@ export default class HostedChart {
             container   : element,
             theme       : { baseTheme : 'ag-default', params : { fontFamily } },
             background  : { visible : false },
-            animation   : off,
+            // Not for someone who asked the system for less motion
+            animation   : { enabled : !matchMedia('(prefers-reduced-motion: reduce)').matches },
             // In development a wrong option throws instead of quietly falling back
             validations : import.meta.env.DEV ? { throwOn : ['error', 'warning', 'deprecation'] } : undefined,
             ...me.options(me.shown, me.colors())

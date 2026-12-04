@@ -69,9 +69,10 @@ export default class CapexChart extends HostedChart {
                     cornerRadius : 2,
                     tooltip      : { renderer : tip }
                 },
-                planned && {
+                // Always there, empty without a scenario, so an update is new data in the same series
+                {
                     type          : 'line',
-                    data          : planned,
+                    data          : planned || [],
                     xKey          : 'mid',
                     yKey          : 'capex',
                     yName         : 'Planned',
@@ -84,7 +85,7 @@ export default class CapexChart extends HostedChart {
                     highlight     : off,
                     tooltip       : off
                 }
-            ].filter(Boolean),
+            ],
             axes : {
                 x : planAxis(this.element, span, fiftyLines({ plan, measured, scenario }, c)),
                 // A third of headroom, for the note the header draws over the bars

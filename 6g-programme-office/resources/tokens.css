@@ -80,7 +80,7 @@
     --po-card-header : 3rem;
     --po-control     : 2rem;
     /* The plan's header: the years and quarters, then the two strips (strips.css) */
-    --po-axis-dates    : 38px;
+    --po-axis-dates    : 44px;
     --po-axis-coverage : 96px;
     --po-axis-capex    : 58px;
 

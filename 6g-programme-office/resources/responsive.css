@@ -16,7 +16,7 @@
         min-width : 2.75rem;
     }
 
-    .po-scenarios.b-combo, .po-search.b-text-field {
+    .po-scenarios.b-combo {
         --b-text-field-height : 2.75rem;
     }
 
@@ -148,11 +148,6 @@
         }
     }
 
-    .po-search.b-text-field {
-        flex      : 1;
-        min-width : 0;
-    }
-
     /* A card's tools take the line under its title; the grid's, short, stay beside it */
     .po-card:not(.po-portfolio, .po-plan) > .b-panel-header .po-card-tools {
         flex : 1 0 100%;
@@ -254,11 +249,6 @@
         width      : auto;
     }
 
-    /* The grid's header has room for the search and "Open site"; the group rows count the sites */
-    .po-portfolio .po-card-count {
-        display : none;
-    }
-
     /* The crew's days on site go on under its name */
     .po-crew-card .po-card-note {
         flex : 1 0 100%;
@@ -325,14 +315,10 @@
     }
 }
 
-/* The plan on a small desktop: its header keeps to the title and the tools, the quarters are a size smaller */
+/* The plan on a small desktop: its header keeps to the title and the tools */
 @container (width < 82rem) {
     .po-app:not(.po-stacked) .po-plan .po-card-note {
         display : none;
-    }
-
-    .po-app:not(.po-stacked) .po-gantt .b-sch-header-row-1 {
-        --b-grid-header-font-size : 0.625rem;
     }
 }
 

@@ -1,6 +1,6 @@
 import {
     CellStyleModule, ClientSideRowModelApiModule, ClientSideRowModelModule, ColumnApiModule, EventApiModule,
-    ExternalFilterModule, ModuleRegistry, QuickFilterModule, RenderApiModule, RowApiModule, RowSelectionModule,
+    ExternalFilterModule, ModuleRegistry, RenderApiModule, RowApiModule, RowSelectionModule,
     RowStyleModule, ScrollApiModule, enableDevValidations, themeQuartz
 } from 'ag-grid-community';
 import { LicenseManager, RowGroupingModule, SparklinesModule } from 'ag-grid-enterprise';
@@ -37,7 +37,6 @@ ModuleRegistry.registerModules([
     RowSelectionModule,
     RowStyleModule,
     CellStyleModule,
-    QuickFilterModule,
     ExternalFilterModule,
     RowGroupingModule,
     // The readiness sparklines, drawn by AG Charts (Community)

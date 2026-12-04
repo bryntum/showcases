@@ -4,10 +4,10 @@
 /* The header's rows are as high as the design draws them: the years, the quarters, then the strips. No variable
    sets a header row's height, the rows share the header's evenly */
 .po-gantt .b-sch-header-row {
-    &.b-sch-header-row-0 { flex : 0 0 20px; }
+    &.b-sch-header-row-0 { flex : 0 0 24px; }
     /* The quarters stand unruled, on the line that ends the dates over the two strips */
     &.b-sch-header-row-1 {
-        flex             : 0 0 18px;
+        flex             : 0 0 20px;
         border-block-end : 1px solid var(--po-border);
 
         --b-horizontal-time-axis-border-width : 0;
@@ -16,14 +16,14 @@
     &.b-sch-header-row-3 { flex : 0 0 var(--po-axis-capex); }
 }
 
-.po-gantt .b-sch-header-timeaxis-cell {
+.po-gantt .b-sch-header-time-axis-cell {
     --b-grid-header-border-color : var(--po-line);
     --b-grid-header-color        : var(--po-text-3);
     --b-grid-header-font-size    : 0.625rem;
     --b-grid-header-font-weight  : 400;
 }
 
-.po-gantt .b-sch-header-row-0 .b-sch-header-timeaxis-cell {
+.po-gantt .b-sch-header-row-0 .b-sch-header-time-axis-cell {
     --b-grid-header-color       : var(--po-text);
     --b-grid-header-font-size   : var(--po-size-sm);
     --b-grid-header-font-weight : 600;

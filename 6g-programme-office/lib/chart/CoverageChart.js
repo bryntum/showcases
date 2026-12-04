@@ -5,7 +5,7 @@ import { monthYear, slip } from '../util/Format.js';
 
 const
     // The y axis: percent of the population, with room over the curve's end for the target's pill
-    top    = 80,
+    top    = 92,
     series = { type : 'line', xKey : 'time', marker : off, showInLegend : false, highlight : off },
     tip    = ({ datum, yKey }) => ({
         heading : monthYear(datum.time),
@@ -62,7 +62,7 @@ export default class CoverageChart extends HostedChart {
             accent = scenario ? c.late : c.plan,
             // A plumb line from under the target's name, which is drawn over its end, down to the foot of the strip
             drop   = (time, above = 0) => ({
-                data        : [{ time, coverage : 0 }, { time, coverage : coverageTarget + above }],
+                data        : time ? [{ time, coverage : 0 }, { time, coverage : coverageTarget + above }] : [],
                 yKey        : 'coverage',
                 strokeWidth : 1,
                 tooltip     : off
@@ -74,9 +74,11 @@ export default class CoverageChart extends HostedChart {
             legend     : off,
             tooltip    : { mode : 'single' },
             series     : [
-                lost && {
+                // The same series in the same order with or without a scenario, those a scenario adds empty until
+                // then: an update is new data in the series there are, which the chart moves to
+                {
                     type         : 'range-area',
-                    data         : lost,
+                    data         : lost || [],
                     xKey         : 'time',
                     yLowKey      : 'low',
                     yHighKey     : 'high',
@@ -116,11 +118,11 @@ export default class CoverageChart extends HostedChart {
                     tooltip     : off
                 },
                 // The 50% lines of the task rows, carried up to their markers: from under the name, not through it
-                was && { ...series, ...drop(measured.fifty), stroke : c.muted, lineDash : [3, 3] },
-                target && { ...series, ...drop(plan.fifty, top * 0.12), stroke : scenario ? c.late : c.plan },
-                was && {
+                { ...series, ...drop(was && measured.fifty), stroke : c.muted, lineDash : [3, 3] },
+                { ...series, ...drop(plan.fifty, top * 0.12), stroke : scenario ? c.late : c.plan },
+                {
                     ...series,
-                    data        : was,
+                    data        : was || [],
                     yKey        : 'coverage',
                     strokeWidth : 0,
                     marker      : { size : 7, fill : c.surface, stroke : c.muted, strokeWidth : 2 },
@@ -134,9 +136,9 @@ export default class CoverageChart extends HostedChart {
                     },
                     tooltip : off
                 },
-                target && {
+                {
                     ...series,
-                    data        : target,
+                    data        : target || [],
                     yKey        : 'coverage',
                     strokeWidth : 0,
                     marker      : { size : 7, fill : c.surface, stroke : accent, strokeWidth : 2 },
@@ -153,7 +155,7 @@ export default class CoverageChart extends HostedChart {
                     },
                     tooltip : off
                 }
-            ].filter(Boolean),
+            ],
             axes : {
                 x : planAxis(this.element, span),
                 y : {

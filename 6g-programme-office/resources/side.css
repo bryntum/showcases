@@ -141,10 +141,6 @@
     min-height : 0;
 }
 
-.po-search.b-text-field {
-    --b-text-field-background : var(--po-surface-2);
-}
-
 /* "Open site" is a soft pill, the way out to the site's own view */
 .po-open-site.b-button {
     border        : 0;
