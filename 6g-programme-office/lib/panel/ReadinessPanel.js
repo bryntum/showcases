@@ -165,7 +165,7 @@ export default class ReadinessPanel extends Panel {
             sites                     = lost?.sites;
 
         // The header and the key say what the hatch is; the map is what is shown
-        slips.html = sites ? `${count(sites)} sites slip a season` : '';
+        slips.html = sites ? `${count(sites)} sites slip` : '';
         slips.hidden = !sites;
         view.hidden = Boolean(lost);
         note.html = sites ?
