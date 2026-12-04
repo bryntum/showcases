@@ -18,13 +18,9 @@
     --b-container-gap     : 0;
 }
 
-/* The card scrolls where the window is short: its parts keep their height */
-.po-site-card > .b-widget {
-    flex-shrink : 0;
-}
-
 /* The site's place is level with the titles of the cards beside it: centred in a header as tall as theirs */
 .po-site-head {
+    flex        : none;
     align-items : flex-start;
 
     --b-container-padding : calc((var(--po-card-header) - var(--po-control)) / 2) 1rem 0.75rem;
@@ -76,9 +72,13 @@
     --b-button-font-weight      : 600;
 }
 
+/* What is known about the site scrolls where the window is short, between the site's name and the energy chart,
+   which keep their place and size */
 .po-site-about {
-    display : block;
-    padding : 0 1rem 0.75rem;
+    display    : block;
+    flex       : 0 1 auto;
+    min-height : 6rem;
+    padding    : 0 1rem 0.75rem;
 
     .po-site-chips {
         display   : flex;
@@ -143,10 +143,8 @@
     }
 }
 
-/* The chart gives way first, down to a height it still reads at; under that the card scrolls */
-.po-site-card > .po-site-energy {
-    flex               : 1 1 14rem;
-    min-height         : 11.5rem;
+.po-site-energy {
+    flex               : 1 0 12.75rem;
     max-height         : 17rem;
     border-block-start : 1px solid var(--po-border);
 

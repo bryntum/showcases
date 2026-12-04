@@ -72,6 +72,8 @@ export default class ProgrammeGantt extends Gantt {
         barMargin                 : 8,
         // The whole programme at a glance: the time axis fills the width, no horizontal scroll
         forceFit                  : true,
+        // The time axis does not scroll, so a year's name stays at the start of its cell, over its quarters'
+        stickyHeaders             : false,
         zoomOnMouseWheel          : false,
         zoomOnTimeAxisDoubleClick : false,
         useInitialAnimation       : false,
