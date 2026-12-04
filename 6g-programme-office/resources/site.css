@@ -18,10 +18,12 @@
     --b-container-gap     : 0;
 }
 
+/* The site's place is level with the titles of the cards beside it: centred in a header as tall as theirs */
 .po-site-head {
+    flex        : none;
     align-items : flex-start;
 
-    --b-container-padding : 0.875rem 1rem 0.75rem;
+    --b-container-padding : calc((var(--po-card-header) - var(--po-control)) / 2) 1rem 0.75rem;
     --b-container-gap     : 0.5rem;
 }
 
@@ -70,9 +72,13 @@
     --b-button-font-weight      : 600;
 }
 
+/* What is known about the site scrolls where the window is short, between the site's name and the energy chart,
+   which keep their place and size */
 .po-site-about {
-    display : block;
-    padding : 0 1rem 0.75rem;
+    display    : block;
+    flex       : 0 1 auto;
+    min-height : 6rem;
+    padding    : 0 1rem 0.75rem;
 
     .po-site-chips {
         display   : flex;
@@ -138,7 +144,7 @@
 }
 
 .po-site-energy {
-    flex               : 1 0 14rem;
+    flex               : 1 0 12.75rem;
     max-height         : 17rem;
     border-block-start : 1px solid var(--po-border);
 
@@ -235,9 +241,14 @@
 }
 
 /* The crew: its members, then its visits around this one */
-.po-site-right, .po-crew-card.b-panel {
+.po-site-right {
     flex       : 1;
     min-height : 0;
+}
+
+/* The crew takes the room under the plan, and keeps enough to read where the window is short: the column scrolls */
+.po-crew-card.b-panel {
+    flex : 1 0 16.5rem;
 }
 
 .po-crew-members.b-list {

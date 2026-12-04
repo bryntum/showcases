@@ -29,9 +29,8 @@ export default class SiteCard extends Container {
         // The parsed data/network.json
         network : null,
 
-        cls        : 'po-card po-site-card',
-        layout     : 'vbox',
-        scrollable : { overflowY : true },
+        cls    : 'po-card po-site-card',
+        layout : 'vbox',
 
         items : {
             head : {
@@ -58,7 +57,8 @@ export default class SiteCard extends Container {
                     }
                 }
             },
-            about  : { type : 'widget', cls : 'po-site-about' },
+            // Scrolls where the window is short, so the energy chart under it keeps its room
+            about  : { type : 'widget', cls : 'po-site-about', scrollable : { overflowY : true } },
             energy : {
                 type   : 'container',
                 cls    : 'po-site-energy',

@@ -59,6 +59,8 @@ export default class SiteGantt extends Gantt {
         rowHeight                 : 44,
         barMargin                 : 13,
         forceFit                  : true,
+        // The time axis does not scroll, so a year's name stays at the start of its cell, over its quarters'
+        stickyHeaders             : false,
         readOnly                  : true,
         zoomOnMouseWheel          : false,
         zoomOnTimeAxisDoubleClick : false,

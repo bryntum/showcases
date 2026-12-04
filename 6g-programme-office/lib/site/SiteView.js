@@ -52,10 +52,12 @@ export default class SiteView extends Container {
         items : {
             siteCard : { type : 'sitecard', width : '25.25rem', listeners : { step : 'up.onStep' } },
             right    : {
-                type   : 'container',
-                cls    : 'po-site-right',
-                layout : 'vbox',
-                items  : {
+                type       : 'container',
+                cls        : 'po-site-right',
+                layout     : 'vbox',
+                // The plan keeps its height, the crew a least one: a short window scrolls the column
+                scrollable : { overflowY : true },
+                items      : {
                     sitePlan : {
                         type   : 'panel',
                         cls    : 'po-card po-site-plan',
