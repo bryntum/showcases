@@ -1,0 +1,86 @@
+{
+    "project": {
+        "startDate": "2027-01-01",
+        "statusDate": "2028-03-01",
+        "timeAxis": { "startDate": "2027-01-01", "endDate": "2033-01-01" }
+    },
+    "calendars": [
+        { "id": "general", "name": "General", "unspecifiedTimeIsWorking": true },
+        {
+            "id": "north",
+            "name": "North: no civil works during ground frost",
+            "unspecifiedTimeIsWorking": true,
+            "intervals": [
+                { "name": "Ground frost", "recurrentStartDate": "on the first day of November", "recurrentEndDate": "on the first day of May", "isWorking": false }
+            ]
+        }
+    ],
+    "resources": [
+        { "id": "KE", "name": "Karin Ekdahl", "role": "Head of Network Rollout", "eventColor": "#2f6690" },
+        { "id": "IS", "name": "Ingrid Solheim", "role": "Spectrum lead", "eventColor": "#6b4fd0" },
+        { "id": "ML", "name": "Mikko Lahtinen", "role": "Core network lead", "eventColor": "#3f6fb0" },
+        { "id": "SN", "name": "Sara Nyström", "role": "Vendor and integration", "eventColor": "#0b857f" },
+        { "id": "AB", "name": "Astrid Berg", "role": "Trials lead", "eventColor": "#b04a86" },
+        { "id": "EL", "name": "Erik Lund", "role": "Wave 1 manager", "eventColor": "#23804d" },
+        { "id": "FM", "name": "Freja Madsen", "role": "Wave 2 manager", "eventColor": "#a56a12" },
+        { "id": "LK", "name": "Lauri Korhonen", "role": "Wave 3 manager", "eventColor": "#7b55b3" },
+        { "id": "JH", "name": "Jonas Holm", "role": "Wave 4 manager", "eventColor": "#2d7594" }
+    ],
+    "tasks": [
+        {
+            "id": "gates", "name": "External gates", "group": "gates", "expanded": true,
+            "children": [
+                { "id": "g1", "name": "Rel-21 work item approved", "workstream": "gate", "external": true, "duration": 0, "startDate": "2027-03-15", "constraintType": "muststarton", "constraintDate": "2027-03-15", "percentDone": 100, "baselines": [{ "startDate": "2027-03-15", "endDate": "2027-03-15" }] },
+                { "id": "g2", "name": "Upper 6 GHz licence award", "workstream": "gate", "external": true, "health": "risk", "duration": 0, "startDate": "2028-06-15", "constraintType": "startnoearlierthan", "constraintDate": "2028-06-15", "baselines": [{ "startDate": "2028-06-01", "endDate": "2028-06-01" }] },
+                { "id": "g3", "name": "Rel-21 specification freeze", "workstream": "gate", "external": true, "duration": 0, "startDate": "2028-12-15", "constraintType": "muststarton", "constraintDate": "2028-12-15", "baselines": [{ "startDate": "2028-12-15", "endDate": "2028-12-15" }] },
+                { "id": "g4", "name": "First commercial devices", "workstream": "gate", "external": true, "duration": 0, "startDate": "2029-09-15", "constraintType": "muststarton", "constraintDate": "2029-09-15", "baselines": [{ "startDate": "2029-09-15", "endDate": "2029-09-15" }] },
+                { "id": "g5", "name": "Launch in the capitals", "workstream": "gate", "duration": 0, "startDate": "2030-06-17", "baselines": [{ "startDate": "2030-06-12", "endDate": "2030-06-12" }] },
+                { "id": "g6", "name": "50% population coverage", "workstream": "gate", "derived": true, "manuallyScheduled": true, "duration": 0, "startDate": "2031-09-15", "baselines": [{ "startDate": "2031-09-10", "endDate": "2031-09-10" }] }
+            ]
+        },
+        {
+            "id": "streams", "name": "Workstreams", "group": "streams", "expanded": true,
+            "children": [
+                { "id": "sp1", "name": "Spectrum · application", "workstream": "spectrum", "startDate": "2027-01-01", "duration": 531, "percentDone": 85, "budget": 22, "baselines": [{ "startDate": "2027-01-01", "endDate": "2028-06-01" }] },
+                { "id": "sp2", "name": "Spectrum · band clearance", "workstream": "spectrum", "startDate": "2028-07-01", "duration": 184, "budget": 6, "baselines": [{ "startDate": "2028-06-17", "endDate": "2028-12-18" }] },
+                { "id": "vs", "name": "Vendor · RFQ and award", "workstream": "vendor", "startDate": "2027-04-01", "duration": 335, "percentDone": 100, "budget": 18, "baselines": [{ "startDate": "2027-04-01", "endDate": "2028-02-21" }] },
+                { "id": "core", "name": "Core network · 6G core", "workstream": "core", "health": "risk", "startDate": "2028-01-01", "duration": 731, "percentDone": 12, "budget": 84, "baselines": [{ "startDate": "2027-12-01", "endDate": "2029-12-10" }] },
+                { "id": "tr", "name": "Trial clusters · 4 cities", "workstream": "trial", "startDate": "2029-01-01", "duration": 365, "budget": 52, "baselines": [{ "startDate": "2028-12-27", "endDate": "2029-12-27" }] }
+            ]
+        },
+        {
+            "id": "waves", "name": "Rollout waves", "group": "waves", "expanded": true,
+            "children": [
+                { "id": "w1", "name": "Wave 1 · Capitals", "workstream": "rollout", "wave": 1, "startDate": "2030-01-01", "duration": 167, "budget": 95, "share": 22, "onAirLag": 167, "onAirSpan": 240, "baselines": [{ "startDate": "2029-12-27", "endDate": "2030-06-12" }] },
+                { "id": "w2", "name": "Wave 2 · Metros", "workstream": "rollout", "wave": 2, "startDate": "2030-07-01", "duration": 365, "budget": 94, "share": 30, "onAirLag": 180, "onAirSpan": 365, "baselines": [{ "startDate": "2030-06-26", "endDate": "2031-06-26" }] },
+                { "id": "w3", "name": "Wave 3 · South, coast", "workstream": "rollout", "wave": 3, "startDate": "2031-01-01", "duration": 334, "budget": 87, "share": 12, "onAirLag": 180, "onAirSpan": 334, "baselines": [{ "startDate": "2030-12-27", "endDate": "2031-11-26" }] },
+                { "id": "w4", "name": "Wave 4 · North", "workstream": "rollout", "wave": 4, "calendar": "north", "startDate": "2031-05-13", "duration": 160, "budget": 60, "remobilisation": 14, "share": 8, "onAirLag": 0, "onAirSpan": 160, "baselines": [{ "startDate": "2031-05-08", "endDate": "2031-10-15" }] }
+            ]
+        }
+    ],
+    "assignments": [
+        { "id": 1, "event": "g1", "resource": "KE" }, { "id": 2, "event": "g2", "resource": "IS" },
+        { "id": 3, "event": "g3", "resource": "ML" }, { "id": 4, "event": "g4", "resource": "JH" },
+        { "id": 5, "event": "g5", "resource": "KE" }, { "id": 6, "event": "g6", "resource": "KE" },
+        { "id": 7, "event": "sp1", "resource": "IS" }, { "id": 8, "event": "sp2", "resource": "IS" },
+        { "id": 9, "event": "vs", "resource": "SN" }, { "id": 10, "event": "core", "resource": "ML" },
+        { "id": 11, "event": "tr", "resource": "AB" }, { "id": 12, "event": "w1", "resource": "EL" },
+        { "id": 13, "event": "w2", "resource": "FM" }, { "id": 14, "event": "w3", "resource": "LK" },
+        { "id": 15, "event": "w4", "resource": "JH" }
+    ],
+    "dependencies": [
+        { "id": 1, "fromEvent": "g1", "toEvent": "vs", "lag": 17 },
+        { "id": 2, "fromEvent": "sp1", "toEvent": "g2" },
+        { "id": 3, "fromEvent": "vs", "toEvent": "core", "type": 0, "lag": 275 },
+        { "id": 4, "fromEvent": "g2", "toEvent": "sp2", "lag": 16 },
+        { "id": 5, "fromEvent": "g3", "toEvent": "tr", "lag": 17 },
+        { "id": 6, "fromEvent": "sp2", "toEvent": "tr" },
+        { "id": 7, "fromEvent": "core", "toEvent": "w1" },
+        { "id": 8, "fromEvent": "tr", "toEvent": "w1" },
+        { "id": 9, "fromEvent": "w1", "toEvent": "g5" },
+        { "id": 10, "fromEvent": "g4", "toEvent": "g5" },
+        { "id": 11, "fromEvent": "g5", "toEvent": "w2", "lag": 14 },
+        { "id": 12, "fromEvent": "g5", "toEvent": "w3", "lag": 198 },
+        { "id": 13, "fromEvent": "g5", "toEvent": "w4", "lag": 330 }
+    ]
+}

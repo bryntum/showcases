@@ -1,0 +1,78 @@
+/* The showcase's own colours and sizes, from the design's token sheet. On the root, not the app, as the tooltips
+ * render outside the app's element. Colours follow the page's `color-scheme` (light-dark()) */
+
+:root {
+    /* Surfaces and lines */
+    --po-panel         : light-dark(rgb(255 255 255 / 60%), rgb(28 32 38 / 50%));
+    --po-panel-border  : light-dark(rgb(255 255 255 / 95%), rgb(255 255 255 / 7%));
+    --po-surface       : light-dark(#fff, #1c2026);
+    --po-surface-2     : light-dark(#f5f7fa, #22272e);
+    --po-surface-3     : light-dark(#eaf0f7, #2b323b);
+    --po-border        : light-dark(#dde1e7, #2a2e35);
+    --po-border-strong : light-dark(#b9c1cc, #4a525d);
+    --po-line          : light-dark(#edf0f4, #252a31);
+    --po-card-shadow   : light-dark(0 0 0 1px rgb(21 40 80 / 5%), 0 0 0 1px rgb(255 255 255 / 6%)),
+        light-dark(0 1px 3px rgb(21 40 80 / 6%), 0 0 0 transparent);
+
+    /* Text: the third is the lightest allowed, 5:1 on the card */
+    --po-text   : light-dark(#15181d, #eef0f3);
+    --po-text-2 : light-dark(#4b5462, #b3bac4);
+    --po-text-3 : light-dark(#677080, #8f98a4);
+
+    /* Brand */
+    --po-brand        : light-dark(#0076f8, #3d95ff);
+    --po-accent-solid : light-dark(#006ee6, #3d95ff);
+    --po-on-accent    : light-dark(#fff, #0f1216);
+    --po-brand-text   : light-dark(#0a5fd1, #7ab6ff);
+    --po-brand-soft   : light-dark(#e6f0fe, #17304e);
+
+    /* Workstreams */
+    --po-ws-gate     : light-dark(#3d4450, #c9ced6);
+    --po-ws-spectrum : light-dark(#7b5bd6, #a58bf0);
+    --po-ws-vendor   : light-dark(#0f8f89, #3cc2b9);
+    --po-ws-core     : light-dark(#4a6fa5, #7c9fd4);
+    --po-ws-trial    : light-dark(#b8508a, #e07fb5);
+    --po-ws-rollout  : light-dark(#0076f8, #3d95ff);
+
+    /* Status: always with an icon shape and a label */
+    --po-ok       : light-dark(#1d7f45, #4cc47f);
+    --po-risk     : light-dark(#b26b00, #f0a640);
+    --po-late     : light-dark(#c93a2b, #ff6f5e);
+    --po-blocked  : light-dark(#5b6472, #9aa3af);
+    --po-critical : light-dark(#c93a2b, #ff6f5e);
+
+    /* Plan marks */
+    --po-dep      : light-dark(#a3abb6, #5d6672);
+    --po-baseline : light-dark(#b8bfc9, #4f5864);
+    --po-frost    : light-dark(rgb(103 112 128 / 28%), rgb(179 186 196 / 22%));
+    /* Forecast capex: a tint of the brand (also read by CapexChart.js) */
+    --po-capex-forecast : color-mix(in oklab, var(--po-brand) 38%, var(--po-surface));
+
+    /* Scenario mode: ink reversed */
+    --po-ink    : light-dark(#15181d, #eef0f3);
+    --po-on-ink : light-dark(#fff, #15181d);
+
+    /* Segmented controls */
+    --po-seg-bg : light-dark(rgb(21 24 29 / 6%), rgb(255 255 255 / 7%));
+    --po-seg-on : light-dark(#fff, #363d47);
+
+    /* Shape and spacing */
+    --po-radius-control : 0.375rem;
+    --po-radius-button  : 0.5rem;
+    --po-radius-card    : 0.75rem;
+    --po-radius-panel   : 1.25rem;
+    --po-gap            : 0.75rem;
+
+    /* Density: px, as the rows ProgrammeGantt.js sets */
+    --po-card-header : 3rem;
+    --po-control     : 2rem;
+    /* The plan's header: the years and quarters, then the two strips (strips.css) */
+    --po-axis-dates    : 38px;
+    --po-axis-coverage : 96px;
+    --po-axis-capex    : 58px;
+
+    --po-size-xs   : 0.6875rem;
+    --po-size-sm   : 0.75rem;
+    --po-size-base : 0.8125rem;
+    --po-font-mono : 'JetBrains Mono', ui-monospace, Menlo, monospace;
+}

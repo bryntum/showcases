@@ -19,6 +19,7 @@
     },
     "workspaces": [
         "shared",
+        "6g-programme-office",
         "ev-operations",
         "logistics-control-tower",
         "offshore-wind-dispatch"

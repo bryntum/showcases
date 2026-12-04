@@ -1,0 +1,198 @@
+/* The programme plan (plan/ProgrammeGantt.js, plan/PlanColumns.js): the rows, the bars by workstream, baselines,
+ * the critical path, dependency lines, the ground frost and the lines of the status date and the 50% date. The
+ * Gantt is styled through its theme variables; a rule on one of its elements says why no variable does it */
+
+.po-gantt.b-gantt {
+    --b-grid-background            : var(--po-surface);
+    --b-grid-header-background     : var(--po-surface);
+    --b-grid-header-border-color   : var(--po-border);
+    --b-grid-header-font-weight    : 600;
+    --b-grid-header-color          : var(--po-text-2);
+    --b-grid-header-font-size      : var(--po-size-sm);
+    --b-grid-header-padding        : 0 0.5em;
+    --b-grid-cell-border-color     : var(--po-line);
+    --b-grid-row-border-color      : var(--po-line);
+    --b-grid-cell-font-size        : var(--po-size-base);
+    --b-grid-cell-color            : var(--po-text);
+    --b-grid-cell-padding-inline   : 0.5em;
+    --b-grid-splitter-narrow-color : var(--po-border);
+    --b-column-lines-tick-color    : transparent;
+    --b-tree-indent-size           : 0.9em;
+    --b-tree-expander-color        : var(--po-text-2);
+    --b-avatar-size                : 1.6923em;
+    --b-avatar-initials-font-weight : 700;
+    /* Bars: 14px in a 26px row with the 3px baseline under them */
+    --b-gantt-task-border-radius   : 4px;
+    --b-gantt-task-border-width    : 0;
+    --b-gantt-parent-task-primary  : color-mix(in srgb, var(--po-text-3) 55%, transparent);
+    --b-gantt-parent-task-max-height : 4px;
+    --b-critical-path-parent-primary : var(--b-gantt-parent-task-primary);
+    --b-critical-path-stroke       : var(--po-critical);
+    --b-dependency-hover-stroke-width : 1.5px;
+    --b-baseline-background        : var(--po-baseline);
+    --b-baseline-border-width      : 0;
+    --b-baseline-border-radius     : 2px;
+    --b-baseline-margin-top        : 3px;
+    --b-baseline-flex              : 0 0 3px;
+    --b-baseline-wrap-size         : 0;
+    --b-dependency-color           : var(--po-dep);
+    --b-dependency-stroke-width    : 1.5px;
+    --b-label-color                : var(--po-text-2);
+    --b-task-non-working-time-background : repeating-linear-gradient(135deg, var(--po-frost) 0 1px, transparent 1px 5px);
+    --b-time-range-line-width          : 1px;
+    --b-time-range-line-opacity        : 1;
+    --b-time-range-color               : var(--po-on-ink);
+    --b-time-range-header-font-size    : 0.625rem;
+    --b-time-range-header-font-weight  : 600;
+}
+
+/* A bar is a tint of its workstream, its done part the solid colour; on the critical path it keeps its colour and
+   gets a ring */
+.po-gantt .b-gantt-task-wrap {
+    &.po-ws-gate { --po-ws : var(--po-ws-gate); }
+    &.po-ws-spectrum { --po-ws : var(--po-ws-spectrum); }
+    &.po-ws-vendor { --po-ws : var(--po-ws-vendor); }
+    &.po-ws-core { --po-ws : var(--po-ws-core); }
+    &.po-ws-trial { --po-ws : var(--po-ws-trial); }
+    &.po-ws-rollout { --po-ws : var(--po-ws-rollout); }
+
+    &[class*='po-ws-'] {
+        --b-primary               : var(--po-ws);
+        --b-critical-path-primary : var(--po-ws);
+        --b-gantt-task-primary    : var(--po-ws);
+    }
+
+    &.b-critical[class*='po-ws-'] {
+        --b-gantt-task-box-shadow : 0 0 0 1.5px var(--po-critical);
+    }
+}
+
+/* Groups: a tinted row, small capitals with a count */
+.po-gantt .b-tree-parent-row {
+    --b-grid-cell-background : var(--po-surface-2);
+
+    .po-group-name {
+        color          : var(--po-text-2);
+        font-size      : var(--po-size-xs);
+        font-weight    : 650;
+        letter-spacing : 0.06em;
+        text-transform : uppercase;
+    }
+}
+
+/* A task: its status icon, its name and, for a wave, its sites */
+.po-gantt .b-tree-leaf-cell .b-tree-cell-value {
+    display     : flex;
+    align-items : center;
+    gap         : 0.5em;
+    min-width   : 0;
+
+    .po-status {
+        font-size : 1.0769em;
+    }
+
+    .po-task-name {
+        overflow      : hidden;
+        text-overflow : ellipsis;
+    }
+
+    .po-task-sites {
+        flex                 : none;
+        color                : var(--po-text-3);
+        font-size            : var(--po-size-xs);
+        font-variant-numeric : tabular-nums;
+    }
+}
+
+.po-gantt [data-column='done'] {
+    --b-grid-cell-color     : var(--po-text-2);
+    --b-grid-cell-font-size : var(--po-size-sm);
+
+    font-variant-numeric : tabular-nums;
+}
+
+/* The lines through the strips and the rows: the status date in ink, the 50% date in the brand colour */
+.po-gantt .b-sch-time-range {
+    &.po-line-status {
+        --b-time-range-line-color             : color-mix(in srgb, var(--po-ink) 55%, transparent);
+        --b-time-range-line-header-background : var(--po-ink);
+    }
+
+    &.po-line-fifty {
+        --b-time-range-line-color : var(--po-brand);
+    }
+}
+
+/* The status date's name: a tab at the foot of the dates, over its line. No variable places a time range's header
+   element, which fills the lowest header row */
+.po-gantt .b-time-ranges-header-canvas .b-sch-time-range {
+    inset-block-end : calc(var(--po-axis-coverage) + var(--po-axis-capex));
+    height        : 16px;
+    padding       : 0 0.6em;
+    border-radius : 8px 8px 0 0;
+    translate     : -50%;
+
+    &.po-line-fifty {
+        display : none;
+    }
+}
+
+/* The key under the plan */
+.po-legend.b-toolbar {
+    --b-toolbar-background : var(--po-surface);
+    --b-toolbar-padding    : 0 1em;
+    --b-toolbar-min-size   : 1.875rem;
+    --b-toolbar-gap        : 1.125rem;
+
+    border-block-start : 1px solid var(--po-border);
+    color              : var(--po-text-2);
+    font-size          : var(--po-size-sm);
+
+    .po-legend-credit {
+        margin-inline-start : auto;
+        color               : var(--po-text-3);
+        white-space         : nowrap;
+    }
+}
+
+.po-legend-key {
+    display             : inline-flex;
+    align-items         : center;
+    gap                 : 0.5em;
+    margin-inline-end   : 1.125rem;
+    white-space         : nowrap;
+
+    &::before {
+        content       : '';
+        box-sizing    : border-box;
+        width         : 18px;
+        height        : 10px;
+        border-radius : 3px;
+    }
+
+    &.po-legend-work::before {
+        background : linear-gradient(to right, var(--po-ws-rollout) 50%, color-mix(in oklab, var(--po-ws-rollout) 24%, var(--po-surface)) 50%);
+    }
+
+    &.po-legend-baseline::before {
+        height     : 3px;
+        background : var(--po-baseline);
+    }
+
+    &.po-legend-critical::before {
+        border : 1.5px solid var(--po-critical);
+    }
+
+    &.po-legend-gate::before {
+        width         : 9px;
+        height        : 9px;
+        border        : 1.5px solid var(--po-ws-gate);
+        border-radius : 2px;
+        rotate        : 45deg;
+    }
+
+    &.po-legend-frost::before {
+        border-radius : 0;
+        background    : repeating-linear-gradient(135deg, var(--po-frost) 0 1px, transparent 1px 4px);
+    }
+}

@@ -1,0 +1,21 @@
+{
+    "name": "@showcases/6g-programme-office",
+    "description": "6G Programme Office: a Nordic operator's 6G rollout as a Bryntum Gantt plan, with the site portfolio in AG Grid and the coverage and capex outcomes in AG Charts on the plan's own time axis",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "license": "MIT",
+    "dependencies": {
+        "@phosphor-icons/core": "^2.1.1",
+        "@showcases/shared": "*",
+        "ag-charts-enterprise": "14.3.0",
+        "ag-grid-community": "36.3.0",
+        "ag-grid-enterprise": "36.3.0"
+    },
+    "peerDependencies": {
+        "@bryntum/core-enterprise": "8.0.2",
+        "@bryntum/gantt-enterprise": "8.0.2",
+        "@bryntum/grid-enterprise": "8.0.2",
+        "@bryntum/scheduler-enterprise": "8.0.2"
+    }
+}

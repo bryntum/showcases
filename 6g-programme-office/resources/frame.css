@@ -1,0 +1,176 @@
+/* The frame of the app (ProgrammeApp.js): the tinted panel, the top strip with the key figures (KpiStrip.js) and the
+ * cards, plus the inline SVG icons (util/Icons.js) */
+
+.po-app.b-panel {
+    --b-primary               : var(--po-brand);
+    --b-panel-background      : var(--po-panel);
+    --b-panel-padding         : 0.875rem;
+    --b-panel-gap             : var(--po-gap);
+    --b-container-gap         : var(--po-gap);
+    --b-widget-border-radius  : var(--po-radius-control);
+    /* The shell frames the app with this radius (shared/shell.css) */
+    --sc-panel-radius : var(--po-radius-panel);
+
+    /* Over the frame the shell paints: translucent, so the page's glow comes through */
+    background-color : var(--po-panel);
+    border-color     : var(--po-panel-border);
+    color            : var(--po-text);
+    font-size        : var(--po-size-base);
+}
+
+.po-app-body {
+    gap : var(--po-gap);
+}
+
+/* The top strip: no card, the title, the view and scenario pickers, then the figures at the end */
+.po-top {
+    align-items : center;
+    min-height  : 3.25rem;
+
+    --b-container-padding : 0 0.75rem;
+    --b-container-gap     : 1.25rem;
+}
+
+.po-title {
+    display : block;
+    flex    : none;
+
+    h2 {
+        margin         : 0;
+        font-size      : 1.1875rem;
+        font-weight    : 700;
+        letter-spacing : -0.01em;
+        white-space    : nowrap;
+    }
+
+    p {
+        margin    : 0.125em 0 0;
+        color     : var(--po-text-2);
+        font-size : var(--po-size-base);
+    }
+}
+
+/* Segmented controls: the views, the zoom */
+.po-segments.b-button-group {
+    --b-button-group-padded-padding            : 0.1875em;
+    --b-button-group-padded-background         : var(--po-seg-bg);
+    --b-button-group-padded-pressed-background : var(--po-seg-on);
+    --b-button-group-border-radius             : var(--po-radius-button);
+    --b-button-height                          : 1.75rem;
+    --b-button-font-weight                     : 500;
+}
+
+.po-scenarios.b-combo {
+    --b-text-field-background : var(--po-surface);
+}
+
+/* The figures: a value over its label, the answer first and in the brand colour */
+.po-kpis {
+    display         : flex;
+    justify-content : flex-end;
+    gap             : 1.25rem;
+    min-width       : 0;
+}
+
+.po-kpi {
+    display        : flex;
+    flex-direction : column;
+    white-space    : nowrap;
+
+    .po-kpi-value {
+        font-size      : 1.25rem;
+        font-weight    : 700;
+        letter-spacing : -0.01em;
+        line-height    : 1.3;
+    }
+
+    .po-kpi-label {
+        color     : var(--po-text-2);
+        font-size : var(--po-size-sm);
+    }
+
+    &.po-kpi-answer .po-kpi-value {
+        color : var(--po-brand-text);
+    }
+
+    &.po-kpi-divided {
+        padding-inline-start : 1.75rem;
+        border-inline-start  : 1px solid var(--po-border);
+    }
+}
+
+.po-main {
+    min-height : 0;
+
+    --b-container-padding : 0;
+}
+
+.po-side {
+    --b-container-padding : 0;
+}
+
+/* The cards */
+.po-card.b-panel {
+    min-width     : 0;
+    overflow      : hidden;
+    border-radius : var(--po-radius-card);
+    box-shadow    : var(--po-card-shadow);
+
+    --b-panel-background        : var(--po-surface);
+    --b-panel-padding           : 0;
+    --b-panel-gap               : 0;
+    --b-panel-header-background : var(--po-surface);
+    --b-panel-header-padding    : 0 0.625rem 0 1rem;
+    --b-panel-header-font-size  : 0.9375rem;
+
+    > .b-panel-header {
+        min-height    : var(--po-card-header);
+        border-block-end : 1px solid var(--po-border);
+        font-weight   : 600;
+    }
+}
+
+.po-card-tools.b-toolbar {
+    --b-toolbar-padding    : 0;
+    --b-toolbar-background : transparent;
+    --b-toolbar-gap        : 0.625rem;
+}
+
+/* The call to action of the plan: a soft chip */
+.po-chip.b-button {
+    border        : 0;
+    border-radius : var(--po-radius-button);
+
+    --b-button-height     : 2rem;
+    --b-button-background : var(--po-brand-soft);
+    --b-button-color      : var(--po-brand-text);
+    --b-button-font-weight : 500;
+}
+
+/* Inline SVG icons, sized by the text */
+.po-icon {
+    display     : inline-flex;
+    flex        : none;
+    width       : 1.15em;
+    height      : 1.15em;
+    align-items : center;
+
+    svg {
+        width  : 100%;
+        height : 100%;
+        fill   : currentColor;
+    }
+}
+
+.po-status {
+    &.po-status-ok, &.po-status-done { color : var(--po-ok); }
+    &.po-status-risk { color : var(--po-risk); }
+    &.po-status-late { color : var(--po-late); }
+    &.po-status-pending, &.po-status-blocked { color : var(--po-blocked); }
+}
+
+.po-load-error {
+    margin     : auto;
+    color      : var(--po-text-2);
+    text-align : center;
+}

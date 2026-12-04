@@ -1,0 +1,6 @@
+/* 6G Programme Office styles, one file per part of the app, in cascade order. The theme comes first (app.js) */
+
+@import './tokens.css';
+@import './frame.css';
+@import './plan.css';
+@import './strips.css';
