@@ -244,6 +244,8 @@ body {
     font-size     : var(--po-size-base);
     font-weight   : 600;
     white-space   : nowrap;
+    /* Never narrower than its text and padding, where a header is short of room */
+    flex          : none;
 
     &.b-button {
         border : 0;

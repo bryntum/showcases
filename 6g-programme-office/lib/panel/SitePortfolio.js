@@ -138,9 +138,10 @@ export default class SitePortfolio extends Panel {
             doesExternalFilterPass  : ({ data }) => me.passes(data),
             onSelectionChanged      : () => me.onSelectionChanged(),
             onFilterChanged         : () => me.showCount(),
-            onFirstDataRendered     : () => me.onFirstData()
+            onFirstDataRendered     : () => me.showCount()
         });
         me.context = context;
+        me.selectFirstSite();
 
         // The sparklines are drawn on a canvas, redrawn in the colours of the new mode
         me.detachTheme = GlobalEvents.on({ theme : () => me.onColorScheme() });
@@ -148,13 +149,13 @@ export default class SitePortfolio extends Panel {
         me.media.onchange = () => me.onColorScheme();
     }
 
-    // A site is selected from the start, so "Open site" has somewhere to go
-    onFirstData() {
+    // A site is selected from the start, so "Open site" has somewhere to go. Right when the grid is made, its rows
+    // already in place, so its first paint is at that site and not at the top, then moved
+    selectFirstSite() {
         const
             { gridApi } = this,
             node        = gridApi.getRowNode(this.firstSite) ?? gridApi.getDisplayedRowAtIndex(1);
 
-        this.showCount();
         node?.setSelected(true);
         node && gridApi.ensureNodeVisible(node, 'middle');
     }

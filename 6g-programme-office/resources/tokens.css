@@ -3,18 +3,18 @@
 
 :root {
     /* Surfaces and lines */
-    /* The page behind the app: the shell's in light, the design's near-black in dark, where the shell's glow would
-       lift the panel to the cards' own tone */
-    --po-page          : light-dark(var(--b-neutral-97), #0f1216);
-    --po-panel         : light-dark(rgb(222 229 239 / 62%), rgb(16 19 23 / 55%));
-    --po-panel-border  : transparent;
+    /* The page behind the app, the design's in both schemes: darker than the panel, a lighter plate on it, which
+       the white cards stand on with a ring */
+    --po-page          : light-dark(#edf1f6, #0f1216);
+    --po-panel         : light-dark(rgb(255 255 255 / 52%), rgb(28 32 38 / 50%));
+    --po-panel-border  : light-dark(rgb(21 40 80 / 14%), rgb(255 255 255 / 14%));
     --po-surface       : light-dark(#fff, #1e232a);
     --po-surface-2     : light-dark(#f5f7fa, #22272e);
     --po-surface-3     : light-dark(#eaf0f7, #2b323b);
     --po-border        : light-dark(#dde1e7, #2a2e35);
     --po-border-strong : light-dark(#b9c1cc, #4a525d);
     --po-line          : light-dark(#edf0f4, #252a31);
-    --po-card-shadow   : light-dark(0 0 0 1px rgb(21 40 80 / 7%), 0 0 0 1px rgb(255 255 255 / 8%)),
+    --po-card-shadow   : light-dark(0 0 0 1px rgb(21 40 80 / 10%), 0 0 0 1px rgb(255 255 255 / 8%)),
         light-dark(0 1px 3px rgb(21 40 80 / 8%), 0 0 0 transparent);
 
     /* Text: the third is the lightest allowed, 5:1 on the card */
