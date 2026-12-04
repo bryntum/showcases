@@ -7,8 +7,13 @@
     --b-container-padding : 0;
 }
 
-.po-site-card.b-panel {
-    --b-panel-padding     : 0;
+/* A card with no header: a container with the cards' surface, corners and shadow (frame.css has the panels') */
+.po-site-card.b-container {
+    min-width     : 0;
+    border-radius : var(--po-radius-card);
+    background    : var(--po-surface);
+    box-shadow    : var(--po-card-shadow);
+
     --b-container-padding : 0;
     --b-container-gap     : 0;
 }

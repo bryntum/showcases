@@ -12,6 +12,11 @@ export const columnSets = {
     full    : ['id', 'municipality', 'type', 'upgradePath', 'permit', 'backhaul', 'crew', 'history', 'readiness']
 };
 
+// The permit column's width with its label, and as its icon alone (on a phone, and beside a scenario's slip)
+export const
+    permitFull = 94,
+    permitIcon = 36;
+
 const
     // A site this ready is drawn in the brand colour, under it in grey
     lowReadiness = 40,
@@ -42,8 +47,8 @@ export function setSparklineColors({ ready, low }) {
  * https://www.ag-grid.com/javascript-data-grid/sparklines-overview/
  * https://www.ag-grid.com/javascript-data-grid/component-cell-renderer/
  */
-export function siteColumns({ crewAvatars }) {
-    return [
+export function siteColumns({ crewAvatars, columnSet = 'compact' }) {
+    const columns = [
         {
             colId       : 'group',
             headerName  : 'Region and wave',
@@ -74,7 +79,7 @@ export function siteColumns({ crewAvatars }) {
             headerName        : 'Permit',
             // Where the permit is its icon alone there is no room for its title
             headerValueGetter : ({ context }) => (context.columnSet === 'phone' || context.slips ? '' : 'Permit'),
-            width             : 94,
+            width             : permitFull,
             // The status as an icon with a label, never by colour alone; on a phone the icon carries the label
             cellRenderer      : ({ data, value, context }) => `<span class="po-permit">${statusIcon(data.permitStatus)}${
                 context.columnSet === 'phone' || context.slips ? '' : text(shortPermit(value))}</span>`
@@ -127,6 +132,16 @@ export function siteColumns({ crewAvatars }) {
             valueFormatter : ({ value }) => (value == null ? '' : `${Math.round(value?.value ?? value)}%`)
         }
     ];
+
+    // The grid is created with the columns of its set, so it is not laid out twice
+    columns.forEach(column => {
+        if (!['group', 'slip'].includes(column.colId)) {
+            column.hide = !columnSets[columnSet].includes(column.colId);
+        }
+    });
+    columns.find(column => column.colId === 'permit').width = columnSet === 'phone' ? permitIcon : permitFull;
+
+    return columns;
 }
 
 // "Not required" is "Not req." where the column is narrow

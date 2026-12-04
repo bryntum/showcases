@@ -533,10 +533,10 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
 
         await me.parts.gantt.project.commitAsync();
         await me.onPlanReady();
-        // The time axis is there now: the plan takes the size the app has (updateSize)
         // The plan of record's critical path, to tell whether a scenario changes it
         me.recordCritical = new Set(me.parts.gantt.taskStore.allRecords.filter(task => task.isLeaf && task.critical)
             .map(task => task.id));
+        // The time axis is there now: the plan takes the size the app has (updateSize)
         me.started = true;
         me.parts.gantt.size = me.size ?? 'desktop';
     }

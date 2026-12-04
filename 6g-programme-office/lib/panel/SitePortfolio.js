@@ -1,7 +1,7 @@
 import { AvatarRendering, DomHelper, GlobalEvents, Panel } from '@bryntum/core-enterprise';
 import { createGrid } from 'ag-grid-community';
 import { agTheme } from '../grid/AgGridSetup.js';
-import { columnSets, renderGroup, setSparklineColors, siteColumns } from '../grid/SiteColumns.js';
+import { columnSets, permitFull, permitIcon, renderGroup, setSparklineColors, siteColumns } from '../grid/SiteColumns.js';
 import { cssColor } from '../chart/HostedChart.js';
 import { count } from '../util/Format.js';
 
@@ -117,12 +117,15 @@ export default class SitePortfolio extends Panel {
         me.applySparklineColors();
 
         me.gridApi = createGrid(me.widgetMap.grid.element, {
-            theme                   : agTheme,
-            rowData                 : sites,
+            theme      : agTheme,
+            rowData    : sites,
             context,
-            rowHeight               : me.rowHeight ?? undefined,
-            getRowId                : ({ data }) => data.id,
-            columnDefs              : siteColumns({ crewAvatars : crew => me.crewAvatars(crew) }),
+            rowHeight  : me.rowHeight ?? undefined,
+            getRowId   : ({ data }) => data.id,
+            columnDefs : siteColumns({
+                crewAvatars : crew => me.crewAvatars(crew),
+                columnSet   : me.columnSet
+            }),
             defaultColDef           : { sortable : true, resizable : false, suppressMovable : true },
             // Full width group rows, the capitals' first two open
             groupDisplayType        : 'groupRows',
@@ -137,7 +140,6 @@ export default class SitePortfolio extends Panel {
             onFirstDataRendered     : () => me.onFirstData()
         });
         me.context = context;
-        me.syncColumns();
 
         // The sparklines are drawn on a canvas, redrawn in the colours of the new mode
         me.detachTheme = GlobalEvents.on({ theme : () => me.onColorScheme() });
@@ -191,7 +193,7 @@ export default class SitePortfolio extends Panel {
             context.slips = slips;
             // The permit keeps its icon and makes room for the slip. Its width first: showing or hiding a column is
             // what shares the width out again
-            gridApi.setColumnWidths([{ key : 'permit', newWidth : slips || this.columnSet === 'phone' ? 36 : 94 }]);
+            gridApi.setColumnWidths([{ key : 'permit', newWidth : slips || this.columnSet === 'phone' ? permitIcon : permitFull }]);
             gridApi.setColumnsVisible(['slip'], Boolean(slips));
             gridApi.refreshHeader();
             gridApi.onFilterChanged();
@@ -232,7 +234,7 @@ export default class SitePortfolio extends Panel {
             gridApi.setColumnsVisible(shown, true);
             gridApi.setColumnsVisible(columnSets.full.filter(column => !shown.includes(column)), false);
             // On a phone the permit is its icon alone
-            gridApi.setColumnWidths([{ key : 'permit', newWidth : columnSet === 'phone' || context.slips ? 36 : 94 }]);
+            gridApi.setColumnWidths([{ key : 'permit', newWidth : columnSet === 'phone' || context.slips ? permitIcon : permitFull }]);
             gridApi.refreshHeader();
             gridApi.refreshCells({ force : true });
         }

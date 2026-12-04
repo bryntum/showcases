@@ -1,4 +1,4 @@
-import { Panel, StringHelper } from '@bryntum/core-enterprise';
+import { Container, StringHelper } from '@bryntum/core-enterprise';
 import EnergyChart from '../chart/EnergyChart.js';
 import { siteFacts } from '../model/SitePlan.js';
 import { illustration } from './Illustration.js';
@@ -11,10 +11,10 @@ import { statusIcon } from '../util/Icons.js';
  * and next buttons step through the portfolio.
  *
  * Learn more:
- * https://bryntum.com/docs/api/Core/widget/Panel
+ * https://bryntum.com/docs/api/Core/widget/Container
  * https://bryntum.com/docs/api/Core/widget/Button
  */
-export default class SiteCard extends Panel {
+export default class SiteCard extends Container {
     static $name = 'SiteCard';
 
     static type = 'sitecard';

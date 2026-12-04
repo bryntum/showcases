@@ -38,39 +38,56 @@ GlobalEvents.on({ theme : () => resolved.clear() });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => resolved.clear());
 
 /**
- * The resolved colour of a CSS custom property, as `rgba()`. The browser computes `light-dark()` and `color-mix()` to
- * `color(srgb …)`, which AG Charts does not read, so the colour is painted on a one pixel canvas and read back. The
- * showcase's colours are the same everywhere in the page, so a colour is resolved once per colour scheme
+ * The resolved colours of CSS custom properties, as `rgba()`. The browser computes `light-dark()` and `color-mix()` to
+ * `color(srgb …)`, which AG Charts does not read, so each colour is painted on a one pixel canvas and read back. The
+ * showcase's colours are the same everywhere in the page, so a colour is resolved once per colour scheme, and those
+ * not resolved yet are read together: the browser computes its styles once for all of them
+ * @param {HTMLElement} element Where the properties are read
+ * @param {String[]} names The custom properties
+ * @returns {String[]}
+ */
+export function cssColors(element, names) {
+    const probes = names.filter(name => !resolved.has(name)).map(name => {
+        const probe = document.createElement('span');
+
+        probe.style.color = `var(${name})`;
+        probe.dataset.name = name;
+
+        return probe;
+    });
+
+    if (probes.length) {
+        element.append(...probes);
+
+        // One style computation: every probe is in the page before the first is read
+        const styles = probes.map(probe => getComputedStyle(probe).color);
+
+        pixel ??= Object.assign(document.createElement('canvas'), { width : 1, height : 1 })
+            .getContext('2d', { willReadFrequently : true });
+
+        probes.forEach((probe, index) => {
+            probe.remove();
+            pixel.clearRect(0, 0, 1, 1);
+            pixel.fillStyle = styles[index];
+            pixel.fillRect(0, 0, 1, 1);
+
+            const [r, g, b, a] = pixel.getImageData(0, 0, 1, 1).data;
+
+            resolved.set(probe.dataset.name, `rgba(${r}, ${g}, ${b}, ${(a / 255).toFixed(3)})`);
+        });
+    }
+
+    return names.map(name => resolved.get(name));
+}
+
+/**
+ * The resolved colour of one CSS custom property, see cssColors
  * @param {HTMLElement} element Where the property is read
  * @param {String} name The custom property
  * @returns {String}
  */
 export function cssColor(element, name) {
-    if (resolved.has(name)) {
-        return resolved.get(name);
-    }
-
-    const probe = document.createElement('span');
-
-    probe.style.color = `var(${name})`;
-    element.append(probe);
-
-    const { color } = getComputedStyle(probe);
-
-    probe.remove();
-    pixel ??= Object.assign(document.createElement('canvas'), { width : 1, height : 1 })
-        .getContext('2d', { willReadFrequently : true });
-    pixel.clearRect(0, 0, 1, 1);
-    pixel.fillStyle = color;
-    pixel.fillRect(0, 0, 1, 1);
-
-    const [r, g, b, a] = pixel.getImageData(0, 0, 1, 1).data;
-
-    const rgba = `rgba(${r}, ${g}, ${b}, ${(a / 255).toFixed(3)})`;
-
-    resolved.set(name, rgba);
-
-    return rgba;
+    return cssColors(element, [name])[0];
 }
 
 /**
@@ -151,8 +168,11 @@ export default class HostedChart {
 
     // The chart's colours, resolved from the page (once per colour scheme, see cssColor)
     colors() {
-        return Object.fromEntries(Object.entries(this.constructor.palette)
-            .map(([key, name]) => [key, cssColor(this.element, name)]));
+        const
+            { palette } = this.constructor,
+            colors      = cssColors(this.element, Object.values(palette));
+
+        return Object.fromEntries(Object.keys(palette).map((key, index) => [key, colors[index]]));
     }
 
     destroy() {
