@@ -7,7 +7,7 @@
        the white cards stand on with a ring */
     --po-page          : light-dark(#edf1f6, #0f1216);
     --po-panel         : light-dark(rgb(255 255 255 / 52%), rgb(28 32 38 / 50%));
-    --po-panel-border  : transparent;
+    --po-panel-border  : light-dark(rgb(21 40 80 / 14%), rgb(255 255 255 / 14%));
     --po-surface       : light-dark(#fff, #1e232a);
     --po-surface-2     : light-dark(#f5f7fa, #22272e);
     --po-surface-3     : light-dark(#eaf0f7, #2b323b);
