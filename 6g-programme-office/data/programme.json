@@ -78,7 +78,7 @@
         { "id": 7, "fromEvent": "core", "toEvent": "w1" },
         { "id": 8, "fromEvent": "tr", "toEvent": "w1" },
         { "id": 9, "fromEvent": "w1", "toEvent": "g5" },
-        { "id": 10, "fromEvent": "g4", "toEvent": "g5", "fromSide": "bottom" },
+        { "id": 10, "fromEvent": "g4", "toEvent": "g5" },
         { "id": 11, "fromEvent": "g5", "toEvent": "w2", "fromSide": "bottom", "lag": 14 },
         { "id": 12, "fromEvent": "g5", "toEvent": "w3", "fromSide": "bottom", "lag": 198 },
         { "id": 13, "fromEvent": "g5", "toEvent": "w4", "fromSide": "bottom", "lag": 330 }

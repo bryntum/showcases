@@ -244,7 +244,9 @@
         --b-avatar-size                 : 1.375rem;
         --b-avatar-initials-font-weight : 700;
 
+        /* A ring in the surface's colour parts the stacked faces. No variable rings an avatar */
         .b-resource-avatar {
+            box-shadow  : 0 0 0 1px var(--po-surface);
             font-size   : 0.5rem;
             line-height : 1;
         }

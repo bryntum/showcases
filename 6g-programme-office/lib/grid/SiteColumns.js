@@ -114,7 +114,8 @@ export function siteColumns({ crewAvatars, columnSet = 'compact' }) {
             field              : 'history',
             // The readiness' title is over the figure beside the sparkline
             headerName         : '',
-            width              : 52,
+            // With every column shown there is room to draw the history wide, up to its figure
+            width              : columnSet === 'full' ? 132 : 52,
             sortable           : false,
             cellRenderer       : 'agSparklineCellRenderer',
             cellRendererParams : ({ data }) => ({
