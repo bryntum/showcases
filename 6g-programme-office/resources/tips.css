@@ -1,0 +1,236 @@
+/* The plan's tooltips (plan/TaskTip.js), shown by the Gantt's TaskTooltip and TaskDrag features: reversed against
+ * the panel, see tokens.css. The tooltip is styled through its variables, its content is the showcase's own */
+
+.po-task-tip.b-tooltip, .b-gantt-task-drag-tooltip.b-tooltip {
+    width : 17.5rem;
+
+    /* The content fills the width, however short its lines */
+    --b-tooltip-align-items        : stretch;
+    --b-tooltip-rich-background    : var(--po-tip);
+    --b-tooltip-rich-color         : var(--po-tip-text);
+    --b-tooltip-rich-padding       : 0.875rem;
+    --b-tooltip-rich-border-radius : var(--po-radius-card);
+}
+
+.po-tip {
+    display        : flex;
+    flex-direction : column;
+    gap            : 0.5rem;
+    font-size      : var(--po-size-sm);
+    line-height    : 1.35;
+
+    /* The status colours on the reversed surface */
+    --po-ok   : var(--po-tip-ok);
+    --po-risk : var(--po-tip-risk);
+    --po-late : var(--po-tip-late);
+
+    p {
+        margin : 0;
+    }
+}
+
+/* "On track · Gate outside our control" */
+.po-tip-status {
+    display     : flex;
+    align-items : center;
+    gap         : 0.375rem;
+    color       : var(--po-tip-text-2);
+    font-size   : var(--po-size-xs);
+    font-weight : 600;
+
+    b {
+        font-weight : 600;
+    }
+
+    .po-icon {
+        font-size : 0.875rem;
+    }
+
+    > span:last-child::before {
+        content       : '·';
+        margin-inline : 0 0.375rem;
+    }
+}
+
+.po-tip-ok .po-tip-status b, .po-tip-done .po-tip-status b { color : var(--po-tip-ok); }
+.po-tip-risk .po-tip-status b { color : var(--po-tip-risk); }
+.po-tip-late .po-tip-status b { color : var(--po-tip-late); }
+
+.po-tip-name {
+    margin-block-start : -0.25rem;
+    font-size          : 0.875rem;
+    font-weight        : 700;
+}
+
+/* The date large, how far off it is beside it */
+.po-tip-when {
+    display     : flex;
+    align-items : baseline;
+    flex-wrap   : wrap;
+    gap         : 0 0.5rem;
+    color       : var(--po-tip-text-2);
+
+    strong {
+        color       : var(--po-tip-text);
+        font-size   : 1.1875rem;
+        font-weight : 700;
+    }
+
+    &.po-tip-slip strong {
+        color : var(--po-tip-late);
+    }
+}
+
+.po-tip-done {
+    margin-block-start : -0.25rem;
+    color              : var(--po-tip-text-2);
+}
+
+/* Slack: a diamond at the date, a dotted line to the open diamond where the slack ends */
+.po-tip-slack {
+    display               : grid;
+    grid-template-columns : auto 1fr auto;
+    gap                   : 0.375rem 0.5rem;
+    color                 : var(--po-tip-text-2);
+    font-size             : var(--po-size-xs);
+
+    i {
+        position    : relative;
+        grid-column : 1 / -1;
+        height      : 0.625rem;
+        margin      : 0.125rem 0.3125rem;
+        background  : radial-gradient(circle, var(--po-tip-brand) 1.25px, transparent 1.75px) center / 0.4375rem 100% repeat-x;
+
+        &::before, &::after {
+            content      : '';
+            position     : absolute;
+            inset-block  : 0.0625rem;
+            aspect-ratio : 1;
+            border       : 1.5px solid var(--po-tip-text);
+            background   : var(--po-tip-text);
+            rotate       : 45deg;
+        }
+
+        &::before {
+            inset-inline-start : -0.3125rem;
+        }
+
+        &::after {
+            inset-inline-end : -0.3125rem;
+            background       : var(--po-tip);
+        }
+    }
+
+    b {
+        color       : var(--po-tip-brand);
+        font-weight : 700;
+        text-align  : center;
+    }
+}
+
+/* What a critical task holds up, in the critical path's colour */
+.po-tip-chain {
+    display    : flex;
+    flex-wrap  : wrap;
+    gap        : 0.375rem;
+    margin     : 0;
+    padding    : 0;
+    list-style : none;
+
+    li {
+        display     : flex;
+        align-items : center;
+        gap         : 0.375rem;
+        font-size   : var(--po-size-xs);
+        font-weight : 600;
+
+        &:not(:last-child)::after {
+            content : '→';
+            color   : var(--po-tip-late);
+        }
+    }
+
+    span {
+        padding       : 0.0625rem 0.375rem;
+        border        : 1.5px solid var(--po-tip-late);
+        border-radius : 0.3125rem;
+    }
+}
+
+/* The months of the year: the ones a seasonal calendar works in filled, the others hatched as the frost is */
+.po-tip-months {
+    display               : grid;
+    grid-template-columns : repeat(12, 1fr);
+    gap                   : 0 2px;
+    color                 : var(--po-tip-text-2);
+    font-size             : 0.625rem;
+    font-weight           : 600;
+    text-align            : center;
+
+    i {
+        font-style : normal;
+
+        &::before {
+            content       : '';
+            display       : block;
+            height        : 0.75rem;
+            margin-block  : 0.125rem 0.25rem;
+            border-radius : 0.1875rem;
+            background    : repeating-linear-gradient(-55deg, var(--po-tip-text-2) 0 1px, transparent 1px 4px);
+        }
+
+        &.po-tip-works {
+            color : var(--po-tip-text);
+
+            &::before {
+                background : var(--po-tip-brand);
+            }
+        }
+    }
+}
+
+/* What a moved gate costs */
+.po-tip-effects {
+    display               : grid;
+    grid-template-columns : 1fr auto;
+    gap                   : 0.3125rem 1rem;
+    margin                : 0;
+    color                 : var(--po-tip-text-2);
+
+    dd {
+        margin      : 0;
+        color       : var(--po-tip-late);
+        font-weight : 700;
+        text-align  : end;
+    }
+}
+
+/* The owner under a rule, a hint at the far end */
+.po-tip-owner {
+    display            : flex;
+    align-items        : center;
+    gap                : 0.5rem;
+    margin-block-start : 0.25rem;
+    padding-block-start : 0.625rem;
+    border-block-start : 1px solid var(--po-tip-line);
+
+    b {
+        font-weight : 600;
+    }
+
+    --b-avatar-size                 : 1.375rem;
+    --b-avatar-initials-font-weight : 700;
+
+    /* On the avatar itself, where the person's colour (--b-primary) is set */
+    .b-resource-avatar {
+        font-size : 0.5625rem;
+
+        --b-avatar-background     : color-mix(in oklab, var(--b-primary) 50%, var(--po-tip));
+        --b-avatar-initials-color : var(--po-tip-text);
+    }
+}
+
+.po-tip-hint {
+    margin-inline-start : auto;
+    color               : var(--po-tip-brand);
+}

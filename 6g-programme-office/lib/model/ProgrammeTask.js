@@ -20,6 +20,8 @@ export default class ProgrammeTask extends TaskModel {
     static fields = [
         // `gate`, `spectrum`, `vendor`, `core`, `trial` or `rollout`: the colour of the bar (resources/plan.css)
         'workstream',
+        // The name in a word or two, where a tooltip lists what a task holds up
+        'short',
         // On the three parents: `gates`, `streams` or `waves`
         'group',
         // `ok` or `risk`, as reported by the owner; late is worked out from the dates

@@ -1,10 +1,10 @@
-import { StringHelper } from '@bryntum/core-enterprise';
 import { Gantt } from '@bryntum/gantt-enterprise';
 // The TimeRanges feature is the Scheduler's, importing the package registers it
 import '@bryntum/scheduler-enterprise';
 import OutcomeStrips from '../feature/OutcomeStrips.js';
 import '../feature/Scenario.js';
 import { planColumns } from './PlanColumns.js';
+import TaskTip from './TaskTip.js';
 import { dayDate, monthYear, slip } from '../util/Format.js';
 
 const
@@ -126,11 +126,20 @@ export default class ProgrammeGantt extends Gantt {
                     after  : { renderer : ({ taskRecord }) => me.milestoneLabel(taskRecord, false) },
                     before : { renderer : ({ taskRecord }) => me.milestoneLabel(taskRecord, true) }
                 },
-                taskTooltip : { template : ({ taskRecord }) => me.taskTip(taskRecord) }
+                // What the tooltips say is TaskTip's; `textContent : false` gives it the rich tooltip's frame
+                taskTooltip : { cls : 'po-task-tip', textContent : false, template : ({ taskRecord }) => me.tip.html(taskRecord) },
+                taskDrag    : { tooltipTemplate : data => me.tip.dragHtml(data) }
             },
             columns    : planColumns(() => me.features?.outcomeStrips),
             viewPreset : me.constructor.preset('quarters', () => me.features?.outcomeStrips)
         });
+
+        me.tip = new TaskTip(me);
+    }
+
+    doDestroy() {
+        this.tip.destroy();
+        super.doDestroy();
     }
 
     // A view preset: its two date rows (`quarters`, or `phone`), then the strips
@@ -247,20 +256,6 @@ export default class ProgrammeGantt extends Gantt {
     // A gate's baseline is told apart where a scenario moved the gate: only there it is drawn (resources/plan.css)
     renderBaseline({ taskRecord, renderData }) {
         renderData.className['po-moved'] = this.scenario && taskRecord.milestone && Boolean(taskRecord.slipDays);
-    }
-
-    // A task's tooltip: its dates and owner; in a scenario, where it was in the plan of record and how far it moved
-    taskTip(task) {
-        const
-            { measured, slipDays } = task,
-            date = task.milestone ? dayDate(task.startDate) : `${dayDate(task.startDate)} – ${dayDate(task.endDate)}`,
-            was  = task.milestone ? dayDate(measured.startDate) : `${dayDate(measured.startDate)} – ${dayDate(measured.endDate)}`,
-            row  = (label, value) => `<dt>${label}</dt><dd>${value}</dd>`;
-
-        return StringHelper.xss`<div class="po-tip"><b>${task.name}</b><dl>` + (this.scenario && slipDays ?
-            row('Plan of record', was) + row('Scenario', date) + row('Moved', `${slipDays > 0 ? '+' : '−'}${Math.abs(slipDays)} days`) :
-            row(task.milestone ? 'Date' : 'Dates', date) + row('Owner', StringHelper.encodeHtml(task.resources[0]?.name ?? ''))
-        ) + '</dl></div>';
     }
 
     // A milestone names its month, and in a scenario how far it moved

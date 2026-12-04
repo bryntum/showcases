@@ -74,6 +74,24 @@ test.describe('6G Programme Office', () => {
         await expect(gantt(page).locator('.po-moved')).toHaveCount(0);
     });
 
+    test('a gate\'s tooltip says what it holds up, and in a scenario what moving it costs', async({ page }) => {
+        const
+            gate = gantt(page).locator('.b-gantt-task-wrap[data-task-id="g2"] .b-gantt-task'),
+            tip  = page.locator('.po-task-tip');
+
+        await open(page);
+        await gate.hover();
+        await expect(tip.locator('.po-tip-chain')).toHaveText('ClearanceTrialsWave 1Launch');
+        await expect(tip).toContainText('On the critical path with no slack');
+        await expect(tip).toContainText('Drag to test a slip');
+
+        await page.mouse.move(0, 0);
+        await openWhatIf(page);
+        await gate.hover();
+        await expect(tip.locator('.po-tip-slip')).toContainText('days');
+        await expect(tip.locator('.po-tip-effects')).toContainText('Programme capex');
+    });
+
     test('a wave selected in the plan narrows the grid', async({ page }) => {
         await open(page);
         await gantt(page).locator('.b-grid-row', { hasText : 'Wave 4 · North' }).first().click();
