@@ -9,9 +9,9 @@
         "@showcases/shared": "*"
     },
     "peerDependencies": {
-        "@bryntum/core-enterprise": "8.0.0",
-        "@bryntum/gantt-enterprise": "8.0.0",
-        "@bryntum/grid-enterprise": "8.0.0",
-        "@bryntum/scheduler-enterprise": "8.0.0"
+        "@bryntum/core-enterprise": "8.0.2",
+        "@bryntum/gantt-enterprise": "8.0.2",
+        "@bryntum/grid-enterprise": "8.0.2",
+        "@bryntum/scheduler-enterprise": "8.0.2"
     }
 }

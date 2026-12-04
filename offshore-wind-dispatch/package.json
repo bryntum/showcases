@@ -11,8 +11,8 @@
         "ag-charts-enterprise": "14.3.0"
     },
     "peerDependencies": {
-        "@bryntum/core-enterprise": "8.0.0",
-        "@bryntum/grid-enterprise": "8.0.0",
-        "@bryntum/scheduler-enterprise": "8.0.0"
+        "@bryntum/core-enterprise": "8.0.2",
+        "@bryntum/grid-enterprise": "8.0.2",
+        "@bryntum/scheduler-enterprise": "8.0.2"
     }
 }
