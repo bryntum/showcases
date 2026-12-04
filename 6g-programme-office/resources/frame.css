@@ -18,6 +18,14 @@
     font-size        : var(--po-size-base);
 }
 
+/* The page under the shell (shared/shell.css paints it on the body): darker in dark mode, its sky glow held back, so
+ * the cards stand out from the panel between them */
+body {
+    background-color : var(--po-page);
+
+    --sc-glow-sky : light-dark(rgb(108 207 250 / 30%), rgb(55 104 122 / 10%));
+}
+
 /* The design fills the window: a narrow gutter where the shell has its wide one (shared/shell.css, whose rule for
  * touch and small screens still takes the gutter away) */
 @media (width >= 1000px) and (height >= 700px) and (pointer: fine) {
@@ -69,6 +77,9 @@
 }
 
 .po-scenarios.b-combo {
+    /* In CSS, not the widget's `width`: it narrows where the top strip is short of room (responsive.css) */
+    width : 11.5em;
+
     --b-text-field-background : var(--po-surface);
 }
 
@@ -207,16 +218,16 @@
 
 /* A what-if scenario is open: an ink ring around the app, a tag in every card's header */
 .po-app.po-scenario-open {
-    border-color : var(--po-ink);
-    box-shadow   : 0 0 0 1px var(--po-ink);
+    border-color : var(--po-scenario-ring);
+    box-shadow   : 0 0 0 1px var(--po-scenario-ring);
 }
 
 .po-tag {
     margin-inline-start : 0.75em;
     padding             : 0.1875em 0.75em;
     border-radius       : 1em;
-    background          : var(--po-ink);
-    color               : var(--po-on-ink);
+    background          : var(--po-scenario);
+    color               : var(--po-on-scenario);
     font-size           : var(--po-size-xs);
     font-weight         : 600;
     vertical-align      : middle;
@@ -264,8 +275,8 @@
     align-items   : center;
     min-height    : 3.625rem;
     border-radius : var(--po-radius-card);
-    background    : var(--po-ink);
-    color         : var(--po-on-ink);
+    background    : var(--po-scenario);
+    color         : var(--po-on-scenario);
 
     --b-container-padding : 0 0.625rem 0 0.875rem;
     --b-container-gap     : 1rem;
@@ -278,7 +289,7 @@
         height        : 2.125rem;
         margin-inline-end : -0.625rem;
         border-radius : var(--po-radius-button);
-        background    : color-mix(in srgb, var(--po-on-ink) 14%, transparent);
+        background    : color-mix(in srgb, var(--po-on-scenario) 14%, transparent);
         font-size     : 1.25rem;
     }
 
@@ -288,7 +299,7 @@
         }
 
         p {
-            color : color-mix(in srgb, var(--po-on-ink) 72%, transparent);
+            color : color-mix(in srgb, var(--po-on-scenario) 72%, transparent);
         }
     }
 
@@ -299,20 +310,20 @@
 
     .po-kpi {
         padding-inline      : 1rem;
-        border-inline-start : 1px solid color-mix(in srgb, var(--po-on-ink) 18%, transparent);
+        border-inline-start : 1px solid color-mix(in srgb, var(--po-on-scenario) 18%, transparent);
 
         .po-kpi-value {
             font-size : 1.0625rem;
         }
 
         .po-kpi-label {
-            color : color-mix(in srgb, var(--po-on-ink) 72%, transparent);
+            color : color-mix(in srgb, var(--po-on-scenario) 72%, transparent);
         }
     }
 
     .po-kpi-delta {
         margin-inline-start : 0.5em;
-        color               : var(--po-late-on-ink);
+        color               : var(--po-late-on-scenario);
         font-size           : var(--po-size-sm);
         font-weight         : 700;
     }
@@ -327,9 +338,9 @@
 
     .po-scenario-undo {
         --b-button-background       : transparent;
-        --b-button-hover-background : color-mix(in srgb, var(--po-on-ink) 12%, transparent);
-        --b-button-color            : var(--po-on-ink);
-        --b-button-border-color     : color-mix(in srgb, var(--po-on-ink) 34%, transparent);
+        --b-button-hover-background : color-mix(in srgb, var(--po-on-scenario) 12%, transparent);
+        --b-button-color            : var(--po-on-scenario);
+        --b-button-border-color     : color-mix(in srgb, var(--po-on-scenario) 34%, transparent);
     }
 
     .po-scenario-keep {

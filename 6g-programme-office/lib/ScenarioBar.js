@@ -31,20 +31,23 @@ export default class ScenarioBar extends Container {
             title : { type : 'widget', cls : 'po-title' },
             kpis  : { type : 'kpistrip', flex : 1 },
             undo  : {
-                type    : 'button',
-                cls     : 'po-scenario-undo',
-                icon    : 'b-icon-undo',
-                text    : 'Undo',
-                tooltip : 'Back to the plan of record',
-                onClick : 'up.onUndoClick'
+                type      : 'button',
+                cls       : 'po-scenario-undo',
+                icon      : 'b-icon-undo',
+                text      : 'Undo',
+                // Named by its text; without it the tooltip would be its name
+                ariaLabel : 'Undo',
+                tooltip   : 'Back to the plan of record',
+                onClick   : 'up.onUndoClick'
             },
             keep : {
-                type    : 'button',
-                cls     : 'po-scenario-keep',
-                icon    : 'b-icon-check',
-                text    : 'Keep scenario',
-                tooltip : 'Save it beside the plan of record, which stays as it is',
-                onClick : 'up.onKeepClick'
+                type      : 'button',
+                cls       : 'po-scenario-keep',
+                icon      : 'b-icon-check',
+                text      : 'Keep scenario',
+                ariaLabel : 'Keep scenario',
+                tooltip   : 'Save it beside the plan of record, which stays as it is',
+                onClick   : 'up.onKeepClick'
             }
         }
     };

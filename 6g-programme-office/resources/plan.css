@@ -4,6 +4,7 @@
 
 .po-gantt.b-gantt {
     --b-grid-background            : var(--po-surface);
+    --b-grid-cell-background       : var(--po-surface);
     --b-grid-header-background     : var(--po-surface);
     --b-grid-header-border-color   : var(--po-border);
     --b-grid-header-font-weight    : 600;

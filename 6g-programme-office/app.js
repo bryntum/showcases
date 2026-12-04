@@ -11,8 +11,15 @@
  *   variables. See {@link ProgrammeGantt}.
  * - **View preset header rows hosting AG Charts** — the coverage curve and the capex bars in the time axis header,
  *   on the plan's own time scale. See {@link OutcomeStrips}, {@link CoverageChart} and {@link CapexChart}.
- * - **A custom Gantt feature** — the strips are a GanttFeature subclass enabled in `features`. See
- *   {@link OutcomeStrips}.
+ * - **Custom Gantt features** — the strips and the what-if scenario are GanttFeature subclasses enabled in
+ *   `features`. See {@link OutcomeStrips} and {@link Scenario}.
+ * - **A what-if as one undo transaction** — moving a gate takes a baseline and opens a transaction of the project's
+ *   undo manager; Undo rolls it back, Keep ends it. See {@link Scenario}.
+ * - **AG Grid in a Bryntum Panel** — the site portfolio, narrowed by what is selected in the plan and on the map.
+ *   See {@link SitePortfolio}.
+ * - **A second Gantt from a template** — a site's own plan, loaded with `loadInlineData`. See {@link SiteGantt}.
+ * - **Responsive states** — the app's size from its width, applied to the widgets' configs. See
+ *   {@link ProgrammeApp#config-size}.
  *
  * Learn more:
  * https://bryntum.com/docs/api/Gantt/view/Gantt

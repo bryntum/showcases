@@ -16,6 +16,29 @@ you can open in the browser, read the source of, and copy as a starting point.
 
 ## The showcases
 
+### 6G Programme Office
+
+<a href="https://bryntum.com/showcase/6g-programme-office/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="gallery/6g-programme-office-dark-1200.png">
+    <img src="gallery/6g-programme-office-light-1200.png" alt="6G Programme Office: a rollout plan in Bryntum Gantt with coverage and capex charts in its time axis, next to a map of regional readiness and the site portfolio in AG Grid">
+  </picture>
+</a>
+
+The programme office of a Nordic mobile operator planning the 6G upgrade of 4,012 sites in four countries. The plan
+is **Bryntum Gantt**: external gates, workstreams and rollout waves placed by the scheduling engine. The population
+coverage and the capex per quarter are **AG Charts** in the Gantt's own time axis, and every site is a row in
+**AG Grid**.
+
+* Drag the spectrum licence gate: the plan re-schedules and the screen says what the delay costs in launch date,
+  coverage and capex. Undo it, or keep it as a named scenario
+* The northern wave may only build while the ground is not frozen; a late licence costs it a whole season
+* Open a site for its own plan, a second Gantt made from a template, with its crew
+
+**Built with** Gantt (Enterprise tier), AG Grid Enterprise and AG Charts Enterprise ·
+**[Live demo](https://bryntum.com/showcase/6g-programme-office/)** ·
+**[Source and walkthrough](6g-programme-office/)**
+
 ### Logistics Control Tower
 
 <a href="https://bryntum.com/showcase/logistics-control-tower/">

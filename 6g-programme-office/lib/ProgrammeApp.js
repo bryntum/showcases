@@ -59,7 +59,7 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
         // The mixin's own state names, with this app's widths
         responsive : {
             small  : { when : 700, size : 'phone' },
-            medium : { when : 1100, size : 'tablet' },
+            medium : { when : 1160, size : 'tablet' },
             large  : { size : 'desktop' },
             '*'    : { size : 'desktop' }
         },
@@ -80,7 +80,7 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
         me.parts = me.widgetMap;
 
         const
-            { gantt, readiness, portfolio, sitesView, siteView } = me.parts,
+            { gantt, readiness, portfolio, siteView } = me.parts,
             { project }                     = gantt,
             byWave                          = preparedBy(me.sites, 'wave');
 
@@ -96,7 +96,8 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
             thisObj         : me
         });
         readiness.on({ regionSelect : ({ region }) => me.narrow({ region }), thisObj : me });
-        readiness.sites = portfolio.sites = sitesView.sites = siteView.sites = me.sites;
+        // The grid of every site is made when its view is first shown (updateView)
+        readiness.sites = portfolio.sites = siteView.sites = me.sites;
 
         // Several changes made together redraw once (`buffer`)
         project.on({ dataReady : 'onPlanReady', buffer : 1, thisObj : me });
@@ -174,7 +175,6 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
                         cls       : 'po-scenarios',
                         ariaLabel : 'Scenario',
                         editable  : false,
-                        width     : '11.5em',
                         items     : [{ value : 'plan', text : 'Plan of record' }],
                         value     : 'plan',
                         onSelect  : 'up.onScenarioPick'
@@ -245,11 +245,13 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
                             overflow : null,
                             items    : {
                                 whatIf : {
-                                    type    : 'button',
-                                    cls     : 'po-chip',
-                                    text    : whatIfText,
-                                    tooltip : 'Or press here to move it six months',
-                                    onClick : 'up.onWhatIfClick'
+                                    type      : 'button',
+                                    cls       : 'po-chip',
+                                    text      : whatIfText,
+                                    // Named by what it does; without it the tooltip would be its name
+                                    ariaLabel : 'What if the licence award slips? Move the gate six months',
+                                    tooltip   : 'Or press here to move it six months',
+                                    onClick   : 'up.onWhatIfClick'
                                 },
                                 // In a scenario: what the baselines are, and how much of the plan moves
                                 record : {
@@ -342,6 +344,8 @@ export default class ProgrammeApp extends Panel.mixin(Responsive) {
         if (main) {
             main.layout.activeItem = me.parts[{ programme : 'programmeView', sites : 'sitesCard', site : 'siteView' }[view]];
             views.items.forEach(button => button.pressed = button.value === view);
+            // The grid of every site: 4,012 rows grouped, made the first time it is asked for
+            view === 'sites' && (me.parts.sitesView.sites ??= me.sites);
             // The top strip's figures are the programme's, or the site's
             kpis.figures = view === 'site' ? me.siteFigures : me.programmeFigures;
             siteView.site ??= me.sites.find(site => site.id === firstSite) ?? me.sites[0];

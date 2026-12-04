@@ -19,6 +19,12 @@ import owdLightThumbPng from './gallery/offshore-wind-dispatch-light-1200.png';
 import owdDarkThumb800 from './gallery/offshore-wind-dispatch-dark-800.webp';
 import owdDarkThumb1600 from './gallery/offshore-wind-dispatch-dark-1600.webp';
 import owdDarkThumbPng from './gallery/offshore-wind-dispatch-dark-1200.png';
+import poLightThumb800 from './gallery/6g-programme-office-light-800.webp';
+import poLightThumb1600 from './gallery/6g-programme-office-light-1600.webp';
+import poLightThumbPng from './gallery/6g-programme-office-light-1200.png';
+import poDarkThumb800 from './gallery/6g-programme-office-dark-800.webp';
+import poDarkThumb1600 from './gallery/6g-programme-office-dark-1600.webp';
+import poDarkThumbPng from './gallery/6g-programme-office-dark-1200.png';
 // Generated with the hero tiles, see `hoverHotspots()`
 import hotspots from './gallery/hero-hotspots.json';
 
@@ -45,6 +51,20 @@ const
             thumb    : {
                 light  : { webp : `${owdLightThumb800} 800w, ${owdLightThumb1600} 1600w`, png : owdLightThumbPng },
                 dark   : { webp : `${owdDarkThumb800} 800w, ${owdDarkThumb1600} 1600w`, png : owdDarkThumbPng },
+                width  : 1200,
+                height : 741
+            }
+        },
+        {
+            title       : '6G Programme Office',
+            description : 'A Nordic operator\'s 6G rollout of 4,000 sites: drag the spectrum licence gate and see ' +
+                'what a late award costs in launch date, coverage and capex, on the plan\'s own time axis.',
+            products : ['Gantt', 'AG Grid', 'AG Charts'],
+            url      : './6g-programme-office/',
+            source   : 'https://github.com/bryntum/showcases/tree/main/6g-programme-office',
+            thumb    : {
+                light  : { webp : `${poLightThumb800} 800w, ${poLightThumb1600} 1600w`, png : poLightThumbPng },
+                dark   : { webp : `${poDarkThumb800} 800w, ${poDarkThumb1600} 1600w`, png : poDarkThumbPng },
                 width  : 1200,
                 height : 741
             }

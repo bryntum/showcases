@@ -202,8 +202,7 @@ export default class SitePortfolio extends Panel {
             // The permit keeps its icon and makes room for the slip
             gridApi.setColumnWidths([{ key : 'permit', newWidth : slips || this.columnSet === 'phone' ? 36 : 98 }]);
             gridApi.onFilterChanged();
-            // The group rows name the slip
-            gridApi.refreshCells({ force : true });
+            // The rows are drawn again: the permit as its icon, the group rows naming the slip
             gridApi.redrawRows();
         }
     }

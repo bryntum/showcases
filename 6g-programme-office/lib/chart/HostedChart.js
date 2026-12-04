@@ -27,14 +27,27 @@ export const
 
 let pixel;
 
+// The colours resolved so far, by custom property. Reading one makes the browser compute its styles, so each is read
+// once per colour scheme: the cache is emptied when the page switches between light and dark, before any chart is
+// drawn again (these listeners are the first ones registered)
+const resolved = new Map();
+
+GlobalEvents.on({ theme : () => resolved.clear() });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => resolved.clear());
+
 /**
  * The resolved colour of a CSS custom property, as `rgba()`. The browser computes `light-dark()` and `color-mix()` to
- * `color(srgb …)`, which AG Charts does not read, so the colour is painted on a one pixel canvas and read back
+ * `color(srgb …)`, which AG Charts does not read, so the colour is painted on a one pixel canvas and read back. The
+ * showcase's colours are the same everywhere in the page, so a colour is resolved once per colour scheme
  * @param {HTMLElement} element Where the property is read
  * @param {String} name The custom property
  * @returns {String}
  */
 export function cssColor(element, name) {
+    if (resolved.has(name)) {
+        return resolved.get(name);
+    }
+
     const probe = document.createElement('span');
 
     probe.style.color = `var(${name})`;
@@ -51,7 +64,11 @@ export function cssColor(element, name) {
 
     const [r, g, b, a] = pixel.getImageData(0, 0, 1, 1).data;
 
-    return `rgba(${r}, ${g}, ${b}, ${(a / 255).toFixed(3)})`;
+    const rgba = `rgba(${r}, ${g}, ${b}, ${(a / 255).toFixed(3)})`;
+
+    resolved.set(name, rgba);
+
+    return rgba;
 }
 
 /**
@@ -129,7 +146,7 @@ export default class HostedChart {
         return me.chart.waitForUpdate();
     }
 
-    // The chart's colours, read from the page each time it is drawn
+    // The chart's colours, resolved from the page (once per colour scheme, see cssColor)
     colors() {
         return Object.fromEntries(Object.entries(this.constructor.palette)
             .map(([key, name]) => [key, cssColor(this.element, name)]));

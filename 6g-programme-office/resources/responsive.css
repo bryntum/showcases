@@ -123,7 +123,7 @@
     }
 
     /* The views' picker and the scenarios fill the width */
-    .po-top .po-segments, .po-top .po-scenarios {
+    .po-top .po-segments, .po-top .po-scenarios.b-combo {
         flex : 1 0 100%;
 
         /* A button group lays its buttons out in its content element */
@@ -223,6 +223,48 @@
 /* The plan on a phone: the strips keep their names, the years stand alone over the status date's tab */
 .po-gantt.po-gantt-phone {
     .po-keys, .po-axis-row small {
+        display : none;
+    }
+}
+
+/* Between a tablet and a wide desktop the top strip's figures move closer, and the key under the plan drops its
+ * credit, so nothing is cut. By the room each has, not the window's */
+.po-top, .po-legend.b-toolbar {
+    container-type : inline-size;
+}
+
+@container (width < 82rem) {
+    .po-app:not(.po-stacked) :is(.po-title, .po-segments, .po-scenarios) {
+        margin-inline-end : -0.5rem;
+    }
+
+    .po-app:not(.po-stacked) .po-scenarios.b-combo {
+        width : 10.4em;
+    }
+
+    .po-app:not(.po-stacked) .po-title h2 {
+        font-size : 1.0625rem;
+    }
+
+    .po-app:not(.po-stacked) .po-kpis {
+        gap : 0.5rem;
+
+        .po-kpi-value {
+            font-size : 1rem;
+        }
+
+        .po-kpi-label {
+            font-size : var(--po-size-xs);
+        }
+
+        .po-kpi-divided {
+            padding-inline-start : 0.75rem;
+        }
+    }
+}
+
+@container (width < 52rem) {
+    .po-legend-credit {
         display : none;
     }
 }

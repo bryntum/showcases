@@ -3,6 +3,9 @@
 
 :root {
     /* Surfaces and lines */
+    /* The page behind the app: the shell's in light, the design's near-black in dark, where the shell's glow would
+       lift the panel to the cards' own tone */
+    --po-page          : light-dark(var(--b-neutral-97), #0f1216);
     --po-panel         : light-dark(rgb(255 255 255 / 60%), rgb(28 32 38 / 50%));
     --po-panel-border  : light-dark(rgb(255 255 255 / 95%), rgb(255 255 255 / 7%));
     --po-surface       : light-dark(#fff, #1c2026);
@@ -52,7 +55,11 @@
     --po-ink    : light-dark(#15181d, #eef0f3);
     --po-on-ink : light-dark(#fff, #15181d);
     /* The late colour on the ink: lighter on the dark bar of light mode, darker on the light bar of dark mode */
-    --po-late-on-ink : light-dark(#ff8a7a, #c93a2b);
+    /* A scenario's bar and tags: ink in light; in dark a raised surface, never light on dark */
+    --po-scenario         : light-dark(#15181d, #2b323b);
+    --po-on-scenario      : light-dark(#fff, #eef0f3);
+    --po-late-on-scenario : #ff8a7a;
+    --po-scenario-ring    : light-dark(#15181d, #4a525d);
 
     /* Segmented controls */
     --po-seg-bg : light-dark(rgb(21 24 29 / 6%), rgb(255 255 255 / 7%));
