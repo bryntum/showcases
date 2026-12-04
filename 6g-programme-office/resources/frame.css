@@ -216,18 +216,17 @@ body {
     text-align : center;
 }
 
-/* A what-if scenario is open: an ink ring around the app, a tag in every card's header */
+/* A what-if scenario is open: a quiet ring around the app, a tag in every card's header */
 .po-app.po-scenario-open {
     border-color : var(--po-scenario-ring);
-    box-shadow   : 0 0 0 1px var(--po-scenario-ring);
 }
 
 .po-tag {
     margin-inline-start : 0.75em;
     padding             : 0.1875em 0.75em;
     border-radius       : 1em;
-    background          : var(--po-scenario);
-    color               : var(--po-on-scenario);
+    background          : var(--po-brand-soft);
+    color               : var(--po-brand-text);
     font-size           : var(--po-size-xs);
     font-weight         : 600;
     vertical-align      : middle;

@@ -55,11 +55,12 @@
     --po-ink    : light-dark(#15181d, #eef0f3);
     --po-on-ink : light-dark(#fff, #15181d);
     /* The late colour on the ink: lighter on the dark bar of light mode, darker on the light bar of dark mode */
-    /* A scenario's bar and tags: ink in light; in dark a raised surface, never light on dark */
-    --po-scenario         : light-dark(#15181d, #2b323b);
+    /* A scenario's bar: a deep navy of the brand's hue in light, never black on the pale page; in dark a raised
+       surface, never light on dark. Its ring around the app is the same hue, let through */
+    --po-scenario         : light-dark(#1c2b4d, #2b323b);
     --po-on-scenario      : light-dark(#fff, #eef0f3);
-    --po-late-on-scenario : #ff8a7a;
-    --po-scenario-ring    : light-dark(#15181d, #4a525d);
+    --po-late-on-scenario : #ff9c8f;
+    --po-scenario-ring    : light-dark(color-mix(in oklab, #1c2b4d 32%, transparent), #4a525d);
 
     /* Segmented controls */
     --po-seg-bg : light-dark(rgb(21 24 29 / 6%), rgb(255 255 255 / 7%));
