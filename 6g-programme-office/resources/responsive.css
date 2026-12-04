@@ -16,7 +16,7 @@
         min-width : 2.75rem;
     }
 
-    /* The top strip wraps: the title and the pickers, then the figures from the start of their own line */
+    /* The top strip wraps: the title and the views, then the figures from the start of their own line */
     .po-top {
         flex       : none;
         flex-wrap  : wrap;

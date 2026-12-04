@@ -22,7 +22,7 @@
     --b-tree-expander-color        : var(--po-text-2);
     --b-avatar-size                : 1.375rem;
     --b-avatar-initials-font-weight : 700;
-    /* Bars: 14px in a 26px row with the 3px baseline under them */
+    /* Bars: 14px in a 30px row with the 3px baseline under them */
     --b-gantt-task-border-radius   : 4px;
     --b-gantt-task-border-width    : 0;
     --b-gantt-parent-task-primary  : color-mix(in srgb, var(--po-text-3) 55%, transparent);
@@ -136,8 +136,8 @@
     --b-resource-assignment-column-avatar-background : color-mix(in oklab, var(--b-primary) 24%, var(--po-surface));
     --b-avatar-initials-color                        : color-mix(in oklab, var(--b-primary) 45%, var(--po-text));
 
-    /* The column sizes its avatars by the row's height less this padding (22px in a 26px row); no variable sets it */
-    padding-block : 2px;
+    /* The column sizes its avatars by the row's height less this padding (22px in a 30px row); no variable sets it */
+    padding-block : 4px;
 
     .b-resource-avatar {
         font-size      : 0.5625rem;

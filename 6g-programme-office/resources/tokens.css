@@ -51,15 +51,14 @@
     /* Forecast capex: a tint of the brand (also read by CapexChart.js) */
     --po-capex-forecast : color-mix(in oklab, var(--po-brand) 38%, var(--po-surface));
 
-    /* Scenario mode: ink reversed */
-    --po-ink    : light-dark(#15181d, #eef0f3);
     /* The status date's tab and line: slate in light, a raised surface in dark; never black, never light on dark */
     --po-status-line   : var(--po-status-tab);
     --po-status-tab    : light-dark(#5b6675, #3a424d);
     /* What was measured up to the status date: the coverage's actual curve */
     --po-actual        : light-dark(#5b6675, #eef0f3);
     --po-on-status-tab : light-dark(#fff, #eef0f3);
-    --po-on-ink : light-dark(#fff, #15181d);
+    /* Text on a reversed surface: a time range's name, the scenario bar's late figures */
+    --po-on-ink        : light-dark(#fff, #15181d);
     /* The late colour on the ink: lighter on the dark bar of light mode, darker on the light bar of dark mode */
     /* A scenario's bar: a deep navy of the brand's hue in light, never black on the pale page; in dark a raised
        surface, never light on dark. Its ring around the app is the same hue, let through */

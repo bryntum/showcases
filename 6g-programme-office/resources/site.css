@@ -39,7 +39,7 @@
         display     : flex;
         align-items : center;
         min-width   : 0;
-        min-height  : 2rem;
+        min-height  : var(--po-control);
     }
 
     .po-site-place {
@@ -63,7 +63,7 @@
     border        : 0;
     border-radius : var(--po-radius-button);
 
-    --b-button-height           : 2rem;
+    --b-button-height           : var(--po-control);
     --b-button-background       : var(--po-surface-2);
     --b-button-hover-background : var(--po-surface-3);
     --b-button-color            : var(--po-text);

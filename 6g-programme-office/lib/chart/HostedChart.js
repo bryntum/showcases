@@ -188,13 +188,12 @@ export default class HostedChart {
  * chart sits over the same date of the task bars
  * @param {HTMLElement} element The chart's container
  * @param {Object} span `{ from, to }` in ms
- * @param {Object} [extra] More axis options
  * @returns {Object}
  */
-export function planAxis(element, { from, to }, extra) {
+export function planAxis(element, { from, to }) {
     // Half a pixel later: AG Charts snaps its lines down to the pixel, Bryntum its tick lines to the nearest one, so
     // this puts them on the same pixels
     const nudge = (to - from) / element.clientWidth / 2;
 
-    return { ...bare, position : 'bottom', min : from - nudge, max : to - nudge, gridLine : off, ...extra };
+    return { ...bare, position : 'bottom', min : from - nudge, max : to - nudge, gridLine : off };
 }

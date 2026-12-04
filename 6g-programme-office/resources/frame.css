@@ -37,7 +37,7 @@ body {
     --b-container-padding : 0;
 }
 
-/* The top strip: no card, the title, the view and scenario pickers, then the figures at the end */
+/* The top strip: no card, the title, the views to pick from, then the figures at the end */
 .po-top {
     align-items : center;
     min-height  : 3.25rem;
@@ -65,7 +65,7 @@ body {
     }
 }
 
-/* Segmented controls: the views, the zoom */
+/* Segmented controls: the views, the map's layers */
 .po-segments.b-button-group {
     --b-button-group-padded-padding            : 0.1875em;
     --b-button-group-padded-background         : var(--po-seg-bg);
@@ -169,7 +169,7 @@ body {
     border        : 0;
     border-radius : var(--po-radius-button);
 
-    --b-button-height     : 2rem;
+    --b-button-height     : var(--po-control);
     --b-button-background : var(--po-brand-soft);
     --b-button-color      : var(--po-brand-text);
     --b-button-font-weight : 500;
@@ -248,7 +248,7 @@ body {
     &.b-button {
         border : 0;
 
-        --b-button-height           : 2rem;
+        --b-button-height           : var(--po-control);
         --b-button-background       : color-mix(in oklab, var(--po-late) 10%, var(--po-surface));
         --b-button-hover-background : color-mix(in oklab, var(--po-late) 16%, var(--po-surface));
         --b-button-color            : var(--po-late);

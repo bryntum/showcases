@@ -146,7 +146,7 @@
     border        : 0;
     border-radius : var(--po-radius-button);
 
-    --b-button-height      : 2rem;
+    --b-button-height      : var(--po-control);
     --b-button-background  : var(--po-surface-2);
     --b-button-color       : var(--po-text);
     --b-button-font-weight : 600;
