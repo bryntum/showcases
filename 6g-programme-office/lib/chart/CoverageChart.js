@@ -14,8 +14,8 @@ const
 
 /**
  * The population coverage over the plan's time axis, an AG Charts line chart: the plan, the plan it is measured
- * against as a dashed line, and what is on air today in ink up to the status date. The target is a cross line of the
- * y axis; where the plan reaches it is a marker with a label of its own.
+ * against as a dashed line, and what is on air today in ink up to the status date. The target is a dashed
+ * line under the curves; where the plan reaches it is a marker with a pill of its own.
  *
  * Learn more:
  * https://www.ag-grid.com/charts/javascript/line-series/
@@ -53,7 +53,7 @@ export default class CoverageChart extends HostedChart {
             actual = plan.coverage.filter(point => point.time <= statusDate),
             // The curve crosses the target here: a ring on the line, named in a pill above it
             target = plan.fifty && [{ time : plan.fifty, coverage : coverageTarget }],
-            // In a scenario, where the plan of record crossed it: a ring and a plain name
+            // In a scenario, where the plan of record crossed it: a ring and a quiet pill beside it
             was    = scenario && measured.fifty && [{ time : measured.fifty, coverage : coverageTarget }],
             days   = was && target ? Math.round((plan.fifty - measured.fifty) / dayMs) : 0,
             // Both curves have a point a month, the band lies between them
@@ -82,6 +82,16 @@ export default class CoverageChart extends HostedChart {
                     showInLegend : false,
                     highlight    : off,
                     tooltip      : off
+                },
+                // The target's dashed line is a series under the others: a cross line is drawn over their labels
+                {
+                    ...series,
+                    data        : [span.from, span.to].map(time => ({ time, coverage : coverageTarget })),
+                    yKey        : 'coverage',
+                    stroke      : c.line,
+                    strokeWidth : 1,
+                    lineDash    : [3, 3],
+                    tooltip     : off
                 },
                 {
                     ...series,
@@ -119,12 +129,16 @@ export default class CoverageChart extends HostedChart {
                     strokeWidth : 0,
                     marker      : { size : 7, fill : c.surface, stroke : c.muted, strokeWidth : 2 },
                     label       : {
-                        placement  : 'left',
-                        spacing    : 6,
-                        color      : c.ink,
-                        fontSize   : 10,
-                        fontWeight : 600,
-                        formatter  : () => `Plan · ${monthYear(measured.fifty)}`
+                        placement    : 'left',
+                        spacing      : 6,
+                        // A pill in the ring's colour, over the dashed line it sits on
+                        color        : c.surface,
+                        fill         : c.muted,
+                        fontSize     : 10,
+                        fontWeight   : 600,
+                        cornerRadius : 8,
+                        padding      : { top : 2, bottom : 2, left : 7, right : 7 },
+                        formatter    : () => `Plan · ${monthYear(measured.fifty)}`
                     },
                     tooltip : off
                 },
@@ -159,11 +173,8 @@ export default class CoverageChart extends HostedChart {
                     crossLines : [25, 50, 75].map(value => ({
                         type          : 'line',
                         value,
-                        stroke        : c.line,
-                        strokeWidth   : 1,
-                        // The target is the dashed line, the quarters either side are only named
-                        strokeOpacity : value === coverageTarget ? 1 : 0,
-                        lineDash      : [3, 3],
+                        // Only named: the target's line is a series, the quarters either side have none
+                        strokeOpacity : 0,
                         label         : {
                             text      : `${value}%`,
                             placement : 'top-left',
