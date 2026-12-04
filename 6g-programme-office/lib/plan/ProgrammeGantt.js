@@ -267,8 +267,10 @@ export default class ProgrammeGantt extends Gantt {
     milestoneLabel(task, before) {
         const
             { startDate, endDate } = this,
-            // Before the gate only in the last eighth of the time axis, where a label after it would be cut
-            atEnd                  = (task.startDate - startDate) / (endDate - startDate) > 0.875;
+            // Before the gate in the last eighth of the time axis, where a label after it would be cut, and where a
+            // dependency line leaves the gate from its side, which the label would be in the way of
+            atEnd                  = (task.startDate - startDate) / (endDate - startDate) > 0.875 ||
+                task.successors.some(dependency => !dependency.fromSide);
 
         // On a phone the diamonds stand alone: their dates are in the tooltip
         if (!task.milestone || !task.startDate || before !== atEnd || this.size === 'phone') {

@@ -7,12 +7,10 @@ const
         type : 'bar', xKey : 'mid', stacked : true, widthRatio : 0.6, cornerRadius : 4, highlight : off, showInLegend : false
     },
     quarter = time => `Q${Math.floor(new Date(time).getMonth() / 3) + 1} ${new Date(time).getFullYear()}`,
-    tip     = ({ datum }) => ({
+    // A series' own row of the quarter's tooltip, where it has a value: spent, forecast, or both at the status date
+    tip     = ({ datum, yKey, yName }) => ({
         heading : quarter(datum.time),
-        data    : [
-            datum.actual > 0 && { label : 'Actual', value : money(datum.actual) },
-            datum.forecast > 0 && { label : 'Forecast', value : money(datum.forecast) }
-        ].filter(Boolean)
+        data    : datum[yKey] > 0 ? [{ label : yName, value : money(datum[yKey]) }] : []
     });
 
 /**
