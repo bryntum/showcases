@@ -59,13 +59,11 @@ To run it locally, see the [getting started guide](../CONTRIBUTING.md).
 | Colours, light and dark | `resources/tokens.css` |
 | Tablet and phone | `resources/responsive.css` |
 
-## Licence keys
+## AG Grid and AG Charts Enterprise
 
 AG Grid Enterprise and AG Charts Enterprise are separately licensed third-party libraries, not part of Bryntum. If you
-use them in your own app, review [their licensing terms](https://www.ag-grid.com/license-pricing/). The showcase reads
-the key at build time from the `VITE_AG_LICENSE_KEY` environment variable, see the
-[getting started guide](../CONTRIBUTING.md#licence-keys). Without a key they run unlicensed, with a watermark and a
-notice in the console.
+use them in your own app, review [their licensing terms](https://www.ag-grid.com/license-pricing/). Without a licence
+key they run with a watermark and a notice in the console.
 
 ## Credits
 
