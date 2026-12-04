@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" style="color-scheme: light dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>6G Programme Office · Bryntum showcases</title>
+    <meta name="description" content="Bryntum Gantt for a telecom rollout programme: a Nordic operator's 6G upgrade of 4,000 sites, with the coverage curve and the capex on the plan's own time axis and a what-if for a late spectrum licence.">
+    <link rel="canonical" href="https://bryntum.com/showcase/6g-programme-office/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Bryntum">
+    <meta property="og:url" content="https://bryntum.com/showcase/6g-programme-office/">
+    <meta property="og:title" content="6G Programme Office · Bryntum showcases">
+    <meta property="og:description" content="Bryntum Gantt, AG Grid and AG Charts: a 6G rollout plan, its site portfolio and what a late spectrum licence costs, with the source on GitHub.">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="../shared/logo-round.svg" type="image/svg+xml">
+    <!-- vite.config.js injects the theme colour and the head script applying the stored light / dark choice -->
+</head>
+
+<body>
+    <!-- WORKAROUND: the dependency lines' arrowheads. Each Gantt defines the markers under the same ids, and a url(#id)
+         resolves to the first one in the document: the programme plan's, which is not rendered while another view
+         is shown, so the site plan's lines lost their arrowheads. These copies come first and are always rendered -->
+    <svg class="po-markers" width="0" height="0" aria-hidden="true" focusable="false">
+        <defs>
+            <marker id="arrowEnd" markerWidth="11" markerHeight="11" refX="8.5" refY="3" viewBox="0 0 9 6" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+                <path d="M3,0 L3,6 L9,3 z" fill="context-stroke"></path>
+            </marker>
+            <marker id="arrowEndCritical" markerWidth="11" markerHeight="11" refX="8.5" refY="3" viewBox="0 0 9 6" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+                <path d="M3,0 L3,6 L9,3 z" fill="context-stroke"></path>
+            </marker>
+        </defs>
+    </svg>
+    <script type="module" src="./app.js"></script>
+</body>
+
+</html>

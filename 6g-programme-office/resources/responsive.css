@@ -1,0 +1,312 @@
+/* A tablet and a phone (ProgrammeApp#size): the cards stack in a page that scrolls, the controls are 44px for a
+ * finger. The widgets' sizes, rows and columns are set in ProgrammeApp#updateSize; here is what a class does. A
+ * container's direction is its layout's class: no variable turns a row into a column */
+
+.po-app.po-stacked {
+    /* Controls a finger can hit */
+    .po-segments.b-button-group {
+        --b-button-height : 2.375rem;
+    }
+
+    .po-chip.b-button, .po-step.b-button, .po-quiet.b-button, .po-open-site.b-button {
+        --b-button-height : 2.75rem;
+    }
+
+    .po-step.b-button {
+        min-width : 2.75rem;
+    }
+
+    /* The top strip wraps: the title and the views, then the figures from the start of their own line */
+    .po-top {
+        flex       : none;
+        flex-wrap  : wrap;
+        row-gap    : 0.75rem;
+        min-height : 0;
+
+        --b-container-padding : 0.25rem 0.5rem;
+    }
+
+    .po-kpis {
+        flex            : 1 0 100%;
+        flex-wrap       : wrap;
+        justify-content : flex-start;
+        row-gap         : 0.75rem;
+    }
+
+    .po-scenario-bar {
+        flex      : none;
+        flex-wrap : wrap;
+        row-gap   : 0.625rem;
+
+        --b-container-padding : 0.625rem 0.875rem;
+
+        /* What moved and the buttons first, the figures in a row under them */
+        .po-title {
+            flex : 1;
+        }
+
+        .po-kpis {
+            flex    : 1 0 100%;
+            order   : 1;
+            row-gap : 0.5rem;
+        }
+
+        .po-kpi:first-child {
+            padding-inline-start : 0;
+            border-inline-start  : 0;
+        }
+    }
+
+    /* The views are as tall as what is in them */
+    .po-main {
+        flex : none;
+    }
+
+    .po-programme, .po-site-view {
+        flex-direction : column;
+    }
+
+    .po-plan, .po-side, .po-side .po-portfolio, .po-site-card, .po-site-right, .po-crew-card.b-panel {
+        flex : none;
+    }
+
+    /* The drawing keeps its size on a wide card */
+    .po-site-drawing {
+        max-width : 28rem;
+    }
+
+    /* Every site: a grid as tall as the window leaves it */
+    .po-sites {
+        height : calc(100dvh - 9rem);
+    }
+
+    /* The key and a card's tools wrap. A toolbar lays its items out in its content element, which no variable wraps */
+    .po-legend.b-toolbar, .po-card-tools.b-toolbar {
+        --b-toolbar-padding : 0.375rem 1em;
+
+        .b-toolbar-content, .b-toolbar-content > .b-html {
+            flex-wrap : wrap;
+            row-gap   : 0.375rem;
+        }
+    }
+
+    .po-card-tools.b-toolbar {
+        --b-toolbar-padding : 0.375rem 0;
+    }
+
+    /* The site's plan is as tall as its steps */
+    .po-site-plan.b-panel {
+        height : auto;
+    }
+}
+
+/* A tablet: the map and the grid side by side under the plan, a site's drawing beside what is known about it */
+.po-app.po-tablet {
+    .po-site-about {
+        display               : grid;
+        grid-template-columns : minmax(0, 28rem) 1fr;
+        gap                   : 0 1.5rem;
+
+        .po-site-chips {
+            grid-column : 1 / -1;
+        }
+
+        .po-site-facts {
+            align-self : center;
+            margin     : 0;
+        }
+    }
+
+    .po-side {
+        flex-direction : row;
+
+        > .b-panel {
+            flex : 1;
+        }
+    }
+}
+
+/* A phone: one column, the answer first */
+.po-app.po-phone {
+    --b-container-padding : 0.5rem;
+
+    .po-top {
+        --b-container-gap : 0.625rem;
+    }
+
+    /* The views' picker fills the width */
+    .po-top .po-segments {
+        flex : 1 0 100%;
+
+        /* A button group lays its buttons out in its content element */
+        .b-button-group-content, .b-button {
+            flex : 1;
+        }
+    }
+
+    /* A card's tools take the line under its title; the grid's, short, stay beside it */
+    .po-card:not(.po-portfolio, .po-plan) > .b-panel-header .po-card-tools {
+        flex : 1 0 100%;
+    }
+
+    .po-risk-note {
+        white-space : normal;
+    }
+
+    /* The scenario's note keeps to the tasks that move */
+    .po-note-more {
+        display : none;
+    }
+
+    /* The template is named by the plan's steps, the baselines by the key */
+    .po-site-plan .po-card-note, .po-plan .po-card-note {
+        display : none;
+    }
+
+    /* The figures as a card: when the coverage reaches its target large, the others in a row under it */
+    .po-kpis {
+        gap           : 0.75rem 1.25rem;
+        padding       : 0.875rem 1rem;
+        border-radius : var(--po-radius-card);
+        background    : var(--po-surface);
+        box-shadow    : var(--po-card-shadow);
+    }
+
+    .po-kpi {
+        .po-kpi-value {
+            font-size : 1.0625rem;
+        }
+
+        &.po-kpi-answer {
+            flex : 1 0 100%;
+
+            .po-kpi-value {
+                font-size : 2rem;
+            }
+        }
+
+        &.po-kpi-divided {
+            padding-inline-start : 0;
+            border               : 0;
+        }
+    }
+
+    /* The scenario bar: what moved, the two buttons side by side, then its figures two by two */
+    .po-scenario-bar {
+        .po-title {
+            flex : 1 1 70%;
+        }
+
+        .b-button {
+            flex : 1;
+        }
+
+        .po-kpis {
+            display               : grid;
+            grid-template-columns : 1fr 1fr;
+            gap                   : 0.625rem 1rem;
+            padding               : 0;
+            background            : none;
+            box-shadow            : none;
+        }
+
+        .po-kpi {
+            padding-inline : 0;
+            border         : 0;
+        }
+    }
+
+    /* The plan's header in a scenario: the tasks that move take the line under the title */
+    &.po-scenario-open .po-plan > .b-panel-header .po-card-tools {
+        flex : 1 0 100%;
+    }
+
+    /* The grid before the map */
+    .po-side .po-portfolio {
+        order : -1;
+    }
+
+    /* The map over its key, the crew over its schedule */
+    .po-map-view, .po-crew-card > .b-panel-body-wrap > .b-panel-content {
+        flex-direction : column;
+    }
+
+    .po-map-view {
+        --b-container-padding : 0 1em 1em;
+    }
+
+    .po-map-chart {
+        flex   : none;
+        height : 22rem;
+    }
+
+    .po-map-key {
+        align-self : stretch;
+        width      : auto;
+    }
+
+    /* The crew's days on site go on under its name */
+    .po-crew-card .po-card-note {
+        flex : 1 0 100%;
+    }
+
+    .po-crew-schedule {
+        border-inline-start : 0;
+        border-block-start  : 1px solid var(--po-border);
+    }
+
+    /* A card's tools go under its title where they do not fit beside it */
+    .po-card > .b-panel-header {
+        flex-wrap : wrap;
+        row-gap   : 0.375rem;
+
+        --b-panel-header-padding : 0.5rem 0.625rem 0.5rem 1rem;
+    }
+}
+
+/* The plan on a phone: the strips keep their names, the years stand alone over the status date's tab */
+.po-gantt.po-gantt-phone {
+    .po-keys, .po-axis-row small {
+        display : none;
+    }
+}
+
+/* Between a tablet and a wide desktop the top strip's figures move closer and the plan's header keeps to its
+ * title and tools, so nothing is cut. By the room each has, not the window's */
+.po-top, .po-main {
+    container-type : inline-size;
+}
+
+@container (width < 82rem) {
+    .po-app:not(.po-stacked) :is(.po-title, .po-segments) {
+        margin-inline-end : -0.5rem;
+    }
+
+    .po-app:not(.po-stacked) .po-title h2 {
+        font-size : 1.0625rem;
+    }
+
+    .po-app:not(.po-stacked) .po-kpis {
+        gap : 0.5rem;
+
+        .po-kpi-value {
+            font-size : 1rem;
+        }
+
+        .po-kpi-label {
+            font-size : var(--po-size-xs);
+        }
+
+        .po-kpi-divided {
+            padding-inline-start : 0.75rem;
+        }
+    }
+}
+
+/* The plan on a small desktop: its header keeps to the title and the tools */
+@container (width < 82rem) {
+    .po-app:not(.po-stacked) .po-plan .po-card-note {
+        display : none;
+    }
+}
+

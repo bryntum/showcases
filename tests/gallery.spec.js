@@ -29,8 +29,8 @@ test.describe('Gallery', () => {
         await expect(page.getByRole('link', { name : 'Try the latest demo' }))
             .toHaveAttribute('href', './offshore-wind-dispatch/');
         // Every showcase has its card, the latest first
-        await expect(page.locator('[data-cards] .card h3')).toHaveText(['Offshore Wind Dispatch', 'Logistics Control Tower',
-            'EV Operations']);
+        await expect(page.locator('[data-cards] .card h3')).toHaveText(['Offshore Wind Dispatch', '6G Programme Office',
+            'Logistics Control Tower', 'EV Operations']);
     });
 
     test('shows the EV Operations card', async({ page }) => {

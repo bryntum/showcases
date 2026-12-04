@@ -1,0 +1,89 @@
+{
+    "regions": [
+        { "name": "Stockholm–Mälardalen", "country": "SE", "wave": 1, "sites": 412, "prepared": 62, "code": "STO", "municipalities": ["Stockholm", "Solna", "Nacka", "Sundbyberg", "Huddinge", "Uppsala", "Västerås", "Södertälje", "Täby", "Eskilstuna"] },
+        { "name": "Østlandet", "country": "NO", "wave": 1, "sites": 288, "prepared": 55, "code": "OSL", "municipalities": ["Oslo", "Bærum", "Lillestrøm", "Drammen", "Fredrikstad", "Kristiansand", "Hamar"] },
+        { "name": "Etelä-Suomi", "country": "FI", "wave": 1, "sites": 301, "prepared": 58, "code": "HEL", "municipalities": ["Helsinki", "Espoo", "Vantaa", "Lahti", "Kotka", "Lappeenranta"] },
+        { "name": "Sjælland og Hovedstaden", "country": "DK", "wave": 1, "sites": 266, "prepared": 64, "code": "CPH", "municipalities": ["København", "Frederiksberg", "Roskilde", "Helsingør", "Næstved"] },
+        { "name": "Västra Götaland", "country": "SE", "wave": 2, "sites": 356, "prepared": 41, "code": "GOT", "municipalities": ["Göteborg", "Mölndal", "Borås", "Trollhättan", "Kungsbacka", "Halmstad", "Skövde"] },
+        { "name": "Sydsverige", "country": "SE", "wave": 2, "sites": 248, "prepared": 44, "code": "MMX", "municipalities": ["Malmö", "Lund", "Helsingborg", "Kristianstad", "Växjö", "Karlskrona"] },
+        { "name": "Vestland", "country": "NO", "wave": 2, "sites": 232, "prepared": 28, "code": "BGO", "municipalities": ["Bergen", "Stavanger", "Sandnes", "Haugesund", "Førde"] },
+        { "name": "Länsi-Suomi", "country": "FI", "wave": 2, "sites": 208, "prepared": 37, "code": "TMP", "municipalities": ["Tampere", "Turku", "Pori", "Jyväskylä", "Vaasa", "Seinäjoki"] },
+        { "name": "Jylland og Fyn", "country": "DK", "wave": 2, "sites": 136, "prepared": 39, "code": "AAR", "municipalities": ["Aarhus", "Odense", "Vejle", "Esbjerg"] },
+        { "name": "Östra Götaland", "country": "SE", "wave": 3, "sites": 204, "prepared": 36, "code": "LPI", "municipalities": ["Linköping", "Norrköping", "Jönköping", "Kalmar", "Visby"] },
+        { "name": "Svealand", "country": "SE", "wave": 3, "sites": 176, "prepared": 33, "code": "ORB", "municipalities": ["Örebro", "Karlstad", "Falun", "Gävle", "Borlänge"] },
+        { "name": "Trøndelag", "country": "NO", "wave": 3, "sites": 270, "prepared": 24, "code": "TRD", "municipalities": ["Trondheim", "Steinkjer", "Ålesund", "Molde", "Stjørdal"] },
+        { "name": "Pohjois- ja Itä-Suomi", "country": "FI", "wave": 3, "sites": 247, "prepared": 16, "code": "OUL", "municipalities": ["Oulu", "Kajaani", "Kuopio", "Joensuu", "Mikkeli"] },
+        { "name": "Jylland og Fyn", "country": "DK", "wave": 3, "sites": 126, "prepared": 39, "code": "AAL", "municipalities": ["Aalborg", "Viborg", "Herning", "Kolding"] },
+        { "name": "Mellersta Norrland", "country": "SE", "wave": 4, "sites": 98, "prepared": 14, "north": true, "code": "SDL", "municipalities": ["Sundsvall", "Östersund", "Härnösand", "Örnsköldsvik"] },
+        { "name": "Övre Norrland", "country": "SE", "wave": 4, "sites": 118, "prepared": 8, "north": true, "code": "LLA", "municipalities": ["Luleå", "Umeå", "Kiruna", "Skellefteå", "Gällivare"] },
+        { "name": "Nord-Norge", "country": "NO", "wave": 4, "sites": 214, "prepared": 6, "north": true, "code": "TRO", "municipalities": ["Tromsø", "Bodø:BOD", "Alta:ALT", "Narvik:NVK", "Harstad:EVE", "Hammerfest:HFT"] },
+        { "name": "Lappi", "country": "FI", "wave": 4, "sites": 112, "prepared": 5, "north": true, "code": "RVN", "municipalities": ["Rovaniemi", "Kemi", "Tornio", "Sodankylä", "Inari"] }
+    ],
+    "countries": [
+        { "id": "DK", "name": "Denmark", "capital": "København", "lat": 55.68, "lon": 12.57 },
+        { "id": "SE", "name": "Sweden", "capital": "Stockholm", "lat": 59.33, "lon": 18.07 },
+        { "id": "FI", "name": "Finland", "capital": "Helsinki", "lat": 60.17, "lon": 24.94 },
+        { "id": "NO", "name": "Norway", "capital": "Oslo", "lat": 59.91, "lon": 10.75 }
+    ],
+    "people": [
+        { "id": "AB", "name": "Astrid Berg", "color": "#b04a86", "image": "astrid.jpg" },
+        { "id": "EL", "name": "Erik Lund", "color": "#23804d", "image": "erik.jpg" },
+        { "id": "SN", "name": "Sara Nyström", "color": "#0b857f", "image": "sara.jpg" },
+        { "id": "LK", "name": "Lauri Korhonen", "color": "#7b55b3", "image": "lauri.jpg" },
+        { "id": "JH", "name": "Jonas Holm", "color": "#2d7594", "image": "jonas.jpg" },
+        { "id": "IS", "name": "Ingrid Solheim", "color": "#6b4fd0", "image": "ingrid.jpg" },
+        { "id": "FM", "name": "Freja Madsen", "color": "#a56a12", "image": "freja.jpg" },
+        { "id": "OK", "name": "Ola Kristiansen", "color": "#2f6690", "image": "ola.jpg" },
+        { "id": "MR", "name": "Maja Rask", "color": "#9a5a2c", "image": "maja.jpg" },
+        { "id": "TV", "name": "Tuomas Virtanen", "color": "#3f6fb0", "image": "tuomas.jpg" },
+        { "id": "HA", "name": "Hanna Aalto", "color": "#b04a86", "image": "hanna.jpg" },
+        { "id": "NB", "name": "Niels Bro", "color": "#23804d", "image": "niels.jpg" },
+        { "id": "SK", "name": "Signe Krogh", "color": "#6b4fd0", "image": "signe.jpg" },
+        { "id": "GL", "name": "Gustav Lindqvist", "color": "#a56a12", "image": "gustav.jpg" },
+        { "id": "EH", "name": "Elin Hedlund", "color": "#2d7594", "image": "elin.jpg" }
+    ],
+    "crews": [
+        { "id": "S-04", "members": ["AB", "EL", "SN"] },
+        { "id": "S-02", "members": ["SN"] },
+        { "id": "S-07", "members": ["LK", "JH"] },
+        { "id": "S-11", "members": ["GL", "EH"] },
+        { "id": "S-15", "members": ["EH"] },
+        { "id": "N-01", "members": ["IS", "FM"] },
+        { "id": "N-03", "members": ["OK"] },
+        { "id": "N-08", "members": ["OK"] },
+        { "id": "N-09", "members": ["JH", "MR"] },
+        { "id": "F-02", "members": ["TV", "HA"] },
+        { "id": "F-05", "members": ["HA"] },
+        { "id": "F-06", "members": ["LK", "TV"] },
+        { "id": "D-01", "members": ["NB", "SK"] },
+        { "id": "D-03", "members": ["SK"] },
+        { "id": "D-04", "members": ["FM", "NB"] }
+    ],
+    "energy": {
+        "series": ["5G today", "6G", "6G with deep sleep"],
+        "Rooftop": [62, 71, 54],
+        "Tower": [88, 101, 77],
+        "Mast": [41, 47, 36]
+    },
+    "sampleSites": [
+        { "id": "SE-STO-0142", "country": "SE", "region": "Stockholm–Mälardalen", "wave": 1, "municipality": "Solna", "type": "Rooftop", "upgradePath": "New radio", "permit": "Approved", "permitStatus": "ok", "backhaul": "Fibre 25G", "crew": "S-04", "readiness": 92,
+          "record": {
+            "lat": 59.3602, "lon": 18.0004, "height": 24, "ring": "SOL-03", "installDay": 37,
+            "steps": {
+              "permit": { "start": "2027-10-01", "days": 104, "percentDone": 100, "note": "Approved 12 Jan" },
+              "structural": { "start": "2028-02-01", "days": 60, "percentDone": 60, "note": "Roof load within limits" },
+              "power": { "start": "2028-04-01", "days": 91, "percentDone": 0 },
+              "fibre": { "start": "2028-05-01", "days": 92, "percentDone": 0, "note": "25G on ring SOL-03" }
+            }
+          } },
+        { "id": "SE-STO-0187", "country": "SE", "region": "Stockholm–Mälardalen", "wave": 1, "municipality": "Nacka", "type": "Tower", "upgradePath": "Power upgrade", "permit": "Overdue 14 d", "permitStatus": "risk", "backhaul": "Fibre 10→25G", "crew": "S-04", "readiness": 64 },
+        { "id": "SE-STO-0203", "country": "SE", "region": "Stockholm–Mälardalen", "wave": 1, "municipality": "Sundbyberg", "type": "Rooftop", "upgradePath": "Software only", "permit": "Not required", "permitStatus": "ok", "backhaul": "Fibre 25G", "crew": "S-02", "readiness": 97 },
+        { "id": "SE-STO-0318", "country": "SE", "region": "Stockholm–Mälardalen", "wave": 1, "municipality": "Huddinge", "type": "Mast", "upgradePath": "New radio", "permit": "Objection", "permitStatus": "blocked", "backhaul": "E-band radio", "crew": "S-07", "readiness": 31 },
+        { "id": "NO-OSL-0021", "country": "NO", "region": "Østlandet", "wave": 1, "municipality": "Oslo", "type": "Rooftop", "upgradePath": "New radio", "permit": "Approved", "permitStatus": "ok", "backhaul": "Fibre 25G", "crew": "N-01", "readiness": 88 },
+        { "id": "NO-OSL-0064", "country": "NO", "region": "Østlandet", "wave": 1, "municipality": "Bærum", "type": "Tower", "upgradePath": "Power upgrade", "permit": "Pending", "permitStatus": "pending", "backhaul": "Fibre 10G", "crew": "N-03", "readiness": 54 },
+        { "id": "NO-OSL-0110", "country": "NO", "region": "Østlandet", "wave": 1, "municipality": "Lillestrøm", "type": "Mast", "upgradePath": "Software only", "permit": "Approved", "permitStatus": "ok", "backhaul": "E-band radio", "crew": "N-01", "readiness": 79 },
+        { "id": "NO-TRO-0412", "country": "NO", "region": "Nord-Norge", "wave": 4, "municipality": "Tromsø", "type": "Tower", "upgradePath": "New radio", "permit": "Approved", "permitStatus": "ok", "backhaul": "E-band radio", "crew": "N-09", "readiness": 42 },
+        { "id": "NO-BOD-0077", "country": "NO", "region": "Nord-Norge", "wave": 4, "municipality": "Bodø", "type": "Mast", "upgradePath": "Power upgrade", "permit": "Pending", "permitStatus": "pending", "backhaul": "Fibre 10G", "crew": "N-08", "readiness": 35 },
+        { "id": "NO-ALT-0019", "country": "NO", "region": "Nord-Norge", "wave": 4, "municipality": "Alta", "type": "Mast", "upgradePath": "New radio", "permit": "Objection", "permitStatus": "blocked", "backhaul": "Microwave", "crew": "N-09", "readiness": 18 }
+    ]
+}

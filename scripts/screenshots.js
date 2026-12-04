@@ -42,6 +42,14 @@ const
             prepare : async() => {}
         },
         {
+            name    : '6g-programme-office',
+            ogMode  : 'light',
+            // The plan of record, drawn once the engine has placed it and the charts have rendered
+            prepare : async page => {
+                await page.locator('html[data-ready="true"]').waitFor({ timeout : 30000 });
+            }
+        },
+        {
             name    : 'offshore-wind-dispatch',
             ogMode  : 'light',
             // The plan at 07:40, drawn once the wave height chart has rendered

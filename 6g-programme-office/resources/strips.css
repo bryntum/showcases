@@ -1,0 +1,179 @@
+/* The plan's time axis header (feature/OutcomeStrips.js): the years and quarters, then the coverage and capex strips,
+ * each a header row with an AG Charts chart laid over it, named in the task column's header */
+
+/* The header's rows are as high as the design draws them: the years, the quarters, then the strips. No variable
+   sets a header row's height, the rows share the header's evenly */
+.po-gantt .b-sch-header-row {
+    &.b-sch-header-row-0 { flex : 0 0 24px; }
+    /* The quarters stand unruled, on the line that ends the dates over the two strips */
+    &.b-sch-header-row-1 {
+        flex             : 0 0 20px;
+        border-block-end : 1px solid var(--po-border);
+
+        --b-horizontal-time-axis-border-width : 0;
+    }
+    &.b-sch-header-row-2 { flex : 0 0 var(--po-axis-coverage); }
+    &.b-sch-header-row-3 { flex : 0 0 var(--po-axis-capex); }
+}
+
+.po-gantt .b-sch-header-time-axis-cell {
+    --b-grid-header-border-color : var(--po-line);
+    --b-grid-header-color        : var(--po-text-3);
+    --b-grid-header-font-size    : 0.625rem;
+    --b-grid-header-font-weight  : 400;
+}
+
+.po-gantt .b-sch-header-row-0 .b-sch-header-time-axis-cell {
+    --b-grid-header-color       : var(--po-text);
+    --b-grid-header-font-size   : var(--po-size-sm);
+    --b-grid-header-font-weight : 600;
+
+}
+
+/* A year and a quarter are named at their start, one under the other. No variable aligns a time axis cell's text */
+.po-gantt :is(.b-sch-header-row-0, .b-sch-header-row-1) .b-sch-header-time-axis-cell {
+    justify-content      : flex-start;
+    padding-inline-start : 7px;
+}
+
+/* The strips' rows: empty cells without lines, under their chart */
+.po-gantt .po-strip-cell {
+    --b-grid-header-border-color : transparent;
+}
+
+.po-strip-chart {
+    position : absolute;
+    inset    : 0;
+}
+
+/* The task column's header: its title beside the dates, then each strip's title and legend beside its chart */
+.po-axis-label {
+    display        : flex;
+    flex-direction : column;
+    width          : 100%;
+    padding-inline-start : 1rem;
+    text-align     : start;
+
+    .po-axis-row {
+        display         : flex;
+        flex-direction  : column;
+        justify-content : center;
+        gap             : 0.375rem;
+    }
+
+    .po-axis-row-head {
+        height    : var(--po-axis-dates);
+        font-size : var(--po-size-sm);
+    }
+    /* The coverage's name at the top of its strip */
+    .po-axis-row-coverage {
+        justify-content     : flex-start;
+        height              : var(--po-axis-coverage);
+        padding-block-start : 0.625rem;
+    }
+    .po-axis-row-capex { height : var(--po-axis-capex); }
+
+    b {
+        color       : var(--po-text);
+        font-size   : var(--po-size-base);
+        font-weight : 650;
+    }
+
+    small {
+        color     : var(--po-text-3);
+        font-size : var(--po-size-xs);
+    }
+
+    em {
+        color       : var(--po-late);
+        font-style  : normal;
+        font-weight : 700;
+    }
+}
+
+.po-keys {
+    display   : flex;
+    flex-wrap : wrap;
+    gap       : 0.125rem 0.75rem;
+}
+
+/* A legend key: a line or a swatch before its name */
+.po-key {
+    display     : inline-flex;
+    align-items : center;
+    gap         : 0.375rem;
+    color       : var(--po-text-2);
+    font-size   : var(--po-size-xs);
+    font-weight : 400;
+
+    &::before {
+        content    : '';
+        width      : 0.875rem;
+        border-block-start : 2px solid var(--po-key-color);
+    }
+
+    &.po-key-plan { --po-key-color : var(--po-brand); }
+    &.po-key-baseline { --po-key-color : var(--po-baseline); &::before { border-block-start-style : dashed; } }
+    &.po-key-actual { --po-key-color : var(--po-actual); }
+
+    &.po-key-spent, &.po-key-forecast {
+        &::before {
+            width         : 0.5rem;
+            height        : 0.5rem;
+            border        : 0;
+            border-radius : 2px;
+            background    : var(--po-key-color);
+        }
+    }
+
+    /* A scenario's legends */
+    &.po-key-record { --po-key-color : var(--po-text-3); &::before { border-block-start-style : dashed; } }
+
+    &.po-key-lost, &.po-key-scenario, &.po-key-planned {
+        &::before {
+            box-sizing    : border-box;
+            width         : 0.75rem;
+            height        : 0.5rem;
+            border        : 0;
+            border-radius : 2px;
+            background    : var(--po-key-color);
+        }
+    }
+
+    &.po-key-lost { --po-key-color : color-mix(in srgb, var(--po-late) 22%, transparent); }
+    &.po-key-scenario { --po-key-color : var(--po-brand); }
+
+    &.po-key-planned::before {
+        border     : 1px dashed var(--po-text-2);
+        background : none;
+    }
+
+    &.po-key-spent { --po-key-color : var(--po-ws-core); }
+    &.po-key-forecast { --po-key-color : var(--po-capex-forecast); }
+}
+
+/* The owner's and the progress' titles sit beside the dates, like the task's: at the top of their column's header.
+   No variable places a header's text */
+.po-gantt .b-grid-header:is([data-column-id='owner'], [data-column-id='done']) {
+    justify-content : flex-start;
+    line-height     : var(--po-axis-dates);
+}
+
+.po-gantt .b-grid-header[data-column-id='done'] {
+    padding-inline-end : 0.875rem;
+}
+
+/* The columns' names are a slim header of their own, ruled off like the dates beside them, and the strips' names
+   run under it across the columns. A column's header is one cell as tall as the dates and the strips, so the cells
+   are see-through and unruled, and the line under the names is drawn behind them */
+.po-gantt .b-grid-headers-locked {
+    background :
+        linear-gradient(var(--po-border), var(--po-border)) 0 calc(var(--po-axis-dates) - 1px) / 100% 1px no-repeat,
+        var(--po-surface);
+
+    .b-grid-header {
+        border-inline-end-color : transparent;
+
+        --b-grid-header-background : transparent;
+    }
+}

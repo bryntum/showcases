@@ -1,0 +1,404 @@
+/* The programme plan (plan/ProgrammeGantt.js, plan/PlanColumns.js): the rows, the bars by workstream, baselines,
+ * the critical path, dependency lines, the ground frost and the lines of the status date and the 50% date. The
+ * Gantt is styled through its theme variables; a rule on one of its elements says why no variable does it */
+
+.po-gantt.b-gantt {
+    --b-grid-background            : var(--po-surface);
+    --b-grid-cell-background       : var(--po-surface);
+    --b-grid-header-background     : var(--po-surface);
+    --b-grid-header-border-color   : var(--po-border);
+    --b-grid-header-font-weight    : 600;
+    --b-grid-header-color          : var(--po-text-2);
+    --b-grid-header-font-size      : var(--po-size-sm);
+    --b-grid-header-padding        : 0;
+    --b-grid-cell-border-color     : var(--po-line);
+    --b-grid-row-border-color      : var(--po-line);
+    --b-grid-cell-font-size        : var(--po-size-base);
+    --b-grid-cell-color            : var(--po-text);
+    --b-grid-cell-padding-inline   : 0.5em;
+    --b-grid-splitter-narrow-color : var(--po-border);
+    --b-column-lines-tick-color    : transparent;
+    --b-tree-indent-size           : 0;
+    --b-tree-expander-color        : var(--po-text-2);
+    --b-avatar-size                : 1.375rem;
+    --b-avatar-initials-font-weight : 700;
+    /* Bars: 14px in a 30px row with the 3px baseline under them */
+    --b-gantt-task-border-radius   : 4px;
+    --b-gantt-task-border-width    : 0;
+    --b-gantt-parent-task-primary  : color-mix(in srgb, var(--po-text-3) 55%, transparent);
+    --b-gantt-parent-task-max-height : 4px;
+    --b-critical-path-parent-primary : var(--b-gantt-parent-task-primary);
+    --b-critical-path-stroke       : var(--po-critical);
+    --b-dependency-hover-stroke-width : 1.5px;
+    --b-baseline-background        : var(--po-baseline);
+    --b-baseline-border-width      : 0;
+    --b-baseline-border-radius     : 2px;
+    --b-baseline-margin-top        : 3px;
+    --b-baseline-flex              : 0 0 3px;
+    --b-baseline-wrap-size         : 0;
+    --b-dependency-color           : var(--po-dep);
+    --b-dependency-stroke-width    : 1px;
+    --b-event-label-color          : var(--po-text-2);
+    --b-event-label-font-size      : var(--po-size-xs);
+    --b-event-label-font-weight    : 500;
+    --b-column-lines-major-color   : var(--po-line);
+    --b-task-non-working-time-background : repeating-linear-gradient(135deg, var(--po-frost) 0 1px, transparent 1px 5px);
+    /* The key under the plan names the hatch */
+    --b-task-non-working-time-color      : transparent;
+    --b-time-range-line-width          : 1px;
+    --b-time-range-line-opacity        : 1;
+    --b-time-range-color               : var(--po-on-ink);
+    --b-time-range-header-font-size    : 0.625rem;
+    --b-time-range-header-font-weight  : 600;
+}
+
+/* A bar is a tint of its workstream, its done part the solid colour; on the critical path it keeps its colour and
+   gets a ring */
+.po-gantt .b-gantt-task-wrap {
+    &.po-ws-gate { --po-ws : var(--po-ws-gate); }
+    &.po-ws-spectrum { --po-ws : var(--po-ws-spectrum); }
+    &.po-ws-vendor { --po-ws : var(--po-ws-vendor); }
+    &.po-ws-core { --po-ws : var(--po-ws-core); }
+    &.po-ws-trial { --po-ws : var(--po-ws-trial); }
+    &.po-ws-rollout { --po-ws : var(--po-ws-rollout); }
+
+    &[class*='po-ws-'] {
+        --b-primary                       : var(--po-ws);
+        --b-critical-path-primary         : var(--po-ws);
+        --b-gantt-task-primary            : var(--po-ws);
+        --b-sch-event-background          : color-mix(in oklab, var(--po-ws) 24%, var(--po-surface));
+        --b-sch-event-hover-background    : color-mix(in oklab, var(--po-ws) 34%, var(--po-surface));
+        --b-sch-event-selected-background : color-mix(in oklab, var(--po-ws) 34%, var(--po-surface));
+        --b-percent-bar-background        : var(--po-ws);
+        --b-percent-bar-blend-mode        : normal;
+    }
+
+    &.b-critical[class*='po-ws-'] {
+        --b-gantt-task-box-shadow : 0 0 0 1.5px var(--po-critical);
+    }
+
+    &.b-milestone-wrap {
+        --b-gantt-task-box-shadow : none;
+        --b-sch-milestone-gap     : 0.5em;
+    }
+
+    /* A gate: a hollow diamond, filled when it has passed, ringed in the critical colour on the critical path.
+       The milestone's element sets these itself, so they are set on it and not on its wrap */
+    .b-milestone {
+        --b-sch-event-background          : var(--po-surface);
+        --b-sch-event-hover-background    : var(--po-surface-3);
+        --b-sch-event-selected-background : var(--po-surface-3);
+        --b-sch-event-border-width        : 1.5px;
+        --b-sch-event-border-style        : solid;
+        --b-sch-event-border-color        : var(--po-ws-gate);
+        --b-sch-event-color               : var(--po-ws-gate);
+        --b-sch-event-border-radius       : 2px;
+
+        &.b-task-finished {
+            --b-sch-event-background : var(--po-ws-gate);
+        }
+    }
+
+    &.b-critical .b-milestone {
+        --b-sch-event-border-color : var(--po-critical);
+        --b-sch-event-color        : var(--po-critical);
+    }
+
+    /* The done part of a bar is its workstream's colour, solid. The bar sets its own tint, so it is set on it */
+    .b-task-percent-bar {
+        --b-percent-bar-background : var(--po-ws);
+    }
+}
+
+/* A gate's diamond is 11px across its sides, with a baseline under it or not. The Baselines feature sizes it by
+   this variable on the same element */
+.po-gantt.b-gantt .b-gantt-task-wrap.b-milestone-wrap,
+.po-gantt.b-gantt.b-baselines .b-gantt-task-wrap.b-has-baselines.b-milestone-wrap {
+    --b-milestone-size : 15.5px;
+}
+
+/* A group's bar is a plain line over its tasks. No variable takes the notched ends away: they are a clip path and,
+   where the browser has it, a border shape */
+.po-gantt .b-gantt-task-parent {
+    --b-sch-event-background          : color-mix(in srgb, var(--po-text-3) 55%, transparent);
+    --b-sch-event-hover-background    : color-mix(in srgb, var(--po-text-3) 70%, transparent);
+    --b-sch-event-selected-background : color-mix(in srgb, var(--po-text-3) 70%, transparent);
+    --b-sch-event-border-radius       : 2px;
+
+    .b-gantt-task {
+        clip-path    : none;
+        border-shape : none;
+    }
+}
+
+/* The owners: initials in a tint of the person's colour (the resource's `eventColor`) */
+.po-gantt .b-resource-assignment-cell {
+    --b-resource-assignment-column-avatar-background : color-mix(in oklab, var(--b-primary) 24%, var(--po-surface));
+    --b-avatar-initials-color                        : color-mix(in oklab, var(--b-primary) 45%, var(--po-text));
+
+    /* The column sizes its avatars by the row's height less this padding (22px in a 30px row); no variable sets it */
+    padding-block : 4px;
+
+    .b-resource-avatar {
+        font-size      : 0.5625rem;
+        letter-spacing : 0.02em;
+    }
+}
+
+/* The task column starts at the card's inset */
+.po-gantt .b-grid-cell[data-column='name'] {
+    --b-grid-cell-padding-inline : 1em 0.5em;
+}
+
+/* Groups: a tinted row, small capitals with a count */
+.po-gantt .b-tree-parent-row {
+    --b-grid-cell-background : var(--po-surface-2);
+
+    .po-group-name {
+        color          : var(--po-text-2);
+        font-size      : var(--po-size-xs);
+        font-weight    : 650;
+        letter-spacing : 0.04em;
+        text-transform : uppercase;
+    }
+}
+
+/* A task: its status icon, its name and, for a wave, its sites */
+.po-gantt .b-tree-leaf-cell .b-tree-cell-value {
+    display     : flex;
+    align-items : center;
+    gap         : 0.5em;
+    min-width   : 0;
+
+    .po-status {
+        font-size : 1.0769em;
+    }
+
+    .po-task-name {
+        min-width     : 0;
+        overflow      : hidden;
+        text-overflow : ellipsis;
+    }
+
+    .po-task-sites {
+        flex                 : none;
+        color                : var(--po-text-3);
+        font-size            : var(--po-size-xs);
+        font-variant-numeric : tabular-nums;
+    }
+}
+
+.po-gantt [data-column='done'] {
+    --b-grid-cell-color     : var(--po-text-2);
+    --b-grid-cell-font-size : var(--po-size-sm);
+
+    font-variant-numeric : tabular-nums;
+}
+
+/* In a scenario: what did not move steps back, what moved names its slip in the late colour, and the plan of
+   record's gates stay as dashed ghosts (the Baselines feature's own milestones) */
+.po-gantt.po-scenario .b-gantt-task-wrap {
+    &.po-unmoved {
+        opacity : 0.42;
+    }
+
+    &.po-moved {
+        --b-event-label-color       : var(--po-late);
+        --b-event-label-font-weight : 650;
+    }
+
+    /* The gate that was moved: filled in the brand colour, with a halo */
+    &.po-moved.po-external .b-milestone {
+        --b-sch-event-background   : var(--po-brand);
+        --b-sch-event-border-color : var(--po-brand);
+        --b-gantt-task-box-shadow  : 0 0 0 4px color-mix(in oklab, var(--po-brand) 25%, transparent);
+    }
+}
+
+/* A gate's baseline is a speck under its diamond, so it shows only where a scenario moved the gate (the class is the
+   baseline renderer's, ProgrammeGantt#renderBaseline): the Baselines feature's mark drawn as a dashed ghost on the
+   gate's own line. No variable shows, shapes or places a baseline */
+.po-gantt .b-task-baseline-milestone {
+    display : none;
+}
+
+.po-gantt .b-task-baseline.po-moved {
+    display  : block;
+    overflow : visible;
+
+    --b-baseline-background : transparent;
+
+    &::before {
+        content       : '';
+        position      : absolute;
+        inset         : 50% auto auto 50%;
+        box-sizing    : border-box;
+        width         : 10px;
+        height        : 10px;
+        border        : 1.5px dashed var(--po-text-3);
+        border-radius : 2px;
+        background    : none;
+        transform     : translate(-50%, calc(-50% - 11.5px)) rotate(45deg);
+    }
+}
+
+.po-tip {
+    b {
+        font-weight : 650;
+    }
+
+    dl {
+        display               : grid;
+        grid-template-columns : auto auto;
+        gap                   : 0.125em 1.5em;
+        margin                : 0.25em 0 0;
+    }
+
+    dt {
+        opacity : 0.72;
+    }
+
+    dd {
+        margin     : 0;
+        text-align : end;
+    }
+}
+
+/* The lines through the strips and the rows: the status date in ink, the 50% date in the brand colour */
+.po-gantt .b-sch-time-range {
+    &.po-line-fifty-plan {
+        --b-time-range-line-color : var(--po-text-3);
+        --b-time-range-line-style : dashed;
+    }
+
+    &.po-line-status {
+        --b-time-range-line-color             : var(--po-status-line);
+        --b-time-range-line-header-background : var(--po-status-tab);
+        --b-time-range-color                  : var(--po-on-status-tab);
+    }
+
+    &.po-line-fifty {
+        --b-time-range-line-color : var(--po-brand);
+    }
+
+    &.po-line-late {
+        --b-time-range-line-color : var(--po-late);
+    }
+
+    /* The distance between the plan's 50% date and the scenario's: a line with an arrowhead at each end, across
+       the first row */
+    &.po-dimension {
+        --b-time-range-background : linear-gradient(var(--po-late), var(--po-late)) 0 12px / 100% 1.5px no-repeat;
+        --b-time-range-opacity    : 1;
+
+        &::before, &::after {
+            content      : '';
+            position     : absolute;
+            inset-block-start : 9px;
+            border-block : 4px solid transparent;
+        }
+
+        &::before {
+            inset-inline-start  : 1px;
+            border-inline-end   : 6px solid var(--po-late);
+        }
+
+        &::after {
+            inset-inline-end    : 1px;
+            border-inline-start : 6px solid var(--po-late);
+        }
+    }
+}
+
+
+/* The status date's name: a tab at the foot of the dates, over its line. No variable places a time range's header
+   element, which fills the lowest header row */
+.po-gantt .b-time-ranges-header-canvas .b-sch-time-range {
+    inset-block-end : calc(var(--po-axis-coverage) + var(--po-axis-capex));
+    height        : 16px;
+    padding       : 0 0.6em;
+    border-radius : 8px 8px 0 0;
+    translate     : -50%;
+
+    /* Its line goes on down through the two strips to the line in the rows: drawn from the same element as that
+       one is placed, so the two are on the same pixels, which a line drawn by the charts is not */
+    &::after {
+        content             : '';
+        position            : absolute;
+        inset-block-start   : calc(100% + var(--po-line-skip, 0px));
+        inset-inline-start  : 50%;
+        height              : calc(var(--po-axis-coverage) + var(--po-axis-capex) + 1px - var(--po-line-skip, 0px));
+        border-inline-start : 1px var(--b-time-range-line-style, solid) var(--b-time-range-line-color);
+    }
+
+    /* The 50% dates have no tab: their line starts under the ring on the coverage curve, which names them */
+    &:is(.po-line-fifty, .po-line-fifty-plan) {
+        height  : 0;
+        padding : 0;
+
+        --po-line-skip : 50px;
+    }
+
+    &.po-dimension {
+        display : none;
+    }
+}
+
+/* The key under the plan */
+.po-legend.b-toolbar {
+    --b-toolbar-background : var(--po-surface);
+    --b-toolbar-padding    : 0 1em;
+    --b-toolbar-min-size   : 1.875rem;
+    --b-toolbar-gap        : 1.125rem;
+
+    border-block-start : 1px solid var(--po-border);
+    color              : var(--po-text-2);
+    font-size          : var(--po-size-sm);
+}
+
+.po-legend-key {
+    display             : inline-flex;
+    align-items         : center;
+    gap                 : 0.5em;
+    margin-inline-end   : 1.125rem;
+    white-space         : nowrap;
+
+    &::before {
+        content       : '';
+        box-sizing    : border-box;
+        width         : 18px;
+        height        : 10px;
+        border-radius : 3px;
+    }
+
+    &.po-legend-work::before {
+        background : linear-gradient(to right, var(--po-ws-rollout) 50%, color-mix(in oklab, var(--po-ws-rollout) 24%, var(--po-surface)) 50%);
+    }
+
+    &.po-legend-baseline::before {
+        height     : 3px;
+        background : var(--po-baseline);
+    }
+
+    &.po-legend-critical::before {
+        border : 1.5px solid var(--po-critical);
+    }
+
+    &.po-legend-gate::before {
+        width         : 9px;
+        height        : 9px;
+        border        : 1.5px solid var(--po-ws-gate);
+        border-radius : 2px;
+        rotate        : 45deg;
+    }
+
+    &.po-legend-frost::before {
+        border-radius : 0;
+        background    : repeating-linear-gradient(135deg, var(--po-frost) 0 1px, transparent 1px 4px);
+    }
+}
+
+/* A line on the critical path is as thin as the others, told apart by its colour. No variable sets its width */
+.po-gantt .b-sch-dependency.b-critical {
+    stroke-width : 1px;
+}

@@ -1,0 +1,262 @@
+/* The side column: the readiness card (panel/ReadinessPanel.js) with its map, funnel and energy charts, and the site
+ * portfolio (panel/SitePortfolio.js), an AG Grid themed in grid/AgGridSetup.js. Flags are util/Flags.js */
+
+.po-flag {
+    flex          : none;
+    width         : 1.25em;
+    height        : 0.9375em;
+    border-radius : 2px;
+    box-shadow    : 0 0 0 1px var(--po-border);
+}
+
+.po-card-count {
+    flex        : none;
+    white-space : nowrap;
+    margin-inline-end : auto;
+    color             : var(--po-text-2);
+    font-size         : var(--po-size-base);
+    font-weight       : 400;
+}
+
+/* A chart's host fills its card */
+.po-chart {
+    min-width  : 0;
+    min-height : 0;
+}
+
+/* The map takes the room its key leaves */
+.po-map-chart {
+    flex : 1;
+}
+
+.po-map-view {
+    --b-container-padding : 0 1em 0 0;
+    --b-container-gap     : 0.5em;
+}
+
+.po-map-key {
+    align-self : center;
+    /* In CSS, not the widget's `width`: under the map it takes the card's width (responsive.css) */
+    width      : 13.5em;
+
+    --b-container-padding : 0;
+    --b-container-gap     : 0.375em;
+}
+
+/* The key of the map: the ramp its regions are coloured on, with its ends and middle named */
+.po-ramp {
+    display               : grid;
+    grid-template-columns : repeat(3, 1fr);
+    gap                   : 0.375em 0;
+    color                 : var(--po-text-3);
+    font-size             : var(--po-size-xs);
+
+    b {
+        grid-column : 1 / -1;
+        color       : var(--po-text);
+        font-size   : var(--po-size-sm);
+        font-weight : 600;
+    }
+
+    i {
+        grid-column   : 1 / -1;
+        height        : 0.5rem;
+        border-radius : 0.25rem;
+        background    : linear-gradient(to right, var(--po-surface-3), var(--po-brand));
+    }
+
+    span:nth-of-type(2) { text-align : center; }
+    span:nth-of-type(3) { text-align : end; }
+}
+
+/* In a scenario the note names the hatch of the regions that lose a season */
+.po-hatch-key {
+    display           : inline-block;
+    width             : 1rem;
+    height            : 0.625rem;
+    margin-inline-end : 0.5em;
+    background        : repeating-linear-gradient(135deg, var(--po-late) 0 1.5px, transparent 1.5px 4px);
+}
+
+.po-map-note.po-late-text {
+    color       : var(--po-late);
+    font-size   : var(--po-size-sm);
+    font-weight : 600;
+}
+
+.po-map-note {
+    color       : var(--po-text-3);
+    font-size   : var(--po-size-xs);
+    line-height : 1.45;
+}
+
+/* The four countries: flag and name, the share in figures and as a bar, the sites under it */
+.po-countries.b-list {
+    --b-list-background        : transparent;
+    --b-list-item-padding      : 0.1875em 0;
+    --b-list-item-border-width : 0;
+    --b-list-item-gap          : 0.25em 0.5em;
+
+    .b-list-item {
+        cursor : default;
+    }
+
+    .b-list-item-content {
+        display               : grid;
+        flex                  : 1;
+        grid-template-columns : 1fr auto;
+        gap                   : 0.1875em 0.5em;
+    }
+
+    .po-country-name {
+        display     : flex;
+        align-items : center;
+        gap         : 0.625em;
+    }
+
+    b {
+        font-variant-numeric : tabular-nums;
+    }
+
+    .po-country-bar {
+        grid-column   : 1 / -1;
+        height        : 3px;
+        border-radius : 2px;
+        background    : linear-gradient(to right, var(--po-brand) var(--po-share), var(--po-surface-3) var(--po-share));
+    }
+
+    small {
+        grid-column : 1 / -1;
+        color       : var(--po-text-3);
+        font-size   : var(--po-size-xs);
+        text-align  : end;
+    }
+}
+
+/* The site portfolio: AG Grid's own DOM in the panel's body */
+.po-portfolio-grid {
+    display    : block;
+    flex       : 1;
+    min-width  : 0;
+    min-height : 0;
+}
+
+/* "Open site" is a soft pill, the way out to the site's own view */
+.po-open-site.b-button {
+    border        : 0;
+    border-radius : var(--po-radius-button);
+
+    --b-button-height      : var(--po-control);
+    --b-button-background  : var(--po-surface-2);
+    --b-button-color       : var(--po-text);
+    --b-button-font-weight : 600;
+}
+
+.po-portfolio {
+    /* Site IDs are the one place for the monospace */
+    .po-site-id {
+        font-family : var(--po-font-mono);
+        font-size   : var(--po-size-sm);
+    }
+
+    .ag-row-selected .po-site-id {
+        color       : var(--po-brand-text);
+        font-weight : 600;
+    }
+
+    /* The group's own row: its content fills it, the readiness at the end */
+    .ag-full-width-row {
+        .ag-group-value {
+            flex : 1;
+        }
+    }
+
+    .po-permit, .po-crew-cell {
+        display     : flex;
+        align-items : center;
+        height      : 100%;
+        gap         : 0.5em;
+    }
+
+    .po-readiness {
+        color                : var(--po-text-2);
+        font-variant-numeric : tabular-nums;
+    }
+
+    .po-slip {
+        color       : var(--po-late);
+        font-weight : 600;
+    }
+
+    .po-chip-soft {
+        padding       : 0.125em 0.625em;
+        border-radius : 1em;
+        background    : var(--po-surface-3);
+        font-size     : var(--po-size-sm);
+    }
+
+    /* A group row: flag, name, count, then the average readiness at the end */
+    .po-group {
+        display     : flex;
+        flex        : 1;
+        align-items : center;
+        gap         : 0.5em;
+
+        b {
+            font-weight : 600;
+        }
+
+        .po-group-count {
+            color : var(--po-text-3);
+        }
+
+        .po-group-readiness {
+            margin-inline-start : auto;
+            font-weight         : 600;
+        }
+    }
+
+    .po-late-chip {
+        margin-inline-start : auto;
+        padding             : 0 0.5em;
+        border-radius       : 0.25em;
+        background          : color-mix(in oklab, var(--po-late) 14%, var(--po-surface));
+        color               : var(--po-late);
+        font-size           : var(--po-size-xs);
+        font-weight         : 600;
+
+        + .po-group-readiness {
+            margin-inline-start : 0.75em;
+        }
+    }
+
+    /* A site's flag before its municipality, where the group rows are not the only place for it */
+    .ag-cell .po-flag {
+        margin-inline-end : 0.5em;
+        vertical-align    : -0.125em;
+    }
+
+    /* Stacked avatars */
+    .po-avatars {
+        display : flex;
+
+        /* In rem: the initials' own font size is smaller than the cell's */
+        --b-avatar-size                 : 1.375rem;
+        --b-avatar-initials-font-weight : 700;
+
+        .b-resource-avatar {
+            font-size   : 0.5rem;
+            line-height : 1;
+        }
+
+        .b-resource-avatar + .b-resource-avatar {
+            margin-inline-start : -0.4em;
+        }
+    }
+}
+
+/* The readiness card's header is narrow: its note is a size smaller */
+.po-readiness-card .po-late-note {
+    padding-inline : 0.625em;
+    font-size      : var(--po-size-sm);
+}
