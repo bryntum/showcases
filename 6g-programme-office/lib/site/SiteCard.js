@@ -7,7 +7,7 @@ import { statusIcon } from '../util/Icons.js';
 
 /**
  * The site's card: where it is and its id, chips for its type, upgrade path and permit, the drawing of the site, what
- * is known about it, and the energy a site uses with this site's type brought out (an AG Charts chart). The previous
+ * is known about it, and the energy a site of its type uses a day (an AG Charts chart). The previous
  * and next buttons step through the portfolio.
  *
  * Learn more:
@@ -64,7 +64,7 @@ export default class SiteCard extends Container {
                 cls    : 'po-site-energy',
                 layout : 'vbox',
                 items  : {
-                    energyTitle : { type : 'widget', cls : 'po-site-section', tag : 'h3', html : 'Energy per site' },
+                    energyTitle : { type : 'widget', cls : 'po-site-section', tag : 'h3', html : 'Energy per day' },
                     energyChart : { type : 'widget', cls : 'po-chart po-energy-chart' }
                 }
             }
