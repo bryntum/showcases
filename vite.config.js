@@ -31,11 +31,29 @@ const
         }
     };
 
+// A page's own stylesheet goes after every other one: the Bryntum theme first, then the showcase's styles over it,
+// the order app.js imports them in. Vite links a stylesheet shared between pages where its chunk falls in the page's
+// imports, which can be after the page's own, and that changes as showcases are added
+const ownCssLast = {
+    name               : 'own-css-last',
+    transformIndexHtml : {
+        order : 'post',
+        handler(html, { chunk }) {
+            const
+                links = html.match(/^[ \t]*<link rel="stylesheet"[^>]*>\n/gm) ?? [],
+                own   = links.find(link => link.includes(`/${chunk?.name}-`)),
+                last  = links.at(-1);
+
+            return own && own !== last ? html.replace(own, '').replace(last, last + own) : html;
+        }
+    }
+};
+
 export default defineConfig({
     // Relative asset URLs, so one build runs at https://bryntum.com/showcase/, under /showcases/ (smoke tests) and at any local path
     base : './',
 
-    plugins : [pageHead],
+    plugins : [pageHead, ownCssLast],
 
     build : {
         outDir                : 'dist',
