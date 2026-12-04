@@ -7,12 +7,10 @@ const
         type : 'bar', xKey : 'mid', stacked : true, widthRatio : 0.6, cornerRadius : 4, highlight : off, showInLegend : false
     },
     quarter = time => `Q${Math.floor(new Date(time).getMonth() / 3) + 1} ${new Date(time).getFullYear()}`,
-    tip     = ({ datum }) => ({
+    // The part of the bar under the pointer: what is spent, or what is forecast
+    tip     = ({ datum, yKey, yName }) => ({
         heading : quarter(datum.time),
-        data    : [
-            datum.actual > 0 && { label : 'Actual', value : money(datum.actual) },
-            datum.forecast > 0 && { label : 'Forecast', value : money(datum.forecast) }
-        ].filter(Boolean)
+        data    : [{ label : yName, value : money(datum[yKey]) }]
     });
 
 /**
@@ -58,6 +56,8 @@ export default class CapexChart extends HostedChart {
             padding    : 0,
             seriesArea : { padding : 0 },
             legend     : off,
+            // One tooltip, of the series under the pointer: not a row from each stacked series
+            tooltip    : { mode : 'single' },
             data,
             series     : [
                 { ...series, yKey : 'actual', yName : 'Actual', fill : c.actual, tooltip : { renderer : tip } },

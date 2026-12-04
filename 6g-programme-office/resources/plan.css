@@ -338,7 +338,7 @@
         height  : 0;
         padding : 0;
 
-        --po-line-skip : 50px;
+        --po-line-skip : 48px;
     }
 
     &.po-dimension {

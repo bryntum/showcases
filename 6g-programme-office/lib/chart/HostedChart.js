@@ -145,16 +145,24 @@ export default class HostedChart {
             return Promise.resolve();
         }
 
-        const options = {
-            container   : element,
-            theme       : { baseTheme : 'ag-default', params : { fontFamily } },
-            background  : { visible : false },
-            // Not for someone who asked the system for less motion
-            animation   : { enabled : !matchMedia('(prefers-reduced-motion: reduce)').matches },
-            // In development a wrong option throws instead of quietly falling back
-            validations : import.meta.env.DEV ? { throwOn : ['error', 'warning', 'deprecation'] } : undefined,
-            ...me.options(me.shown, me.colors())
-        };
+        const
+            // The tooltip is the cards' surface in either colour scheme
+            [tooltipBackgroundColor, tooltipTextColor, tooltipLine] = cssColors(
+                element, ['--po-surface-2', '--po-text', '--po-border-strong']
+            ),
+            options = {
+                container : element,
+                theme     : {
+                    baseTheme : 'ag-default',
+                    params    : { fontFamily, tooltipBackgroundColor, tooltipTextColor, tooltipBorder : { color : tooltipLine } }
+                },
+                background  : { visible : false },
+                // Not for someone who asked the system for less motion
+                animation   : { enabled : !matchMedia('(prefers-reduced-motion: reduce)').matches },
+                // In development a wrong option throws instead of quietly falling back
+                validations : import.meta.env.DEV ? { throwOn : ['error', 'warning', 'deprecation'] } : undefined,
+                ...me.options(me.shown, me.colors())
+            };
 
         if (me.chart) {
             me.chart.update(options);
