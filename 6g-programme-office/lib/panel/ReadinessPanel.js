@@ -33,7 +33,7 @@ export default class ReadinessPanel extends Panel {
         topology : null,
 
         /**
-         * The wave picked in the plan, its regions are outlined
+         * The wave picked in the plan, its regions stand out
          * @prp {Number|null}
          */
         wave : null,
