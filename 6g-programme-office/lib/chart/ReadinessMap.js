@@ -21,8 +21,8 @@ export const rampTop = 70;
  * The Nordic regions coloured by their share of prepared sites, an AG Charts Enterprise map: the regions are a map
  * shape series over real boundaries (data/nordic-regions.json, from Natural Earth), coloured on a single hue by a
  * colour scale with its gradient legend; the capitals are a map marker series and the Arctic Circle a map line. The
- * regions of a picked wave stand out as the others step back, and while a scenario is open the regions that lose a season are hatched
- * with a pattern fill, both by the series' `itemStyler`.
+ * regions of a picked wave stand out as the others step back, and while a scenario is open the regions that lose a
+ * season are hatched with a pattern fill, both by the series' `itemStyler`.
  *
  * Learn more:
  * https://www.ag-grid.com/charts/javascript/map-shapes/
