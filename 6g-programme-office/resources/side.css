@@ -93,6 +93,9 @@
 /* The four countries: flag and name, the share in figures and as a bar, the sites under it */
 .po-countries.b-list {
     --b-list-background        : transparent;
+    /* The rows are read, not picked: none takes a fill when it is pointed at or holds the focus */
+    --b-list-item-focus-background    : transparent;
+    --b-list-item-selected-background : transparent;
     --b-list-item-padding      : 0.1875em 0;
     --b-list-item-border-width : 0;
     --b-list-item-gap          : 0.25em 0.5em;
