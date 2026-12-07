@@ -347,10 +347,13 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
                 `critical path now ${critical.at(-1)?.name.split(' · ')[0] ?? 'gone'}`;
 
         planCard.moves = { moved : moved.length, of : tasks.length, path };
-        readiness.lost = {
-            waves : lost.map(wave => wave.wave),
-            sites : lost.reduce((sum, wave) => sum + wave.sites, 0)
-        };
+        // The map is drawn again only when other waves lose their season, not for every date a drag passes
+        if (lost.map(wave => wave.wave).join() !== readiness.lost?.waves.join()) {
+            readiness.lost = {
+                waves : lost.map(wave => wave.wave),
+                sites : lost.reduce((sum, wave) => sum + wave.sites, 0)
+            };
+        }
         portfolio.slips = Object.fromEntries(waves.map(wave => [wave.wave, wave.slipDays]));
     }
 

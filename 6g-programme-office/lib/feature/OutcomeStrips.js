@@ -102,12 +102,20 @@ export default class OutcomeStrips extends GanttFeature {
             shown      = {
                 ...outcomes,
                 scenario   : client.scenario,
+                // A gate is being dragged and the charts follow it (LivePreview)
+                live       : Boolean(client.features.livePreview?.isLive),
                 span       : { from : client.startDate.getTime(), to : client.endDate.getTime() },
                 statusDate : client.project.statusDate.getTime()
             };
 
         me.outcomes = outcomes;
-        client.columns.get('name').refreshHeader();
+
+        // The task column's header, the costliest part of a redraw, is drawn again when what it says changed, and
+        // not while a drag is followed: its figures are in the scenario bar, and it catches up at the drop
+        if (!shown.live && me.labelHtml !== me.labelShown) {
+            me.labelShown = me.labelHtml;
+            client.columns.get('name').refreshHeader();
+        }
 
         return Promise.all(Object.values(me.charts).map(chart => chart.show(shown)));
     }

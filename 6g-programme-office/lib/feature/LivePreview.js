@@ -30,6 +30,15 @@ export default class LivePreview extends GanttFeature {
         });
     }
 
+    /**
+     * A drag is being followed
+     * @member {Boolean}
+     * @readonly
+     */
+    get isLive() {
+        return Boolean(this.copy);
+    }
+
     // A copy of the plan as it stands, its baselines the plan of record (Scenario has just taken them)
     onDragStart({ taskRecords : [task] }) {
         const
@@ -84,6 +93,13 @@ export default class LivePreview extends GanttFeature {
             }
 
             me.placed = date;
+            // One preview a frame at most, drawn before the next is worked out
+            await new Promise(requestAnimationFrame);
+
+            if (me.copy !== copy) {
+                break;
+            }
+
             /**
              * The plan as it would be with the dragged gate where the pointer is, fired on the Gantt
              * @event livePreview
