@@ -262,6 +262,13 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
             { top, scenarioBar, plan, readiness, portfolio } = me.parts,
             tag                                              = open ? '<span class="po-tag">Scenario</span>' : '';
 
+        // The bar opens with the plan's own figures in place: what a moved gate changes, changes where it stands
+        if (open && me.parts.gantt.outcomes) {
+            const { plan : outcome } = me.parts.gantt.outcomes;
+
+            scenarioBar.summary = me.summaryOf(outcome, outcome, []);
+        }
+
         top.hidden = open;
         scenarioBar.hidden = !open;
         me.element.classList.toggle('po-scenario-open', open);
@@ -318,30 +325,13 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
         const
             me     = this,
             { scenarioBar, plan : planCard, readiness, portfolio } = me.parts,
-            cost   = costOf(plan, measured),
             moved  = tasks.filter(task => task.slipDays),
             waves  = tasks.filter(task => task.wave),
             // The waves that stop for the frost and now start a year later
             lost   = waves.filter(wave => wave.frost &&
-                wave.startDate.getFullYear() > wave.measured.startDate.getFullYear()),
-            [gate] = gates;
+                wave.startDate.getFullYear() > wave.measured.startDate.getFullYear());
 
-        scenarioBar.summary = {
-            moved : gates.length === 1 ?
-                `${gate.name} moved ${dayMonth(gate.measured.startDate)} → ${dayDate(gate.startDate)}` :
-                `${gates.length} gates moved`,
-            figures : [
-                { id : 'launch', value : dayDate(plan.launch), delta : slip(cost.launchSlip), label : 'Launch, capitals' },
-                {
-                    id    : 'fifty',
-                    value : plan.fifty ? monthYear(plan.fifty) : 'After 2032',
-                    delta : cost.fiftySlip == null ? '' : slip(cost.fiftySlip),
-                    label : 'Reaches 50% coverage'
-                },
-                { id : 'total', value : money(plan.total), delta : moneyMore(cost.extra), label : 'Programme capex' },
-                { id : 'later', value : money(cost.later), label : `Moves into ${cost.laterFrom}–${cost.laterTo % 100}` }
-            ]
-        };
+        scenarioBar.summary = me.summaryOf(plan, measured, gates);
         // The engine's critical path in the scenario, against the plan of record's: where it ends now, if it changed
         const
             { recordCritical } = me,
@@ -366,6 +356,46 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
             portfolio.live = live;
             portfolio.slips = Object.fromEntries(waves.map(wave => [wave.wave, wave.slipDays]));
         });
+    }
+
+    /**
+     * What the scenario bar says: the gates moved and the figures with their difference to the plan of record
+     * @param {Object} plan The outcome of the plan as it stands
+     * @param {Object} measured The outcome of the plan of record
+     * @param {ProgrammeTask[]} gates The gates moved, none when the scenario has just opened
+     * @returns {Object} ScenarioBar#config-summary
+     */
+    summaryOf(plan, measured, gates) {
+        const
+            cost   = costOf(plan, measured),
+            [gate] = gates;
+
+        return {
+            moved : gates.length === 1 ?
+                `${gate.name} moved ${dayMonth(gate.measured.startDate)} → ${dayDate(gate.startDate)}` :
+                gates.length ? `${gates.length} gates moved` : 'Nothing moved yet',
+            figures : [
+                {
+                    id    : 'launch',
+                    value : dayDate(plan.launch),
+                    delta : cost.launchSlip ? slip(cost.launchSlip) : '',
+                    label : 'Launch, capitals'
+                },
+                {
+                    id    : 'fifty',
+                    value : plan.fifty ? monthYear(plan.fifty) : 'After 2032',
+                    delta : cost.fiftySlip ? slip(cost.fiftySlip) : '',
+                    label : 'Reaches 50% coverage'
+                },
+                {
+                    id    : 'total',
+                    value : money(plan.total),
+                    delta : Math.abs(cost.extra) >= 0.05 ? moneyMore(cost.extra) : '',
+                    label : 'Programme capex'
+                },
+                { id : 'later', value : money(cost.later), label : `Moves into ${cost.laterFrom}–${cost.laterTo % 100}` }
+            ]
+        };
     }
 
     /**

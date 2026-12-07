@@ -297,10 +297,16 @@ body {
         }
     }
 
-    /* In one row (not stacked, responsive.css) the sentence is cut short before a figure is */
+    /* In one row (not stacked, responsive.css) the title has the room of its longest sentence from the moment the
+     * bar opens, before there is one, so the figures beside it never move. Short of room, it is cut short before
+     * a figure is */
     .po-app:not(.po-stacked) & .po-title {
-        flex      : 0 1 auto;
+        flex      : 0 1 24.25rem;
         min-width : 0;
+
+        p {
+            min-height : 1lh;
+        }
 
         /* Undo stays at the far end, whatever room the figures leave */
         ~ .po-scenario-undo {
@@ -338,7 +344,7 @@ body {
         }
 
         &[data-kpi='total'] .po-kpi-value {
-            min-width : 7.75em;
+            min-width : 8.25em;
         }
 
         &[data-kpi='fifty'] .po-kpi-value {
