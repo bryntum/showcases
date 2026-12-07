@@ -36,18 +36,35 @@ export default class LivePreview extends GanttFeature {
      * @readonly
      */
     get isLive() {
-        return Boolean(this.copy);
+        return Boolean(this.drag);
+    }
+
+    // The copy is made once the scenario is open, a frame after it: the frame a drag starts in only starts the drag
+    onDragStart({ taskRecords : [task] }) {
+        const
+            me    = this,
+            drag  = {},
+            frame = () => new Promise(requestAnimationFrame);
+
+        me.end();
+        me.taskId = task.id;
+        me.drag = drag;
+        me.ready = frame().then(frame).then(frame).then(() => {
+            if (me.drag === drag) {
+                me.client.features.scenario.beginNow();
+
+                return me.copyPlan();
+            }
+        });
     }
 
     // A copy of the plan as it stands, its baselines the plan of record (Scenario has just taken them)
-    onDragStart({ taskRecords : [task] }) {
+    copyPlan() {
         const
             me                                                              = this,
             { project }                                                     = me.client,
             { tasksData, dependenciesData, calendarsData, resourcesData, assignmentsData } = project.inlineData;
 
-        me.end();
-        me.taskId = task.id;
         me.copy = new ProjectModel({
             taskModelClass       : project.taskStore.modelClass,
             calendar             : project.calendar.id,
@@ -62,14 +79,15 @@ export default class LivePreview extends GanttFeature {
         });
         // What is not kept with the data: the waves' number of sites
         project.taskStore.forEach(real => real.sites && me.copy.taskStore.getById(real.id).set('sites', real.sites));
-        me.ready = me.copy.commitAsync();
+
+        return me.copy.commitAsync();
     }
 
     // Every date the pointer passes is asked for; the last one asked for is the one worked out next
     onDrag({ startDate, changed }) {
         const me = this;
 
-        if (me.copy && changed && startDate?.getTime() !== me.asked) {
+        if (me.drag && changed && startDate?.getTime() !== me.asked) {
             me.asked = startDate.getTime();
             me.running ??= me.run();
         }
@@ -123,7 +141,7 @@ export default class LivePreview extends GanttFeature {
 
     end() {
         this.copy?.destroy();
-        this.copy = this.asked = this.placed = this.running = null;
+        this.copy = this.drag = this.asked = this.placed = this.running = null;
     }
 
     doDestroy() {

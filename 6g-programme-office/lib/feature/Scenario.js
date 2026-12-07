@@ -25,7 +25,9 @@ export default class Scenario extends GanttFeature {
 
         this.client.on({
             // A gate is about to move: what the engine does next is the scenario
-            beforeTaskDrag         : ({ taskRecord }) => this.canMove(taskRecord) && this.begin(),
+            beforeTaskDrag         : ({ taskRecord }) => this.canMove(taskRecord) && this.beginSoon(),
+            // The drop is the first thing that changes the plan: the scenario is open by then
+            beforeTaskDropFinalize : 'beginNow',
             beforeTaskEdit         : ({ taskRecord }) => this.canMove(taskRecord),
             beforeTaskSave         : () => this.begin(),
             // Dropped where it was, or the editor closed with nothing changed: there is no scenario
@@ -103,6 +105,35 @@ export default class Scenario extends GanttFeature {
     }
 
     /**
+     * Opens a scenario once the frame the drag starts in is drawn, so the bar follows the pointer at once. A drag
+     * changes nothing in the plan before its drop
+     * @returns {Boolean} `true`, a listener of a preventable event returns it
+     */
+    beginSoon() {
+        const me = this;
+
+        if (!me.isOpen && !me.beginning) {
+            // Two frames: an animation frame requested from a pointer event still runs before that frame is drawn
+            me.beginning = requestAnimationFrame(() => {
+                me.beginning = requestAnimationFrame(() => me.beginNow());
+            });
+        }
+
+        return true;
+    }
+
+    // Opens the scenario that waits to be opened, if one does
+    beginNow() {
+        const me = this;
+
+        if (me.beginning) {
+            cancelAnimationFrame(me.beginning);
+            me.beginning = null;
+            !me.isDestroyed && me.begin();
+        }
+    }
+
+    /**
      * Moves a gate to a date, opening a scenario
      * @param {String} id The gate's id
      * @param {Date} date
@@ -154,6 +185,10 @@ export default class Scenario extends GanttFeature {
     // After a drop or an edit: a scenario in which nothing moved is closed again
     async settle() {
         const { client } = this;
+
+        // Given up before the scenario was opened: there is none
+        cancelAnimationFrame(this.beginning);
+        this.beginning = null;
 
         if (this.isOpen) {
             await client.project.commitAsync();
