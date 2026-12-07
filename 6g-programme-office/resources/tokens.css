@@ -67,17 +67,18 @@
     --po-late-on-scenario : #ff9c8f;
     --po-scenario-ring    : light-dark(color-mix(in oklab, #1c2b4d 32%, transparent), #4a525d);
 
-    /* The plan's tooltips are reversed, so they lift off the grid: ink on the light panel, a light surface on the
-       dark one. Their colours are the other scheme's, hence the pairs the other way round */
-    --po-tip        : light-dark(#15181d, #f3f5f8);
-    --po-tip-text   : light-dark(#fff, #15181d);
-    --po-tip-text-2 : light-dark(#b3bac4, #4b5462);
-    --po-tip-line   : light-dark(#2f353e, #d5dae2);
-    --po-tip-ok     : light-dark(#4cc47f, #1d7f45);
-    --po-tip-risk   : light-dark(#f0a640, #b26b00);
-    --po-tip-late   : light-dark(#ff6f5e, #c93a2b);
-    --po-tip-brand  : light-dark(#5aa5ff, #0a5fd1);
-    --po-tip-shadow : light-dark(0 0.75rem 2rem rgb(21 40 80 / 30%), 0 0.75rem 2rem rgb(0 0 0 / 55%));
+    /* The plan's tooltips are dark in either scheme, so they lift off the grid without glaring: ink on the light
+       panel, a raised surface with a hairline on the dark one. What is on them takes the dark scheme's colours */
+    --po-tip        : light-dark(#15181d, #323a45);
+    --po-tip-border : light-dark(transparent, rgb(255 255 255 / 14%));
+    --po-tip-text   : light-dark(#fff, #eef0f3);
+    --po-tip-text-2 : #b3bac4;
+    --po-tip-line   : light-dark(#2f353e, rgb(255 255 255 / 14%));
+    --po-tip-ok     : #4cc47f;
+    --po-tip-risk   : #f0a640;
+    --po-tip-late   : #ff6f5e;
+    --po-tip-brand  : light-dark(#5aa5ff, #7ab6ff);
+    --po-tip-shadow : light-dark(rgb(21 40 80 / 30%), rgb(0 0 0 / 50%));
 
     /* Segmented controls */
     --po-seg-bg : light-dark(rgb(21 24 29 / 6%), rgb(255 255 255 / 7%));
