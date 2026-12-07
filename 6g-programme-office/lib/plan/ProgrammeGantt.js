@@ -92,7 +92,9 @@ export default class ProgrammeGantt extends Gantt {
         },
 
         features : {
-            baselines          : true,
+            // EXPERIMENT: off to see the plan without them. To bring them back: `true` here, and in construct()
+            // `baselines : { renderer : data => me.renderBaseline(data) }`
+            baselines          : false,
             criticalPaths      : { disabled : false },
             dependencies       : { radius : 6, allowCreate : false },
             // The status date and the date the coverage reaches its target are time ranges (updateOutcomes); the
@@ -130,9 +132,8 @@ export default class ProgrammeGantt extends Gantt {
             taskRenderer : data => me.renderBar(data),
             features     : {
                 ...config.features,
-                baselines : { renderer : data => me.renderBaseline(data) },
                 // A gate names its month after it, or before it where the time axis ends
-                labels    : {
+                labels : {
                     after  : { renderer : ({ taskRecord }) => me.milestoneLabel(taskRecord, false) },
                     before : { renderer : ({ taskRecord }) => me.milestoneLabel(taskRecord, true) }
                 },

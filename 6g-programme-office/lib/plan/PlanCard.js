@@ -8,7 +8,7 @@ const
     // The call to action, a Button's text as DomConfigs
     whatIfText = [{ tag : 'span', text : 'What if the licence award slips?' }, { tag : 'b', text : 'Drag the gate' }],
     legend     = [
-        ['work', 'Work and progress'], ['baseline', 'Baseline'], ['critical', 'Critical path'],
+        ['work', 'Work and progress'], ['critical', 'Critical path'],
         ['gate', 'External gate'], ['frost', 'Ground frost']
     ];
 
@@ -131,11 +131,12 @@ export default class PlanCard extends Panel {
     }
 
     updateScenarioOpen(open) {
-        const { whatIf, record, movesNote } = this.widgetMap;
+        const { whatIf, movesNote } = this.widgetMap;
 
         this.title = `Programme plan${open ? '<span class="po-tag">Scenario</span>' : ''}`;
         whatIf.hidden = open;
-        record.hidden = movesNote.hidden = !open;
+        // EXPERIMENT: the baselines are off (ProgrammeGantt), so their note stays hidden
+        movesNote.hidden = !open;
     }
 
     updateMoves(moves) {
