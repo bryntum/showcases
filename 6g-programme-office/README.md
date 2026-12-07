@@ -37,7 +37,7 @@ To run it locally, see the [getting started guide](../CONTRIBUTING.md).
 * **Charts in the time axis.** Two extra header rows of the view preset host AG Charts on the plan's own time scale,
   so a date is the same x everywhere. A custom feature, `lib/feature/OutcomeStrips.js`
 * **The critical path and non-working time** as the features draw them, styled through CSS variables
-* **Tooltips that say why a task matters.** The task tooltip and the drag tooltip read the engine: the slack as a
+* **Tooltips that say why a task matters.** The task tooltip reads the engine: the slack as a
   line to the date it runs out, what a critical gate holds up, the months a seasonal calendar works in, and on a
   moved gate what the scenario costs. `lib/plan/TaskTip.js`
 * **Bryntum and AG side by side.** A Bryntum Panel hosts AG Grid; a selection in one narrows the other

@@ -30,13 +30,11 @@ const
  * - One on the critical path: what it holds up, the critical tasks after it up to the next gate
  * - A task on a seasonal calendar: the months it can work in
  * - What a scenario moved: by how much, and on the gate that was moved, what that costs
- * - While a gate is dragged: how far from the plan of record it is
  *
- * The tooltips themselves are the Gantt's TaskTooltip and TaskDrag features; this class is their content.
+ * The tooltip itself is the Gantt's TaskTooltip feature; this class is its content.
  *
  * Learn more:
  * https://bryntum.com/docs/api/Gantt/feature/TaskTooltip#config-template
- * https://bryntum.com/docs/api/Gantt/feature/TaskDrag#config-tooltipTemplate
  * https://bryntum.com/docs/api/Gantt/model/TaskModel#field-totalSlack
  * https://bryntum.com/docs/api/Gantt/model/TaskModel#field-critical
  */
@@ -60,25 +58,6 @@ export default class TaskTip {
 
         return me.wrap(task, moved ? 'Scenario, not the plan of record' : me.kind(task),
             (moved ? me.movedParts(task) : me.planParts(task)).join(''));
-    }
-
-    /**
-     * The tooltip of a gate while it is dragged: how far from the plan of record it is
-     * @param {Object} data The data of TaskDrag's `tooltipTemplate`
-     * @param {ProgrammeTask} data.taskRecord
-     * @param {Date} data.startDate Where it would be dropped
-     * @returns {String} HTML
-     */
-    dragHtml({ taskRecord : task, startDate }) {
-        const
-            from = task.measured.startDate,
-            days = Math.round((startDate - from) / dayMs);
-
-        // Only the slip and the dates: the charts and figures the drag moves stay in view
-        return '<div class="po-tip">' + (days ?
-            this.slipHeadline(days, from, startDate) :
-            StringHelper.xss`<div class="po-tip-when"><strong>${dayDate(startDate)}</strong><span>as planned</span></div>`) +
-            '</div>';
     }
 
     // The frame every tooltip has: the status and what the row is, its name, the content, then its owner

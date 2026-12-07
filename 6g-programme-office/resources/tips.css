@@ -1,11 +1,9 @@
-/* The plan's tooltips (plan/TaskTip.js), shown by the Gantt's TaskTooltip and TaskDrag features: reversed against
+/* The plan's tooltips (plan/TaskTip.js), shown by the Gantt's TaskTooltip feature: reversed against
  * the panel, see tokens.css. The tooltip is styled through its variables, its content is the showcase's own */
 
 .po-task-tip.b-tooltip {
     width : 17.5rem;
-}
 
-.po-task-tip.b-tooltip, .b-gantt-task-drag-tooltip.b-tooltip {
     /* The content fills the width, however short its lines */
     --b-tooltip-align-items        : stretch;
     --b-tooltip-rich-background    : var(--po-tip);

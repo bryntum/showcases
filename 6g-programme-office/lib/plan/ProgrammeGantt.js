@@ -137,8 +137,8 @@ export default class ProgrammeGantt extends Gantt {
                 },
                 // What the tooltips say is TaskTip's; `textContent : false` gives it the rich tooltip's frame
                 taskTooltip : { cls : 'po-task-tip', textContent : false, template : ({ taskRecord }) => me.tip.html(taskRecord) },
-                // The drag's tooltip hangs under the gate, clear of the charts above it
-                taskDrag    : { tip : { align : 't-b' }, tooltipTemplate : data => me.tip.dragHtml(data) }
+                // No tooltip on a drag: the scenario bar says how far the gate has moved, and nothing covers the charts
+                taskDrag    : { showTooltip : false }
             },
             columns    : planColumns(() => me.features?.outcomeStrips),
             viewPreset : me.constructor.preset('quarters', () => me.features?.outcomeStrips)
