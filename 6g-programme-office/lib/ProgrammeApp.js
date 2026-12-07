@@ -327,7 +327,9 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
         const
             me     = this,
             { scenarioBar, plan : planCard, readiness, portfolio } = me.parts,
-            moved  = tasks.filter(task => task.slipDays),
+            // While a gate is dragged the copy's 50% milestone stands still: it moves when the coverage has a new date
+            fiftyMoves = live && plan.fifty && plan.fifty !== measured.fifty,
+            moved  = tasks.filter(task => task.slipDays || (fiftyMoves && task.derived)),
             waves  = tasks.filter(task => task.wave),
             // The waves that stop for the frost and now start a year later
             lost   = waves.filter(wave => wave.frost &&

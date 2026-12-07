@@ -116,7 +116,17 @@ test.describe('6G Programme Office', () => {
         }
         await expect(bar.locator('[data-kpi="launch"] .po-kpi-delta')).toHaveText(/^\+\d+ d$/);
         await expect(portfolio(page).locator('.po-late-chip').first()).toHaveText(/^\+\d+ d$/);
+
+        // How much of the plan moves is said before the drop as it is after it
+        const
+            note   = page.locator('.po-plan .po-late-note'),
+            before = await note.textContent();
+
+        expect(before).toMatch(/^\d+ of \d+ tasks move/);
         await page.mouse.up();
+        // The 50% milestone is in its new place: the plan has settled
+        await expect(gantt(page).locator('.b-gantt-task-wrap[data-task-id="g6"].po-moved')).toBeAttached();
+        await expect(note).toHaveText(before);
 
         // Dropped: the scenario stays, the grid shows the sites of the waves that slip
         await expect(bar).toContainText('Upper 6 GHz licence award moved');
