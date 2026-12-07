@@ -303,7 +303,7 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
             measured  = read(true);
 
         gantt.outcomes = { plan, measured };
-        me.showScenario(plan, measured, tasks, tasks.filter(task => task.external && task.slipDays));
+        me.showScenario(plan, measured, tasks, tasks.filter(task => task.external && task.slipDays), true);
     }
 
     /**
@@ -311,8 +311,10 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
      * @param {Object} plan The outcome of the plan as it stands
      * @param {Object} measured The outcome of the plan of record
      * @param {ProgrammeTask[]} tasks The leaf tasks
+     * @param {ProgrammeTask[]} [gates] The gates moved
+     * @param {Boolean} [live] A gate is being dragged and this is the plan as it would be
      */
-    showScenario(plan, measured, tasks, gates = this.parts.gantt.features.scenario.moves) {
+    showScenario(plan, measured, tasks, gates = this.parts.gantt.features.scenario.moves, live = false) {
         const
             me     = this,
             { scenarioBar, plan : planCard, readiness, portfolio } = me.parts,
@@ -360,6 +362,8 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
             }
         });
         me.defer('grid', () => {
+            // While a gate is dragged the grid keeps its rows and shows their slips (SitePortfolio#config-live)
+            portfolio.live = live;
             portfolio.slips = Object.fromEntries(waves.map(wave => [wave.wave, wave.slipDays]));
         });
     }

@@ -45,6 +45,14 @@ export default class SitePortfolio extends Panel {
         slips : null,
 
         /**
+         * A gate is being dragged and the slips are those of the plan as it would be. The rows shown stay as they
+         * are until the drag ends: filtering every site again as a wave starts or stops slipping takes several
+         * frames
+         * @config {Boolean}
+         */
+        live : false,
+
+        /**
          * `compact`, `phone`, `tablet` or `full`: the columns shown (grid/SiteColumns.js)
          * @prp {String}
          */
@@ -184,6 +192,14 @@ export default class SitePortfolio extends Panel {
         this.gridApi?.onFilterChanged();
     }
 
+    // The drag ended: the rows are those of the waves that slip now
+    updateLive(live) {
+        if (!live && this.unfiltered) {
+            this.unfiltered = false;
+            this.gridApi?.onFilterChanged();
+        }
+    }
+
     updateSlips(slips, was) {
         const { gridApi, context } = this;
 
@@ -197,7 +213,13 @@ export default class SitePortfolio extends Panel {
             context.slips = slips;
 
             if (moving(slips) !== moving(was)) {
-                gridApi.onFilterChanged();
+                // Not while a gate is dragged, see the config
+                if (this.live) {
+                    this.unfiltered = true;
+                }
+                else {
+                    gridApi.onFilterChanged();
+                }
             }
 
             this.refreshSlips(['slip']);

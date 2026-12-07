@@ -77,6 +77,8 @@ export default class ProgrammeGantt extends Gantt {
         rowHeight                 : 30,
         // A 14px bar in a 30px row
         barMargin                 : 8,
+        // A dragged gate moves a month at a time, as its date does
+        snap                      : true,
         // The whole programme at a glance: the time axis fills the width, no horizontal scroll
         forceFit                  : true,
         // The time axis does not scroll, so a year's name stays at the start of its cell, over its quarters'
@@ -135,7 +137,8 @@ export default class ProgrammeGantt extends Gantt {
                 },
                 // What the tooltips say is TaskTip's; `textContent : false` gives it the rich tooltip's frame
                 taskTooltip : { cls : 'po-task-tip', textContent : false, template : ({ taskRecord }) => me.tip.html(taskRecord) },
-                taskDrag    : { tooltipTemplate : data => me.tip.dragHtml(data) }
+                // The drag's tooltip hangs under the gate, clear of the charts above it
+                taskDrag    : { tip : { align : 't-b' }, tooltipTemplate : data => me.tip.dragHtml(data) }
             },
             columns    : planColumns(() => me.features?.outcomeStrips),
             viewPreset : me.constructor.preset('quarters', () => me.features?.outcomeStrips)

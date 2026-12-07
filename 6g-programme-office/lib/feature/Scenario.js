@@ -2,9 +2,9 @@ import { GanttFeature } from '@bryntum/gantt-enterprise';
 
 /**
  * What-if scenarios on the programme plan. Moving an external gate (by dragging it, by its date in the task editor
- * or by {@link #function-move}) opens a scenario: the plan as it stood becomes the tasks' baseline,
- * which the scenario's slips and costs are measured against, and the project's state tracking manager records every change the
- * engine makes from then on as one transaction. Undo takes the transaction back as a unit and puts the approved
+ * or by {@link #function-move}) opens a scenario: the plan as it stood becomes the tasks' baseline, which the
+ * scenario's slips and costs are measured against, and the project's state tracking manager records every change
+ * the engine makes from then on as one transaction. Undo takes the transaction back as a unit and puts the approved
  * baseline in place again, which restores the plan exactly.
  *
  * Only gates that have not passed can be moved: the rest of the plan follows from them.

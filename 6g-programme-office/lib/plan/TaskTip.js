@@ -74,10 +74,11 @@ export default class TaskTip {
             from = task.measured.startDate,
             days = Math.round((startDate - from) / dayMs);
 
-        return this.wrap(task, 'Scenario, not the plan of record', (days ?
+        // Only the slip and the dates: the charts and figures the drag moves stay in view
+        return '<div class="po-tip">' + (days ?
             this.slipHeadline(days, from, startDate) :
             StringHelper.xss`<div class="po-tip-when"><strong>${dayDate(startDate)}</strong><span>as planned</span></div>`) +
-            '<p>Drop it to see what the plan makes of the new date.</p>', days > 0 ? 'late' : task.status);
+            '</div>';
     }
 
     // The frame every tooltip has: the status and what the row is, its name, the content, then its owner
