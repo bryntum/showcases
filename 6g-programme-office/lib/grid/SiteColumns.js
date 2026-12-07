@@ -114,8 +114,8 @@ export function siteColumns({ crewAvatars, columnSet = 'compact' }) {
             field              : 'history',
             // The readiness' title is over the figure beside the sparkline
             headerName         : '',
-            // With every column shown there is room to draw the history wide, up to its figure
-            width              : columnSet === 'full' ? 132 : 52,
+            // Drawn up to its figure; wider where every column is shown
+            width              : columnSet === 'full' ? 132 : 78,
             sortable           : false,
             cellRenderer       : 'agSparklineCellRenderer',
             cellRendererParams : ({ data }) => ({
@@ -126,7 +126,9 @@ export function siteColumns({ crewAvatars, columnSet = 'compact' }) {
             colId          : 'readiness',
             field          : 'readiness',
             headerName     : 'Readiness',
-            width          : 82,
+            // As wide as its figure, so the history beside it ends at the figure; the title is wider and runs out
+            // over the history's empty header (resources/side.css)
+            width          : 56,
             type           : 'rightAligned',
             aggFunc        : 'avg',
             cellClass      : ['ag-right-aligned-cell', 'po-readiness'],

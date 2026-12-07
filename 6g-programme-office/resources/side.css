@@ -181,6 +181,19 @@
         gap         : 0.5em;
     }
 
+    /* The readiness' title is wider than its figure: it runs out over the empty header of the history beside it.
+       AG Grid has no option for a title wider than its column */
+    .ag-header-cell[col-id='readiness'] {
+        &, .ag-header-cell-comp-wrapper, .ag-cell-label-container, .ag-header-cell-label, .ag-header-cell-text {
+            overflow : visible;
+        }
+
+        /* Held at the figure's edge, it grows towards the history */
+        .ag-cell-label-container {
+            justify-content : flex-end;
+        }
+    }
+
     .po-readiness {
         color                : var(--po-text-2);
         font-variant-numeric : tabular-nums;
