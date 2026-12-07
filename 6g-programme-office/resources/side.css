@@ -71,10 +71,13 @@
 
 /* In a scenario the note names the hatch of the regions that lose a season */
 .po-hatch-key {
-    display           : inline-block;
-    width             : 1rem;
-    height            : 0.625rem;
-    margin-inline-end : 0.5em;
+    display            : inline-block;
+    flex               : none;
+    width              : 1rem;
+    height             : 0.625rem;
+    /* Level with the middle of the note's first line, however many lines it has */
+    margin-block-start : calc((1lh - 0.625rem) / 2);
+    margin-inline-end  : 0.5em;
     background        : repeating-linear-gradient(135deg, var(--po-late) 0 1.5px, transparent 1.5px 4px);
 }
 
