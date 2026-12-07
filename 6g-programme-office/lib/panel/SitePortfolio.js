@@ -1,7 +1,8 @@
 import { AvatarRendering, DomHelper, GlobalEvents, Panel } from '@bryntum/core-enterprise';
 import { createGrid } from 'ag-grid-community';
 import { agTheme } from '../grid/AgGridSetup.js';
-import { columnSets, permitFull, permitIcon, renderGroup, setSparklineColors, siteColumns } from '../grid/SiteColumns.js';
+import GroupRow from '../grid/GroupRow.js';
+import { columnSets, permitFull, permitIcon, setSparklineColors, siteColumns } from '../grid/SiteColumns.js';
 import { cssColor } from '../chart/HostedChart.js';
 import { face } from '../util/Faces.js';
 import { count } from '../util/Format.js';
@@ -138,7 +139,7 @@ export default class SitePortfolio extends Panel {
             defaultColDef           : { sortable : true, resizable : false, suppressMovable : true },
             // Full width group rows, the capitals' first two open
             groupDisplayType        : 'groupRows',
-            groupRowRendererParams  : { innerRenderer : renderGroup, suppressCount : true },
+            groupRowRendererParams  : { innerRenderer : GroupRow, suppressCount : true },
             isGroupOpenByDefault    : ({ rowNode }) => me.openGroups.has(rowNode.key),
             suppressAggFuncInHeader : true,
             rowSelection            : me.selection(),
@@ -249,12 +250,10 @@ export default class SitePortfolio extends Panel {
     }
 
     // Draws what a scenario changes in the rows on screen: the cells of the columns given, and the group rows, which
-    // name the slip too. Not every row from scratch, which would make each sparkline and avatar again
+    // name the slip too (GroupRow). Not every row from scratch, which would make each sparkline and avatar again
     refreshSlips(columns) {
-        const { gridApi } = this;
-
-        gridApi.refreshCells({ columns, force : true });
-        gridApi.redrawRows({ rowNodes : gridApi.getRenderedNodes().filter(node => node.group) });
+        this.gridApi.refreshCells({ columns, force : true });
+        this.context.groupRows?.forEach(row => row.showSlip(this.live));
     }
 
     updateRowHeight(rowHeight) {

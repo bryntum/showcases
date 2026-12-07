@@ -1,7 +1,7 @@
 import { Container, DateHelper, Responsive } from '@bryntum/core-enterprise';
 import { costOf, outcomeOf } from './model/Programme.js';
 import { dayMs } from './model/Outcomes.js';
-import { count, dayDate, dayMonth, money, monthYear, slip } from './util/Format.js';
+import { count, dayDate, dayMonth, money, moneyMore, monthYear, slip } from './util/Format.js';
 // Register the widget types used below
 import './TopStrip.js';
 import './ScenarioBar.js';
@@ -338,7 +338,7 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
                     delta : cost.fiftySlip == null ? '' : slip(cost.fiftySlip),
                     label : 'Reaches 50% coverage'
                 },
-                { id : 'total', value : money(plan.total), delta : `+${money(cost.extra)}`, label : 'Programme capex' },
+                { id : 'total', value : money(plan.total), delta : moneyMore(cost.extra), label : 'Programme capex' },
                 { id : 'later', value : money(cost.later), label : `Moves into ${cost.laterFrom}–${cost.laterTo % 100}` }
             ]
         };

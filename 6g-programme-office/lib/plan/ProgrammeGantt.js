@@ -255,7 +255,14 @@ export default class ProgrammeGantt extends Gantt {
             was          = outcomes.measured.fifty,
             line         = (id, cls, time, name = '') => time && { id, cls, startDate : new Date(time), name };
 
+        const live = me.features.livePreview?.isLive;
+
         me.features.outcomeStrips.show(outcomes);
+        // Workaround: a change to the time ranges is drawn with a transition, and the Gantt then waits for the
+        // animations in all of its element and redraws every dependency when they end. While a drag is followed
+        // that is 10 ms a step. TimeRanges draws without the transition when refreshes are suspended, and nothing
+        // else is held back in between, so there is nothing to refresh when they resume
+        live && me.suspendRefresh();
         // Lines through the strips and the rows. The store takes the new set and redraws what changed
         me.features.timeRanges.store.data = [
             line('status', 'po-line-status', statusDate, me.size === 'phone' ? 'Now' : `Status ${dayDate(statusDate)}`),
@@ -267,6 +274,7 @@ export default class ProgrammeGantt extends Gantt {
                 endDate : new Date(Math.max(was, fifty))
             }
         ].filter(Boolean);
+        live && me.resumeRefresh(false);
     }
 
     /**

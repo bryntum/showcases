@@ -292,13 +292,32 @@ body {
         }
 
         p {
-            color : color-mix(in srgb, var(--po-on-scenario) 72%, transparent);
+            color                : color-mix(in srgb, var(--po-on-scenario) 72%, transparent);
+            font-variant-numeric : tabular-nums;
         }
     }
 
-    /* In CSS, not the widget's `flex`: the figures take a line of their own where the bar wraps (responsive.css) */
+    /* In one row (not stacked, responsive.css) the sentence is cut short before a figure is */
+    .po-app:not(.po-stacked) & .po-title {
+        flex      : 0 1 auto;
+        min-width : 0;
+
+        /* Undo stays at the far end, whatever room the figures leave */
+        ~ .po-scenario-undo {
+            margin-inline-start : auto;
+        }
+
+        :is(h2, p) {
+            overflow      : hidden;
+            text-overflow : ellipsis;
+            white-space   : nowrap;
+        }
+    }
+
+    /* In CSS, not the widget's `flex`: the figures take a line of their own where the bar wraps (responsive.css).
+     * They keep their width; where the bar is short of room, the sentence beside them gives way */
     .po-kpis {
-        flex            : 1;
+        flex            : none;
         justify-content : flex-start;
         gap             : 0;
     }
@@ -307,8 +326,23 @@ body {
         padding-inline      : 1rem;
         border-inline-start : 1px solid color-mix(in srgb, var(--po-on-scenario) 18%, transparent);
 
+        /* The figures change with every date a dragged gate passes. Digits of one width, and room for the longest
+         * date and difference, keep each figure and the ones after it where they are */
         .po-kpi-value {
-            font-size : 1.0625rem;
+            font-size            : 1.0625rem;
+            font-variant-numeric : tabular-nums;
+        }
+
+        &[data-kpi='launch'] .po-kpi-value {
+            min-width : 10em;
+        }
+
+        &[data-kpi='total'] .po-kpi-value {
+            min-width : 7.75em;
+        }
+
+        &[data-kpi='fifty'] .po-kpi-value {
+            min-width : 8.75em;
         }
 
         .po-kpi-label {

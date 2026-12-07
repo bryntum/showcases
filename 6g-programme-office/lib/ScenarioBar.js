@@ -1,4 +1,4 @@
-import { Container, StringHelper } from '@bryntum/core-enterprise';
+import { Container, DomSync } from '@bryntum/core-enterprise';
 import { icon } from './util/Icons.js';
 import './KpiStrip.js';
 
@@ -46,7 +46,17 @@ export default class ScenarioBar extends Container {
     updateSummary(summary) {
         const { title, kpis } = this.widgetMap;
 
-        title.html = StringHelper.xss`<h2>Scenario, not the plan of record</h2><p>${summary?.moved ?? ''}</p>`;
+        // Synced, as the figures are (KpiStrip): the sentence changes with every date a dragged gate passes
+        DomSync.sync({
+            targetElement : title.contentElement,
+            domConfig     : {
+                onlyChildren : true,
+                children     : [
+                    { tag : 'h2', text : 'Scenario, not the plan of record' },
+                    { tag : 'p', text : summary?.moved ?? '' }
+                ]
+            }
+        });
         kpis.figures = summary?.figures;
     }
 
