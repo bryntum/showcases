@@ -17,7 +17,8 @@ To run it locally, see the [getting started guide](../CONTRIBUTING.md).
 1. **Read the answer.** The top strip says 50% coverage in September 2031. The curve under the dates crosses its 50%
    line there, and a line runs from the crossing down through the plan
 2. **Drag the licence gate**, the red diamond of *Upper 6 GHz licence award*, to the right. Or press **What if the
-   licence award slips?** to move it six months. The engine re-schedules what depends on it; the top strip turns into
+   licence award slips?** to move it six months. While you drag, the figures, the charts, the map and the grid
+   follow the gate month by month. The engine re-schedules what depends on it; the top strip turns into
    the scenario's figures: the launch and the 50% date with their slip, the programme's capex and how much of it
    moves into later years. What moved names its slip, the curve shades the coverage lost
 3. **See why the north slips a season.** Wave 4 lands in the ground frost, hatched on its row, and waits for May. The
@@ -34,6 +35,9 @@ To run it locally, see the [getting started guide](../CONTRIBUTING.md).
   with a recurring non-working season. The app supplies those and reads the dates
 * **A what-if as one transaction.** Moving a gate opens a transaction of the Gantt's undo manager and takes a
   baseline; Undo rolls it back. A custom feature, `lib/feature/Scenario.js`
+* **A live preview while dragging.** A copy of the project is scheduled for every month the gate passes, and what it
+  costs is drawn before the drop. Each part is updated in place and in its own frame, so the drag stays smooth. A
+  custom feature, `lib/feature/LivePreview.js`
 * **Charts in the time axis.** Two extra header rows of the view preset host AG Charts on the plan's own time scale,
   so a date is the same x everywhere. A custom feature, `lib/feature/OutcomeStrips.js`
 * **The critical path and non-working time** as the features draw them, styled through CSS variables
@@ -54,6 +58,7 @@ To run it locally, see the [getting started guide](../CONTRIBUTING.md).
 | The Gantt, its columns | `lib/plan/ProgrammeGantt.js`, `lib/plan/PlanColumns.js` |
 | The plan's tooltips | `lib/plan/TaskTip.js`, `resources/tips.css` |
 | The what-if scenario | `lib/feature/Scenario.js`, `lib/ScenarioBar.js` |
+| The preview while a gate is dragged | `lib/feature/LivePreview.js` |
 | The charts in the time axis | `lib/feature/OutcomeStrips.js`, `lib/chart/CoverageChart.js`, `lib/chart/CapexChart.js` |
 | Coverage and capex worked out from the plan's dates | `lib/model/Programme.js`, `lib/model/Outcomes.js` |
 | The sites, generated from the regions | `data/network.json`, `lib/model/Sites.js` |

@@ -73,6 +73,32 @@ test.describe('6G Programme Office', () => {
         await expect(gantt(page).locator('.po-moved')).toHaveCount(0);
     });
 
+    test('the scenario\'s figures follow the licence gate while it is dragged', async({ page }) => {
+        await open(page);
+
+        const
+            bar  = page.locator('.po-scenario-bar'),
+            box  = await gantt(page).locator('.b-gantt-task-wrap[data-task-id="g2"] .b-gantt-task').boundingBox(),
+            x    = box.x + box.width / 2,
+            y    = box.y + box.height / 2;
+
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        for (let moved = 4; moved <= 80; moved += 4) {
+            await page.mouse.move(x + moved, y);
+        }
+
+        // Not dropped yet: the bar is open with the scenario's cost, the grid shows the slips
+        await expect(bar).toContainText('Upper 6 GHz licence award moved');
+        await expect(bar.locator('[data-kpi="launch"] .po-kpi-delta')).toHaveText(/^\+\d+ d$/);
+        await expect(portfolio(page).locator('.po-late-chip').first()).toHaveText(/^\+\d+ d$/);
+
+        // Given up: the plan of record is back
+        await page.keyboard.press('Escape');
+        await expect(bar).toBeHidden();
+        await expect(kpi(page, 'fifty')).toHaveText('Sep 2031');
+    });
+
     test('a gate\'s tooltip says what it holds up, and in a scenario what moving it costs', async({ page }) => {
         const
             gate = gantt(page).locator('.b-gantt-task-wrap[data-task-id="g2"] .b-gantt-task'),
