@@ -169,7 +169,7 @@ export default class ReadinessPanel extends Panel {
         slips.hidden = !sites;
         view.hidden = Boolean(lost);
         note.html = sites ?
-            '<span class="po-hatch-key"></span>North misses the frost window and slips a full season' :
+            '<span class="po-hatch-key"></span>North misses the frost window, slips a season' :
             'Prepared means power and fibre are ready for the 6G radio.';
         note.cls.toggle?.('po-late-text', Boolean(sites));
 
