@@ -9,13 +9,13 @@ import { flag } from '../util/Flags.js';
  *
  * The slip is written into the row that is there ({@link #function-showSlip}). The grid's group row cannot be
  * refreshed, only made again, and making the rows on screen again for every date a dragged gate passes took most of
- * a frame.
+ * a frame. While a gate is dragged the group rows wait for the pointer to rest.
  *
  * Learn more:
  * https://www.ag-grid.com/javascript-data-grid/grouping-group-rows/
  * https://www.ag-grid.com/javascript-data-grid/component-cell-renderer/
  */
-// How long the pointer rests before the pinned row is brought up to date
+// How long the pointer rests before the group rows are brought up to date
 const restMs = 150;
 
 export default class GroupRow {
@@ -26,7 +26,6 @@ export default class GroupRow {
             readiness = node.aggData?.readiness;
 
         me.context = context;
-        me.node = node;
         me.wave = data.wave;
         me.north = data.north;
         me.element = Object.assign(document.createElement('span'), {
@@ -48,9 +47,10 @@ export default class GroupRow {
 
     /**
      * Writes the wave's slip in the scenario, or takes it away
-     * @param {Boolean} [live] A gate is being dragged: the row pinned to the top of the grid waits until the pointer
-     * rests. A change inside a sticky row has the browser lay the grid's whole scroller out, 7 ms for every date
-     * the gate passes; in the other rows it costs nothing to speak of
+     * @param {Boolean} [live] A gate is being dragged: the slip is written when the pointer rests. A change inside
+     * the group row the grid keeps at its top (a sticky row) has the browser lay the grid's whole scroller out, 7 ms
+     * for every date the gate passes, and the grid does not say which row that is. The sites' own cells follow the
+     * gate meanwhile
      */
     showSlip(live = false) {
         const
@@ -60,7 +60,7 @@ export default class GroupRow {
 
         clearTimeout(me.resting);
 
-        if (live && me.node.sticky) {
+        if (live) {
             me.resting = setTimeout(() => me.showSlip(), restMs);
         }
         else if (text !== me.text) {

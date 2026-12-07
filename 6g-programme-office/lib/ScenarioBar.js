@@ -49,9 +49,10 @@ export default class ScenarioBar extends Container {
         // Synced, as the figures are (KpiStrip): the sentence changes with every date a dragged gate passes
         DomSync.sync({
             targetElement : title.contentElement,
+            // The widget's own classes and attributes are left as they are
+            strict        : true,
             domConfig     : {
-                onlyChildren : true,
-                children     : [
+                children : [
                     { tag : 'h2', text : 'Scenario, not the plan of record' },
                     { tag : 'p', text : summary?.moved ?? '' }
                 ]

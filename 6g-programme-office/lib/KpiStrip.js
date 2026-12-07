@@ -28,9 +28,10 @@ export default class KpiStrip extends Widget {
     updateFigures(figures) {
         DomSync.sync({
             targetElement : this.contentElement,
+            // The widget's own classes and attributes are left as they are
+            strict        : true,
             domConfig     : {
-                onlyChildren : true,
-                children     : (figures ?? []).map(({ id, value, label, cls = '', delta = '' }) => ({
+                children : (figures ?? []).map(({ id, value, label, cls = '', delta = '' }) => ({
                     class    : `po-kpi ${cls}`,
                     dataset  : { kpi : id, syncId : id },
                     children : [
