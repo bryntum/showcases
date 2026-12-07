@@ -170,12 +170,14 @@ export default class SitePortfolio extends Panel {
         super.doDestroy();
     }
 
-    // A site passes when it is in the wave and region picked and, in a scenario, when its wave slips
+    // A site passes when it is in the wave and region picked and, in a scenario, when its wave slips. A scenario in
+    // which nothing slips yet, as when a gate has just been picked up, keeps every site: emptying the grid to fill
+    // it again a moment later costs it every row
     passes(site) {
         const { filter, slips } = this;
 
         return (!filter?.wave || site.wave === filter.wave) && (!filter?.region || site.region === filter.region) &&
-            (!slips || !this.widgetMap.affected.pressed || Boolean(slips[site.wave]));
+            (!slips || !this.widgetMap.affected.pressed || !this.anySlips || Boolean(slips[site.wave]));
     }
 
     updateFilter() {
@@ -185,12 +187,12 @@ export default class SitePortfolio extends Panel {
     updateSlips(slips, was) {
         const { gridApi, context } = this;
 
+        this.anySlips = Boolean(slips) && Object.values(slips).some(Boolean);
+
         // The scenario's slips changed while it is open, as they do while a gate is dragged: the columns stay as
         // they are, the rows shown change only when another wave starts or stops slipping
         if (gridApi && slips && was) {
-            const
-                moving = waves => Object.keys(waves).filter(wave => waves[wave]).join(),
-                groups = [];
+            const moving = waves => Object.keys(waves).filter(wave => waves[wave]).join();
 
             context.slips = slips;
 
@@ -198,10 +200,7 @@ export default class SitePortfolio extends Panel {
                 gridApi.onFilterChanged();
             }
 
-            gridApi.forEachNode(node => node.group && groups.push(node));
-            gridApi.refreshCells({ columns : ['slip'], force : true });
-            // The group rows name the slip too
-            gridApi.redrawRows({ rowNodes : groups });
+            this.refreshSlips(['slip']);
             this.showCount();
         }
         else if (gridApi) {
@@ -212,15 +211,28 @@ export default class SitePortfolio extends Panel {
             shown.hidden = open.hidden = Boolean(slips);
 
             context.slips = slips;
-            // The permit keeps its icon and makes room for the slip. Its width first: showing or hiding a column is
-            // what shares the width out again
-            gridApi.setColumnWidths([{ key : 'permit', newWidth : slips || this.columnSet === 'phone' ? permitIcon : permitFull }]);
-            gridApi.setColumnsVisible(['slip'], Boolean(slips));
+            // The permit keeps its icon and makes room for the slip: both columns in one change, so the grid lays
+            // its columns out once
+            gridApi.applyColumnState({
+                state : [
+                    { colId : 'permit', width : slips || this.columnSet === 'phone' ? permitIcon : permitFull },
+                    { colId : 'slip', hide : !slips }
+                ]
+            });
             gridApi.refreshHeader();
             gridApi.onFilterChanged();
-            // The rows are drawn again: the permit as its icon, the group rows naming the slip
-            gridApi.redrawRows();
+            // The permit as its icon, the slip beside it
+            this.refreshSlips(['permit', 'slip']);
         }
+    }
+
+    // Draws what a scenario changes in the rows on screen: the cells of the columns given, and the group rows, which
+    // name the slip too. Not every row from scratch, which would make each sparkline and avatar again
+    refreshSlips(columns) {
+        const { gridApi } = this;
+
+        gridApi.refreshCells({ columns, force : true });
+        gridApi.redrawRows({ rowNodes : gridApi.getRenderedNodes().filter(node => node.group) });
     }
 
     updateRowHeight(rowHeight) {

@@ -82,8 +82,11 @@ export default class Scenario extends GanttFeature {
             }));
             // The rows with no approved baseline (the groups) get one below, taken away again with the scenario
             me.unmeasured = taskStore.allRecords.filter(task => !task.baselines.first);
-            // The plan of record becomes the baseline the scenario is measured against
+            // The plan of record becomes the baseline the scenario is measured against. Every task gets one, and
+            // each would draw the plan again: it is drawn once, when they all have theirs
+            client.suspendRefresh();
             taskStore.setBaseline(1);
+            client.resumeRefresh(true);
 
             stm.enable();
             stm.startTransaction();
