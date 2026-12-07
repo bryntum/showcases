@@ -34,10 +34,21 @@ function startPostHog(token) {
         // Storage blocked: no test switch
     }
 
+    // Cookiebot writes CookieConsent=-1 where no consent is required (Cookiebot.consent.statistics is then true on
+    // bryntum.com), otherwise an encoded object such as {stamp:'…',necessary:true,…,statistics:true,…}. Read raw, as a
+    // malformed value would make decodeURIComponent throw
     const
         cookie    = document.cookie.split('; ').find(part => part.startsWith('CookieConsent='))?.slice(14) ?? '',
-        consented = testHost ? !declined : /statistics:true/.test(decodeURIComponent(cookie)),
-        mode      = consented ? 'full' : 'anonymous';
+        consented = testHost ? !declined : cookie === '-1' || /statistics(:|%3A)true/i.test(cookie),
+        // Set on each event rather than registered: registered properties persist in the PostHog cookie and storage
+        // that bryntum.com and its onboarding share, and would end up on their events
+        properties = {
+            site           : 'showcase',
+            environment    : location.hostname,
+            analytics_mode : consented ? 'full' : 'anonymous',
+            // The showcase's folder, e.g. 6g-programme-office, or the gallery
+            showcase       : location.pathname.match(/\/showcases?\/([^/]+)(?:\/|$)/)?.[1] ?? 'gallery'
+        };
 
     window.posthog.init(token, {
         api_host                  : 'https://eu.i.posthog.com',
@@ -46,21 +57,11 @@ function startPostHog(token) {
         persistence               : 'localStorage+cookie',
         disable_session_recording : true,
         ...(consented ? {} : { cookieless_mode : 'always' }),
-        // The showcase's folder, e.g. 6g-programme-office, or the gallery. Added to each event rather than registered,
-        // as registered properties persist in the cookie bryntum.com shares, and would end up on its events
         before_send(event) {
             if (event) {
-                event.properties.showcase = location.pathname.match(/\/showcases?\/([^/]+)\//)?.[1] ?? 'gallery';
+                Object.assign(event.properties, properties);
             }
             return event;
-        },
-        // Before the first $pageview, so it carries these. bryntum.com and its onboarding register the same keys
-        loaded(posthog) {
-            posthog.register({
-                site           : 'showcase',
-                environment    : location.hostname,
-                analytics_mode : mode
-            });
         }
     });
 }
