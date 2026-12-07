@@ -2,8 +2,8 @@ import { GanttFeature } from '@bryntum/gantt-enterprise';
 
 /**
  * What-if scenarios on the programme plan. Moving an external gate (by dragging it, by its date in the task editor
- * or by {@link #function-move}) opens a scenario: the plan as it stood becomes the tasks' baseline, so the Baselines
- * feature draws the plan of record under the bars, and the project's state tracking manager records every change the
+ * or by {@link #function-move}) opens a scenario: the plan as it stood becomes the tasks' baseline,
+ * which the scenario's slips and costs are measured against, and the project's state tracking manager records every change the
  * engine makes from then on as one transaction. Undo takes the transaction back as a unit and puts the approved
  * baseline in place again, which restores the plan exactly.
  *
@@ -85,7 +85,7 @@ export default class Scenario extends GanttFeature {
             // The rows with no approved baseline (the groups) get one below, taken away again with the scenario
             me.unmeasured = taskStore.allRecords.filter(task => !task.baselines.first);
             // The plan of record becomes the baseline the scenario is measured against. Every task gets one, and
-            // each would draw the plan again: it is drawn once, when they all have theirs
+            // each would refresh the plan: it is refreshed once, when they all have theirs
             client.suspendRefresh();
             taskStore.setBaseline(1);
             client.resumeRefresh(true);

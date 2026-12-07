@@ -1,5 +1,5 @@
-/* The programme plan (plan/ProgrammeGantt.js, plan/PlanColumns.js): the rows, the bars by workstream, baselines,
- * the critical path, dependency lines, the ground frost and the lines of the status date and the 50% date. The
+/* The programme plan (plan/ProgrammeGantt.js, plan/PlanColumns.js): the rows, the bars by workstream, the site plan's
+ * baselines, the critical path, dependency lines, the ground frost and the lines of the status date and the 50% date. The
  * Gantt is styled through its theme variables; a rule on one of its elements says why no variable does it */
 
 .po-gantt.b-gantt {
@@ -22,7 +22,7 @@
     --b-tree-expander-color        : var(--po-text-2);
     --b-avatar-size                : 1.375rem;
     --b-avatar-initials-font-weight : 700;
-    /* Bars: 14px in a 30px row with the 3px baseline under them */
+    /* Bars: 14px in a 30px row; in the site's plan the 3px baseline under them */
     --b-gantt-task-border-radius   : 4px;
     --b-gantt-task-border-width    : 0;
     --b-gantt-parent-task-primary  : color-mix(in srgb, var(--po-text-3) 55%, transparent);
@@ -197,8 +197,7 @@
     font-variant-numeric : tabular-nums;
 }
 
-/* In a scenario: what did not move steps back, what moved names its slip in the late colour, and the plan of
-   record's gates stay as dashed ghosts (the Baselines feature's own milestones) */
+/* In a scenario: what did not move steps back, what moved names its slip in the late colour */
 .po-gantt.po-scenario .b-gantt-task-wrap {
     &.po-unmoved {
         opacity : 0.42;
@@ -217,31 +216,10 @@
     }
 }
 
-/* A gate's baseline is a speck under its diamond, so it shows only where a scenario moved the gate (the class is the
-   baseline renderer's, ProgrammeGantt#renderBaseline): the Baselines feature's mark drawn as a dashed ghost on the
-   gate's own line. No variable shows, shapes or places a baseline */
+/* A gate's baseline is a speck under its diamond in the site's plan, the only plan that draws baselines: hidden. No
+   variable shows or hides a milestone's baseline */
 .po-gantt .b-task-baseline-milestone {
     display : none;
-}
-
-.po-gantt .b-task-baseline.po-moved {
-    display  : block;
-    overflow : visible;
-
-    --b-baseline-background : transparent;
-
-    &::before {
-        content       : '';
-        position      : absolute;
-        inset         : 50% auto auto 50%;
-        box-sizing    : border-box;
-        width         : 10px;
-        height        : 10px;
-        border        : 1.5px dashed var(--po-text-3);
-        border-radius : 2px;
-        background    : none;
-        transform     : translate(-50%, calc(-50% - 11.5px)) rotate(45deg);
-    }
 }
 
 /* The lines through the strips and the rows: the status date in ink, the 50% date in the brand colour */
@@ -353,11 +331,6 @@
 
     &.po-legend-work::before {
         background : linear-gradient(to right, var(--po-ws-rollout) 50%, color-mix(in oklab, var(--po-ws-rollout) 24%, var(--po-surface)) 50%);
-    }
-
-    &.po-legend-baseline::before {
-        height     : 3px;
-        background : var(--po-baseline);
     }
 
     &.po-legend-critical::before {

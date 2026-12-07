@@ -48,7 +48,6 @@ test.describe('6G Programme Office', () => {
 
         await expect(gantt(page)).toHaveClass(/\bb-gantt\b/);
         await expect(gantt(page).locator('.b-milestone')).toHaveCount(6);
-        await expect(gantt(page).locator('.b-task-baseline').first()).toBeAttached();
         await expect(gantt(page).locator('.po-strip-chart-coverage canvas')).toBeVisible();
         await expect(gantt(page).locator('.po-strip-chart-capex canvas')).toBeVisible();
         await expect(kpi(page, 'fifty')).toHaveText('Sep 2031');

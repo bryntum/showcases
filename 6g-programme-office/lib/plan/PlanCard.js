@@ -74,8 +74,7 @@ export default class PlanCard extends Panel {
                         tooltip   : 'Or press here to move it six months',
                         onClick   : 'up.onWhatIfClick'
                     },
-                    // In a scenario: what the baselines are, and how much of the plan moves
-                    record    : { type : 'widget', cls : 'po-card-note', hidden : true, html : 'Baselines: plan of record' },
+                    // In a scenario: how much of the plan moves
                     movesNote : { type : 'widget', cls : 'po-late-note', hidden : true }
                 }
             }
@@ -135,7 +134,6 @@ export default class PlanCard extends Panel {
 
         this.title = `Programme plan${open ? '<span class="po-tag">Scenario</span>' : ''}`;
         whatIf.hidden = open;
-        // EXPERIMENT: the baselines are off (ProgrammeGantt), so their note stays hidden
         movesNote.hidden = !open;
     }
 

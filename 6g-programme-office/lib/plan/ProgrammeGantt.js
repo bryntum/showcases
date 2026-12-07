@@ -30,7 +30,7 @@ const
  * constraints and calendars; moving a gate moves what depends on it.
  *
  * - The time axis fits the plan's six years to the width (`forceFit`), in quarters
- * - Baselines under the bars, the critical path, percent done and rounded dependency lines are the features' own
+ * - The critical path, percent done and rounded dependency lines are the features' own
  *   drawing, coloured through CSS variables (resources/plan.css)
  * - Wave 4 is on the `north` calendar: TaskNonWorkingTime hatches the ground frost on its row
  * - The status date and the date the coverage reaches its target are lines of the TimeRanges feature
@@ -38,7 +38,6 @@ const
  *
  * Learn more:
  * https://bryntum.com/docs/api/Gantt/view/Gantt
- * https://bryntum.com/docs/api/Gantt/feature/Baselines
  * https://bryntum.com/docs/api/Gantt/feature/CriticalPaths
  * https://bryntum.com/docs/api/Gantt/feature/TaskNonWorkingTime
  * https://bryntum.com/docs/api/Scheduler/feature/TimeRanges
@@ -76,7 +75,7 @@ export default class ProgrammeGantt extends Gantt {
 
         cls                       : 'po-gantt',
         rowHeight                 : 30,
-        // A 14px bar, the baseline under it in the margin
+        // A 14px bar in a 30px row
         barMargin                 : 8,
         // The whole programme at a glance: the time axis fills the width, no horizontal scroll
         forceFit                  : true,
@@ -92,9 +91,6 @@ export default class ProgrammeGantt extends Gantt {
         },
 
         features : {
-            // EXPERIMENT: off to see the plan without them. To bring them back: `true` here, and in construct()
-            // `baselines : { renderer : data => me.renderBaseline(data) }`
-            baselines          : false,
             criticalPaths      : { disabled : false },
             dependencies       : { radius : 6, allowCreate : false },
             // The status date and the date the coverage reaches its target are time ranges (updateOutcomes); the
@@ -286,11 +282,6 @@ export default class ProgrammeGantt extends Gantt {
         // In a scenario what moved stands out, the rest steps back
         renderData.wrapperCls.toggle('po-unmoved', this.scenario && !taskRecord.slipDays);
         renderData.wrapperCls.toggle('po-moved', this.scenario && Boolean(taskRecord.slipDays));
-    }
-
-    // A gate's baseline is told apart where a scenario moved the gate: only there it is drawn (resources/plan.css)
-    renderBaseline({ taskRecord, renderData }) {
-        renderData.className['po-moved'] = this.scenario && taskRecord.milestone && Boolean(taskRecord.slipDays);
     }
 
     // A milestone names its month, and in a scenario how far it moved

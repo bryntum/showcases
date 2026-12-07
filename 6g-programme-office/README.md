@@ -19,7 +19,7 @@ To run it locally, see the [getting started guide](../CONTRIBUTING.md).
 2. **Drag the licence gate**, the red diamond of *Upper 6 GHz licence award*, to the right. Or press **What if the
    licence award slips?** to move it six months. The engine re-schedules what depends on it; the top strip turns into
    the scenario's figures: the launch and the 50% date with their slip, the programme's capex and how much of it
-   moves into later years. The baselines keep the plan of record under the bars, the curve shades the coverage lost
+   moves into later years. What moved names its slip, the curve shades the coverage lost
 3. **See why the north slips a season.** Wave 4 lands in the ground frost, hatched on its row, and waits for May. The
    map hatches its regions, the grid shows each site's slip
 4. **Undo** takes every task back in one step
@@ -36,7 +36,7 @@ To run it locally, see the [getting started guide](../CONTRIBUTING.md).
   baseline; Undo rolls it back. A custom feature, `lib/feature/Scenario.js`
 * **Charts in the time axis.** Two extra header rows of the view preset host AG Charts on the plan's own time scale,
   so a date is the same x everywhere. A custom feature, `lib/feature/OutcomeStrips.js`
-* **Baselines, the critical path and non-working time** as the features draw them, styled through CSS variables
+* **The critical path and non-working time** as the features draw them, styled through CSS variables
 * **Tooltips that say why a task matters.** The task tooltip and the drag tooltip read the engine: the slack as a
   line to the date it runs out, what a critical gate holds up, the months a seasonal calendar works in, and on a
   moved gate what the scenario costs. `lib/plan/TaskTip.js`
