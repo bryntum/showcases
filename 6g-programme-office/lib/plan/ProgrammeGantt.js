@@ -182,7 +182,7 @@ export default class ProgrammeGantt extends Gantt {
             tickWidth         : 20,
             displayDateFormat : 'D MMM YYYY',
             shiftUnit         : 'year',
-            timeResolution    : { unit : 'day', increment : 1 },
+            timeResolution    : { unit : 'month', increment : 1 },
             headers           : [...presets[name], ...OutcomeStrips.headers(feature, {
                 unit      : presets[name][1].unit,
                 increment : presets[name][1].increment ?? 1
