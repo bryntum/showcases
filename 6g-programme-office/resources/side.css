@@ -244,7 +244,8 @@
         font-size           : var(--po-size-xs);
         font-weight         : 600;
 
-        + .po-group-readiness {
+        /* Hidden without a scenario: then the readiness is pushed to the end by its own margin */
+        &:not([hidden]) + .po-group-readiness {
             margin-inline-start : 0.75em;
         }
     }

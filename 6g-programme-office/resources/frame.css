@@ -339,15 +339,16 @@ body {
             font-variant-numeric : tabular-nums;
         }
 
-        &[data-kpi='launch'] .po-kpi-value {
+        /* Not on a phone, where the figures stand two by two in columns of equal width (responsive.css) */
+        .po-app:not(.po-phone) &[data-kpi='launch'] .po-kpi-value {
             min-width : 10em;
         }
 
-        &[data-kpi='total'] .po-kpi-value {
+        .po-app:not(.po-phone) &[data-kpi='total'] .po-kpi-value {
             min-width : 8.25em;
         }
 
-        &[data-kpi='fifty'] .po-kpi-value {
+        .po-app:not(.po-phone) &[data-kpi='fifty'] .po-kpi-value {
             min-width : 8.75em;
         }
 

@@ -203,8 +203,17 @@ export default class SitePortfolio extends Panel {
     // Has the grid work out which rows to show. Not while a gate is dragged (the `live` config): then it is owed,
     // and done when the drag ends
     filterRows() {
-        this.unfiltered = this.live;
-        !this.live && this.gridApi?.onFilterChanged();
+        const me = this;
+
+        me.unfiltered = me.live;
+
+        if (me.live) {
+            // What the grid's `filterChanged` would have brought up to date
+            me.showCount();
+        }
+        else {
+            me.gridApi?.onFilterChanged();
+        }
     }
 
     updateSlips(slips, was) {

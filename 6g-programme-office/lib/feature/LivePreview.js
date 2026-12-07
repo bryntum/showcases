@@ -95,11 +95,12 @@ export default class LivePreview extends GanttFeature {
         }
     }
 
-    // Every date the pointer passes is asked for; the last one asked for is the one worked out next
+    // Every date the pointer passes is asked for; the last one asked for is the one worked out next. The gate's own
+    // date too (`changed` is false there), once another has been shown: back on it, the plan is as it was
     onDrag({ startDate, changed }) {
         const { drag } = this;
 
-        if (drag && changed && startDate?.getTime() !== drag.asked) {
+        if (drag && startDate && (changed || drag.asked != null) && startDate.getTime() !== drag.asked) {
             drag.asked = startDate.getTime();
             drag.running ??= this.run(drag);
         }

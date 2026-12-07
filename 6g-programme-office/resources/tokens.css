@@ -76,7 +76,8 @@
     --po-tip-line   : light-dark(#2f353e, rgb(255 255 255 / 14%));
     --po-tip-ok     : #4cc47f;
     --po-tip-risk   : #f0a640;
-    --po-tip-late   : #ff6f5e;
+    /* Lighter on the raised surface of dark mode, where the scheme's own red falls short of 4.5:1 for small text */
+    --po-tip-late   : light-dark(#ff6f5e, #ff9c8f);
     --po-tip-brand  : light-dark(#5aa5ff, #7ab6ff);
     --po-tip-shadow : light-dark(rgb(21 40 80 / 30%), rgb(0 0 0 / 50%));
 
