@@ -3,6 +3,7 @@ import { Gantt } from '@bryntum/gantt-enterprise';
 import '@bryntum/scheduler-enterprise';
 import OutcomeStrips from '../feature/OutcomeStrips.js';
 import '../feature/Scenario.js';
+import '../feature/LivePreview.js';
 import { planColumns } from './PlanColumns.js';
 import TaskTip from './TaskTip.js';
 import { dayDate, monthYear, slip } from '../util/Format.js';
@@ -103,6 +104,8 @@ export default class ProgrammeGantt extends Gantt {
             outcomeStrips      : true,
             // Moving a gate opens a what-if scenario (feature/Scenario.js); a task's length is not what is asked
             scenario           : true,
+            // LOCAL TEST: the charts and figures follow a gate while it is dragged
+            livePreview        : true,
             taskResize         : false,
             // The plan changes by moving its dates, not its structure
             cellEdit           : false,

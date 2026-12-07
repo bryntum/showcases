@@ -88,6 +88,9 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
             selectionChange : 'onTaskSelection',
             scenarioOpen    : () => me.scenarioOpen = true,
             scenarioClose   : () => me.scenarioOpen = false,
+            // LOCAL TEST: while a gate is dragged, the outcome of the plan as it would be (feature/LivePreview.js)
+            livePreview     : ({ tasks }) => me.showPreview(tasks),
+            livePreviewEnd  : 'onPlanReady',
             thisObj         : me
         });
         readiness.on({ regionSelect : ({ region }) => me.narrow({ region }), thisObj : me });
@@ -286,18 +289,33 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
         return this.parts.gantt.features.scenario.undo();
     }
 
+    // LOCAL TEST: the charts, the scenario bar and the map from the tasks of the plan's copy; the grid waits for
+    // the drop
+    showPreview(tasks) {
+        const
+            me        = this,
+            { gantt } = me.parts,
+            read      = baseline => outcomeOf({
+                tasks, baseline, from : gantt.startDate, to : gantt.endDate, statusDate : gantt.project.statusDate
+            }),
+            plan      = read(false),
+            measured  = read(true);
+
+        gantt.outcomes = { plan, measured };
+        me.showScenario(plan, measured, tasks, tasks.filter(task => task.external && task.slipDays), true);
+    }
+
     /**
      * The scenario's cost in the bar, the plan's header, the grid and the map
      * @param {Object} plan The outcome of the plan as it stands
      * @param {Object} measured The outcome of the plan of record
      * @param {ProgrammeTask[]} tasks The leaf tasks
      */
-    showScenario(plan, measured, tasks) {
+    showScenario(plan, measured, tasks, gates = this.parts.gantt.features.scenario.moves, preview = false) {
         const
             me     = this,
-            { gantt, scenarioBar, plan : planCard, readiness, portfolio } = me.parts,
+            { scenarioBar, plan : planCard, readiness, portfolio } = me.parts,
             cost   = costOf(plan, measured),
-            gates  = gantt.features.scenario.moves,
             moved  = tasks.filter(task => task.slipDays),
             waves  = tasks.filter(task => task.wave),
             // The waves that stop for the frost and now start a year later
@@ -334,7 +352,9 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
             waves : lost.map(wave => wave.wave),
             sites : lost.reduce((sum, wave) => sum + wave.sites, 0)
         };
-        portfolio.slips = Object.fromEntries(waves.map(wave => [wave.wave, wave.slipDays]));
+        if (!preview) {
+            portfolio.slips = Object.fromEntries(waves.map(wave => [wave.wave, wave.slipDays]));
+        }
     }
 
     // A wave selected in the plan: the grid and the map follow, any other row clears it

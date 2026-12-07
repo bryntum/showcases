@@ -25,14 +25,16 @@ export default class Scenario extends GanttFeature {
 
         this.client.on({
             // A gate is about to move: what the engine does next is the scenario
-            beforeTaskDrag   : ({ taskRecord }) => this.canMove(taskRecord) && this.begin(),
-            beforeTaskEdit   : ({ taskRecord }) => this.canMove(taskRecord),
-            beforeTaskSave   : () => this.begin(),
+            beforeTaskDrag         : ({ taskRecord }) => this.canMove(taskRecord) && this.begin(),
+            beforeTaskEdit         : ({ taskRecord }) => this.canMove(taskRecord),
+            beforeTaskSave         : () => this.begin(),
             // Dropped where it was, or the editor closed with nothing changed: there is no scenario
-            afterTaskDrop    : 'settle',
-            afterTaskSave    : 'settle',
-            taskEditCanceled : 'settle',
-            thisObj          : this
+            afterTaskDrop          : 'settle',
+            // A drag given up (Escape) moved nothing either
+            taskDragAbortFinalized : 'settle',
+            afterTaskSave          : 'settle',
+            taskEditCanceled       : 'settle',
+            thisObj                : this
         });
     }
 
