@@ -88,7 +88,7 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
             selectionChange : 'onTaskSelection',
             scenarioOpen    : () => me.scenarioOpen = true,
             scenarioClose   : () => me.scenarioOpen = false,
-            // LOCAL TEST: while a gate is dragged, the outcome of the plan as it would be (feature/LivePreview.js)
+            // While a gate is dragged, the outcome of the plan as it would be (feature/LivePreview.js)
             livePreview     : ({ tasks }) => me.showPreview(tasks),
             livePreviewEnd  : 'onPlanReady',
             thisObj         : me
@@ -289,8 +289,7 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
         return this.parts.gantt.features.scenario.undo();
     }
 
-    // LOCAL TEST: the charts, the scenario bar and the map from the tasks of the plan's copy; the grid waits for
-    // the drop
+    // While a gate is dragged: the charts, the scenario bar, the map and the grid from the tasks of the plan's copy
     showPreview(tasks) {
         const
             me        = this,
@@ -302,7 +301,7 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
             measured  = read(true);
 
         gantt.outcomes = { plan, measured };
-        me.showScenario(plan, measured, tasks, tasks.filter(task => task.external && task.slipDays), true);
+        me.showScenario(plan, measured, tasks, tasks.filter(task => task.external && task.slipDays));
     }
 
     /**
@@ -311,7 +310,7 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
      * @param {Object} measured The outcome of the plan of record
      * @param {ProgrammeTask[]} tasks The leaf tasks
      */
-    showScenario(plan, measured, tasks, gates = this.parts.gantt.features.scenario.moves, preview = false) {
+    showScenario(plan, measured, tasks, gates = this.parts.gantt.features.scenario.moves) {
         const
             me     = this,
             { scenarioBar, plan : planCard, readiness, portfolio } = me.parts,
@@ -352,9 +351,7 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
             waves : lost.map(wave => wave.wave),
             sites : lost.reduce((sum, wave) => sum + wave.sites, 0)
         };
-        if (!preview) {
-            portfolio.slips = Object.fromEntries(waves.map(wave => [wave.wave, wave.slipDays]));
-        }
+        portfolio.slips = Object.fromEntries(waves.map(wave => [wave.wave, wave.slipDays]));
     }
 
     // A wave selected in the plan: the grid and the map follow, any other row clears it

@@ -182,10 +182,29 @@ export default class SitePortfolio extends Panel {
         this.gridApi?.onFilterChanged();
     }
 
-    updateSlips(slips) {
+    updateSlips(slips, was) {
         const { gridApi, context } = this;
 
-        if (gridApi) {
+        // The scenario's slips changed while it is open, as they do while a gate is dragged: the columns stay as
+        // they are, the rows shown change only when another wave starts or stops slipping
+        if (gridApi && slips && was) {
+            const
+                moving = waves => Object.keys(waves).filter(wave => waves[wave]).join(),
+                groups = [];
+
+            context.slips = slips;
+
+            if (moving(slips) !== moving(was)) {
+                gridApi.onFilterChanged();
+            }
+
+            gridApi.forEachNode(node => node.group && groups.push(node));
+            gridApi.refreshCells({ columns : ['slip'], force : true });
+            // The group rows name the slip too
+            gridApi.redrawRows({ rowNodes : groups });
+            this.showCount();
+        }
+        else if (gridApi) {
             const { affected, count : shown, open } = this.widgetMap;
 
             // The header gives way to the scenario's filter

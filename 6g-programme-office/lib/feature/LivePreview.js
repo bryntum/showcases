@@ -1,8 +1,8 @@
 import { GanttFeature, ProjectModel } from '@bryntum/gantt-enterprise';
 
 /**
- * LOCAL TEST, not for release as it stands. Works out what a gate's new date would do to the plan while the gate is
- * still being dragged, so the charts and figures can follow the pointer.
+ * Works out what a gate's new date would do to the plan while the gate is
+ * still being dragged, so the charts, the figures and the grid can follow the pointer.
  *
  * The Gantt's own project is left alone during a drag (TaskDrag only writes to it on drop). A second project with no
  * view, a copy of the plan made when the drag starts, takes the date instead: the engine schedules it, and the copy's
