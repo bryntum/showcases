@@ -196,9 +196,15 @@ export default class SitePortfolio extends Panel {
     // The drag ended: the rows are those of the waves that slip now
     updateLive(live) {
         if (!live && this.unfiltered) {
-            this.unfiltered = false;
-            this.gridApi?.onFilterChanged();
+            this.filterRows();
         }
+    }
+
+    // Has the grid work out which rows to show. Not while a gate is dragged (the `live` config): then it is owed,
+    // and done when the drag ends
+    filterRows() {
+        this.unfiltered = this.live;
+        !this.live && this.gridApi?.onFilterChanged();
     }
 
     updateSlips(slips, was) {
@@ -214,13 +220,7 @@ export default class SitePortfolio extends Panel {
             context.slips = slips;
 
             if (moving(slips) !== moving(was)) {
-                // Not while a gate is dragged, see the config
-                if (this.live) {
-                    this.unfiltered = true;
-                }
-                else {
-                    gridApi.onFilterChanged();
-                }
+                this.filterRows();
             }
 
             this.refreshSlips(['slip']);
@@ -243,7 +243,7 @@ export default class SitePortfolio extends Panel {
                 ]
             });
             gridApi.refreshHeader();
-            gridApi.onFilterChanged();
+            this.filterRows();
             // The permit as its icon, the slip beside it
             this.refreshSlips(['permit', 'slip']);
         }

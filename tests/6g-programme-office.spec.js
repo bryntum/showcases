@@ -97,6 +97,31 @@ test.describe('6G Programme Office', () => {
         await page.keyboard.press('Escape');
         await expect(bar).toBeHidden();
         await expect(kpi(page, 'fifty')).toHaveText('Sep 2031');
+        await expect(portfolio(page).locator('.po-card-count')).toHaveText('4,012 sites');
+        await expect(gantt(page).locator('.po-moved')).toHaveCount(0);
+
+        // A second drag, given up at once and started again, is followed as the first was, and dropped
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x + 20, y);
+        await page.keyboard.press('Escape');
+        await page.mouse.up();
+        // The Gantt takes no new drag until the gate is back in its place
+        await expect(bar).toBeHidden();
+        await expect(gantt(page).locator('.b-dragging')).toHaveCount(0);
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        for (let moved = 4; moved <= 80; moved += 4) {
+            await page.mouse.move(x + moved, y);
+        }
+        await expect(bar.locator('[data-kpi="launch"] .po-kpi-delta')).toHaveText(/^\+\d+ d$/);
+        await expect(portfolio(page).locator('.po-late-chip').first()).toHaveText(/^\+\d+ d$/);
+        await page.mouse.up();
+
+        // Dropped: the scenario stays, the grid shows the sites of the waves that slip
+        await expect(bar).toContainText('Upper 6 GHz licence award moved');
+        await expect(gantt(page).locator('.po-moved').first()).toBeAttached();
+        await expect(portfolio(page).locator('.po-card-count')).toBeHidden();
     });
 
     test('a gate\'s tooltip says what it holds up, and in a scenario what moving it costs', async({ page }) => {

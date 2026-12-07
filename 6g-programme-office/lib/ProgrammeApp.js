@@ -281,6 +281,8 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
         if (!open) {
             // Nothing of the scenario waits to be shown
             me.deferred?.clear();
+            // A drag given up no longer holds the grid's rows
+            portfolio.live = false;
             readiness.lost = portfolio.slips = null;
         }
     }
@@ -409,10 +411,11 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
 
         (me.deferred ??= new Map()).set(card, update);
         me.deferring ??= me.requestAnimationFrame(function step() {
-            const [[first, run]] = me.deferred;
+            // Nothing waits any more when the scenario was closed in between
+            const [first, run] = me.deferred.entries().next().value ?? [];
 
             me.deferred.delete(first);
-            run();
+            run?.();
             me.deferring = me.deferred.size ? me.requestAnimationFrame(step) : null;
         });
     }

@@ -117,8 +117,11 @@ export default class OutcomeStrips extends GanttFeature {
             client.columns.get('name').refreshHeader();
         }
 
+        // Also when all are drawn at once: a turn still waiting has nothing older left to draw
+        me.latest = shown;
+
         if (shown.live) {
-            return me.showInTurn(shown);
+            return me.showInTurn();
         }
 
         return Promise.all(Object.values(me.charts).map(chart => chart.show(shown)));
@@ -126,12 +129,11 @@ export default class OutcomeStrips extends GanttFeature {
 
     // While a drag is followed the charts are drawn a frame apart, each with the latest outcome when its turn comes:
     // both in one frame take longer than a frame has
-    showInTurn(shown) {
+    showInTurn() {
         const
             me     = this,
             charts = Object.values(me.charts);
 
-        me.latest = shown;
         me.drawing ??= (async() => {
             for (let turn = 0; !me.isDestroyed && charts.some(chart => chart.shown !== me.latest); turn++) {
                 const chart = charts[turn % charts.length];
