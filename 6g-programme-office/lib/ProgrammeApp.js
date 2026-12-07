@@ -272,6 +272,8 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
         portfolio.title = `Site portfolio${tag}`;
 
         if (!open) {
+            // Nothing of the scenario waits to be shown
+            me.deferred?.clear();
             readiness.lost = portfolio.slips = null;
         }
     }
@@ -347,14 +349,38 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
                 `critical path now ${critical.at(-1)?.name.split(' · ')[0] ?? 'gone'}`;
 
         planCard.moves = { moved : moved.length, of : tasks.length, path };
-        // The map is drawn again only when other waves lose their season, not for every date a drag passes
-        if (lost.map(wave => wave.wave).join() !== readiness.lost?.waves.join()) {
-            readiness.lost = {
-                waves : lost.map(wave => wave.wave),
-                sites : lost.reduce((sum, wave) => sum + wave.sites, 0)
-            };
-        }
-        portfolio.slips = Object.fromEntries(waves.map(wave => [wave.wave, wave.slipDays]));
+        // The side cards follow in the coming frames, a card a frame
+        me.defer('map', () => {
+            // The map is drawn again only when other waves lose their season, not for every date a drag passes
+            if (lost.map(wave => wave.wave).join() !== readiness.lost?.waves.join()) {
+                readiness.lost = {
+                    waves : lost.map(wave => wave.wave),
+                    sites : lost.reduce((sum, wave) => sum + wave.sites, 0)
+                };
+            }
+        });
+        me.defer('grid', () => {
+            portfolio.slips = Object.fromEntries(waves.map(wave => [wave.wave, wave.slipDays]));
+        });
+    }
+
+    /**
+     * Runs a side card's update in a coming frame, one card a frame, the latest update of a card replacing one that
+     * waits. A card's switch to a scenario is its heaviest draw: together in one frame they made a drag stutter
+     * @param {String} card The card's name
+     * @param {Function} update Its update
+     */
+    defer(card, update) {
+        const me = this;
+
+        (me.deferred ??= new Map()).set(card, update);
+        me.deferring ??= me.requestAnimationFrame(function step() {
+            const [[first, run]] = me.deferred;
+
+            me.deferred.delete(first);
+            run();
+            me.deferring = me.deferred.size ? me.requestAnimationFrame(step) : null;
+        });
     }
 
     // A wave selected in the plan: the grid and the map follow, any other row clears it
