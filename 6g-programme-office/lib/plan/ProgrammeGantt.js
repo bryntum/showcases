@@ -3,6 +3,7 @@ import { Gantt } from '@bryntum/gantt-enterprise';
 import '@bryntum/scheduler-enterprise';
 import OutcomeStrips from '../feature/OutcomeStrips.js';
 import '../feature/Scenario.js';
+import '../feature/LivePreview.js';
 import { planColumns } from './PlanColumns.js';
 import TaskTip from './TaskTip.js';
 import { dayDate, monthYear, slip } from '../util/Format.js';
@@ -29,7 +30,7 @@ const
  * constraints and calendars; moving a gate moves what depends on it.
  *
  * - The time axis fits the plan's six years to the width (`forceFit`), in quarters
- * - Baselines under the bars, the critical path, percent done and rounded dependency lines are the features' own
+ * - The critical path, percent done and rounded dependency lines are the features' own
  *   drawing, coloured through CSS variables (resources/plan.css)
  * - Wave 4 is on the `north` calendar: TaskNonWorkingTime hatches the ground frost on its row
  * - The status date and the date the coverage reaches its target are lines of the TimeRanges feature
@@ -37,7 +38,6 @@ const
  *
  * Learn more:
  * https://bryntum.com/docs/api/Gantt/view/Gantt
- * https://bryntum.com/docs/api/Gantt/feature/Baselines
  * https://bryntum.com/docs/api/Gantt/feature/CriticalPaths
  * https://bryntum.com/docs/api/Gantt/feature/TaskNonWorkingTime
  * https://bryntum.com/docs/api/Scheduler/feature/TimeRanges
@@ -75,8 +75,10 @@ export default class ProgrammeGantt extends Gantt {
 
         cls                       : 'po-gantt',
         rowHeight                 : 30,
-        // A 14px bar, the baseline under it in the margin
+        // A 14px bar in a 30px row
         barMargin                 : 8,
+        // A dragged gate moves a month at a time, as its date does
+        snap                      : true,
         // The whole programme at a glance: the time axis fills the width, no horizontal scroll
         forceFit                  : true,
         // The time axis does not scroll, so a year's name stays at the start of its cell, over its quarters'
@@ -91,7 +93,6 @@ export default class ProgrammeGantt extends Gantt {
         },
 
         features : {
-            baselines          : true,
             criticalPaths      : { disabled : false },
             dependencies       : { radius : 6, allowCreate : false },
             // The status date and the date the coverage reaches its target are time ranges (updateOutcomes); the
@@ -103,6 +104,8 @@ export default class ProgrammeGantt extends Gantt {
             outcomeStrips      : true,
             // Moving a gate opens a what-if scenario (feature/Scenario.js); a task's length is not what is asked
             scenario           : true,
+            // The charts, the figures and the grid follow a gate while it is dragged
+            livePreview        : true,
             taskResize         : false,
             // The plan changes by moving its dates, not its structure
             cellEdit           : false,
@@ -127,15 +130,15 @@ export default class ProgrammeGantt extends Gantt {
             taskRenderer : data => me.renderBar(data),
             features     : {
                 ...config.features,
-                baselines : { renderer : data => me.renderBaseline(data) },
                 // A gate names its month after it, or before it where the time axis ends
-                labels    : {
+                labels : {
                     after  : { renderer : ({ taskRecord }) => me.milestoneLabel(taskRecord, false) },
                     before : { renderer : ({ taskRecord }) => me.milestoneLabel(taskRecord, true) }
                 },
                 // What the tooltips say is TaskTip's; `textContent : false` gives it the rich tooltip's frame
                 taskTooltip : { cls : 'po-task-tip', textContent : false, template : ({ taskRecord }) => me.tip.html(taskRecord) },
-                taskDrag    : { tooltipTemplate : data => me.tip.dragHtml(data) }
+                // No tooltip on a drag: the scenario bar says how far the gate has moved, and nothing covers the charts
+                taskDrag    : { showTooltip : false }
             },
             columns    : planColumns(() => me.features?.outcomeStrips),
             viewPreset : me.constructor.preset('quarters', () => me.features?.outcomeStrips)
@@ -179,7 +182,7 @@ export default class ProgrammeGantt extends Gantt {
             tickWidth         : 20,
             displayDateFormat : 'D MMM YYYY',
             shiftUnit         : 'year',
-            timeResolution    : { unit : 'day', increment : 1 },
+            timeResolution    : { unit : 'month', increment : 1 },
             headers           : [...presets[name], ...OutcomeStrips.headers(feature, {
                 unit      : presets[name][1].unit,
                 increment : presets[name][1].increment ?? 1
@@ -252,7 +255,14 @@ export default class ProgrammeGantt extends Gantt {
             was          = outcomes.measured.fifty,
             line         = (id, cls, time, name = '') => time && { id, cls, startDate : new Date(time), name };
 
+        const live = me.features.livePreview?.isLive;
+
         me.features.outcomeStrips.show(outcomes);
+        // Workaround: a change to the time ranges is drawn with a transition, and the Gantt then waits for the
+        // animations in all of its element and redraws every dependency when they end. While a drag is followed
+        // that is 10 ms a step. TimeRanges draws without the transition when refreshes are suspended, and nothing
+        // else is held back in between, so there is nothing to refresh when they resume
+        live && me.suspendRefresh();
         // Lines through the strips and the rows. The store takes the new set and redraws what changed
         me.features.timeRanges.store.data = [
             line('status', 'po-line-status', statusDate, me.size === 'phone' ? 'Now' : `Status ${dayDate(statusDate)}`),
@@ -264,6 +274,7 @@ export default class ProgrammeGantt extends Gantt {
                 endDate : new Date(Math.max(was, fifty))
             }
         ].filter(Boolean);
+        live && me.resumeRefresh(false);
     }
 
     /**
@@ -282,11 +293,6 @@ export default class ProgrammeGantt extends Gantt {
         // In a scenario what moved stands out, the rest steps back
         renderData.wrapperCls.toggle('po-unmoved', this.scenario && !taskRecord.slipDays);
         renderData.wrapperCls.toggle('po-moved', this.scenario && Boolean(taskRecord.slipDays));
-    }
-
-    // A gate's baseline is told apart where a scenario moved the gate: only there it is drawn (resources/plan.css)
-    renderBaseline({ taskRecord, renderData }) {
-        renderData.className['po-moved'] = this.scenario && taskRecord.milestone && Boolean(taskRecord.slipDays);
     }
 
     // A milestone names its month, and in a scenario how far it moved

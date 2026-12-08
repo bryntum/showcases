@@ -162,8 +162,9 @@ export default class HostedChart {
                     }
                 },
                 background  : { visible : false },
-                // Not for someone who asked the system for less motion
-                animation   : { enabled : !matchMedia('(prefers-reduced-motion: reduce)').matches },
+                // Not for someone who asked the system for less motion, nor while what is shown follows a pointer
+                // (`live`): every new value would start the animation again
+                animation   : { enabled : !me.shown.live && !matchMedia('(prefers-reduced-motion: reduce)').matches },
                 // In development a wrong option throws instead of quietly falling back
                 validations : import.meta.env.DEV ? { throwOn : ['error', 'warning', 'deprecation'] } : undefined,
                 ...me.options(me.shown, me.colors())

@@ -158,8 +158,8 @@
         display : none;
     }
 
-    /* The template is named by the plan's steps, the baselines by the key */
-    .po-site-plan .po-card-note, .po-plan .po-card-note {
+    /* The template is named by the plan's steps */
+    .po-site-plan .po-card-note {
         display : none;
     }
 
@@ -303,10 +303,4 @@
     }
 }
 
-/* The plan on a small desktop: its header keeps to the title and the tools */
-@container (width < 82rem) {
-    .po-app:not(.po-stacked) .po-plan .po-card-note {
-        display : none;
-    }
-}
 

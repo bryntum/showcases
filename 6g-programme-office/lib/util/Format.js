@@ -10,5 +10,7 @@ export const
     // "+182 d", "−3 d"
     slip      = days => `${days < 0 ? '−' : '+'}${Math.abs(days)} d`,
     count     = value => value.toLocaleString('en-GB'),
-    // Million euro: "€42.1 M", whole from a hundred
-    money     = value => `€${value >= 100 ? Math.round(value) : value.toFixed(1)} M`;
+    // Million euro: "€42.1 M", whole from a hundred, "−€2.6 M"
+    money     = value => `${value < 0 ? '−' : ''}€${Math.abs(value) >= 100 ? Math.round(Math.abs(value)) : Math.abs(value).toFixed(1)} M`,
+    // What a scenario adds to a sum: "+€12.0 M", "−€7.6 M"
+    moneyMore = value => `${value < 0 ? '' : '+'}${money(value)}`;

@@ -1,7 +1,8 @@
 import { AvatarRendering, DomHelper, GlobalEvents, Panel } from '@bryntum/core-enterprise';
 import { createGrid } from 'ag-grid-community';
 import { agTheme } from '../grid/AgGridSetup.js';
-import { columnSets, permitFull, permitIcon, renderGroup, setSparklineColors, siteColumns } from '../grid/SiteColumns.js';
+import GroupRow from '../grid/GroupRow.js';
+import { columnSets, permitFull, permitIcon, setSparklineColors, siteColumns } from '../grid/SiteColumns.js';
 import { cssColor } from '../chart/HostedChart.js';
 import { face } from '../util/Faces.js';
 import { count } from '../util/Format.js';
@@ -43,6 +44,14 @@ export default class SitePortfolio extends Panel {
          * @prp {Object|null}
          */
         slips : null,
+
+        /**
+         * A gate is being dragged and the slips are those of the plan as it would be. The rows shown stay as they
+         * are until the drag ends: filtering every site again as a wave starts or stops slipping takes several
+         * frames
+         * @config {Boolean}
+         */
+        live : false,
 
         /**
          * `compact`, `phone`, `tablet` or `full`: the columns shown (grid/SiteColumns.js)
@@ -130,7 +139,7 @@ export default class SitePortfolio extends Panel {
             defaultColDef           : { sortable : true, resizable : false, suppressMovable : true },
             // Full width group rows, the capitals' first two open
             groupDisplayType        : 'groupRows',
-            groupRowRendererParams  : { innerRenderer : renderGroup, suppressCount : true },
+            groupRowRendererParams  : { innerRenderer : GroupRow, suppressCount : true },
             isGroupOpenByDefault    : ({ rowNode }) => me.openGroups.has(rowNode.key),
             suppressAggFuncInHeader : true,
             rowSelection            : me.selection(),
@@ -170,22 +179,63 @@ export default class SitePortfolio extends Panel {
         super.doDestroy();
     }
 
-    // A site passes when it is in the wave and region picked and, in a scenario, when its wave slips
+    // A site passes when it is in the wave and region picked and, in a scenario, when its wave slips. A scenario in
+    // which nothing slips yet, as when a gate has just been picked up, keeps every site: emptying the grid to fill
+    // it again a moment later costs it every row
     passes(site) {
         const { filter, slips } = this;
 
         return (!filter?.wave || site.wave === filter.wave) && (!filter?.region || site.region === filter.region) &&
-            (!slips || !this.widgetMap.affected.pressed || Boolean(slips[site.wave]));
+            (!slips || !this.widgetMap.affected.pressed || !this.anySlips || Boolean(slips[site.wave]));
     }
 
     updateFilter() {
         this.gridApi?.onFilterChanged();
     }
 
-    updateSlips(slips) {
+    // The drag ended: the rows are those of the waves that slip now
+    updateLive(live) {
+        if (!live && this.unfiltered) {
+            this.filterRows();
+        }
+    }
+
+    // Has the grid work out which rows to show. Not while a gate is dragged (the `live` config): then it is owed,
+    // and done when the drag ends
+    filterRows() {
+        const me = this;
+
+        me.unfiltered = me.live;
+
+        if (me.live) {
+            // What the grid's `filterChanged` would have brought up to date
+            me.showCount();
+        }
+        else {
+            me.gridApi?.onFilterChanged();
+        }
+    }
+
+    updateSlips(slips, was) {
         const { gridApi, context } = this;
 
-        if (gridApi) {
+        this.anySlips = Boolean(slips) && Object.values(slips).some(Boolean);
+
+        // The scenario's slips changed while it is open, as they do while a gate is dragged: the columns stay as
+        // they are, the rows shown change only when another wave starts or stops slipping
+        if (gridApi && slips && was) {
+            const moving = waves => Object.keys(waves).filter(wave => waves[wave]).join();
+
+            context.slips = slips;
+
+            if (moving(slips) !== moving(was)) {
+                this.filterRows();
+            }
+
+            this.refreshSlips(['slip']);
+            this.showCount();
+        }
+        else if (gridApi) {
             const { affected, count : shown, open } = this.widgetMap;
 
             // The header gives way to the scenario's filter
@@ -193,15 +243,26 @@ export default class SitePortfolio extends Panel {
             shown.hidden = open.hidden = Boolean(slips);
 
             context.slips = slips;
-            // The permit keeps its icon and makes room for the slip. Its width first: showing or hiding a column is
-            // what shares the width out again
-            gridApi.setColumnWidths([{ key : 'permit', newWidth : slips || this.columnSet === 'phone' ? permitIcon : permitFull }]);
-            gridApi.setColumnsVisible(['slip'], Boolean(slips));
+            // The permit keeps its icon and makes room for the slip: both columns in one change, so the grid lays
+            // its columns out once
+            gridApi.applyColumnState({
+                state : [
+                    { colId : 'permit', width : slips || this.columnSet === 'phone' ? permitIcon : permitFull },
+                    { colId : 'slip', hide : !slips }
+                ]
+            });
             gridApi.refreshHeader();
-            gridApi.onFilterChanged();
-            // The rows are drawn again: the permit as its icon, the group rows naming the slip
-            gridApi.redrawRows();
+            this.filterRows();
+            // The permit as its icon, the slip beside it
+            this.refreshSlips(['permit', 'slip']);
         }
+    }
+
+    // Draws what a scenario changes in the rows on screen: the cells of the columns given, and the group rows, which
+    // name the slip too (GroupRow). Not every row from scratch, which would make each sparkline and avatar again
+    refreshSlips(columns) {
+        this.gridApi.refreshCells({ columns, force : true });
+        this.context.groupRows?.forEach(row => row.showSlip(this.live));
     }
 
     updateRowHeight(rowHeight) {

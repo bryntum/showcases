@@ -1,7 +1,7 @@
 import { Container, DateHelper, Responsive } from '@bryntum/core-enterprise';
 import { costOf, outcomeOf } from './model/Programme.js';
 import { dayMs } from './model/Outcomes.js';
-import { count, dayDate, dayMonth, money, monthYear, slip } from './util/Format.js';
+import { count, dayDate, dayMonth, money, moneyMore, monthYear, slip } from './util/Format.js';
 // Register the widget types used below
 import './TopStrip.js';
 import './ScenarioBar.js';
@@ -88,6 +88,9 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
             selectionChange : 'onTaskSelection',
             scenarioOpen    : () => me.scenarioOpen = true,
             scenarioClose   : () => me.scenarioOpen = false,
+            // While a gate is dragged, the outcome of the plan as it would be (feature/LivePreview.js)
+            livePreview     : ({ tasks }) => me.showPreview(tasks),
+            livePreviewEnd  : 'onPlanReady',
             thisObj         : me
         });
         readiness.on({ regionSelect : ({ region }) => me.narrow({ region }), thisObj : me });
@@ -259,6 +262,13 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
             { top, scenarioBar, plan, readiness, portfolio } = me.parts,
             tag                                              = open ? '<span class="po-tag">Scenario</span>' : '';
 
+        // The bar opens with the plan's own figures in place: what a moved gate changes, changes where it stands
+        if (open && me.parts.gantt.outcomes) {
+            const { plan : outcome } = me.parts.gantt.outcomes;
+
+            scenarioBar.summary = me.summaryOf(outcome, outcome, []);
+        }
+
         top.hidden = open;
         scenarioBar.hidden = !open;
         me.element.classList.toggle('po-scenario-open', open);
@@ -269,6 +279,10 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
         portfolio.title = `Site portfolio${tag}`;
 
         if (!open) {
+            // Nothing of the scenario waits to be shown
+            me.deferred?.clear();
+            // A drag given up no longer holds the grid's rows
+            portfolio.live = false;
             readiness.lost = portfolio.slips = null;
         }
     }
@@ -286,41 +300,42 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
         return this.parts.gantt.features.scenario.undo();
     }
 
+    // While a gate is dragged: the charts, the scenario bar, the map and the grid from the tasks of the plan's copy
+    showPreview(tasks) {
+        const
+            me        = this,
+            { gantt } = me.parts,
+            read      = baseline => outcomeOf({
+                tasks, baseline, from : gantt.startDate, to : gantt.endDate, statusDate : gantt.project.statusDate
+            }),
+            plan      = read(false),
+            measured  = read(true);
+
+        gantt.outcomes = { plan, measured };
+        me.showScenario(plan, measured, tasks, tasks.filter(task => task.external && task.slipDays), true);
+    }
+
     /**
      * The scenario's cost in the bar, the plan's header, the grid and the map
      * @param {Object} plan The outcome of the plan as it stands
      * @param {Object} measured The outcome of the plan of record
      * @param {ProgrammeTask[]} tasks The leaf tasks
+     * @param {ProgrammeTask[]} [gates] The gates moved
+     * @param {Boolean} [live] A gate is being dragged and this is the plan as it would be
      */
-    showScenario(plan, measured, tasks) {
+    showScenario(plan, measured, tasks, gates = this.parts.gantt.features.scenario.moves, live = false) {
         const
             me     = this,
-            { gantt, scenarioBar, plan : planCard, readiness, portfolio } = me.parts,
-            cost   = costOf(plan, measured),
-            gates  = gantt.features.scenario.moves,
-            moved  = tasks.filter(task => task.slipDays),
+            { scenarioBar, plan : planCard, readiness, portfolio } = me.parts,
+            // While a gate is dragged the copy's 50% milestone stands still: it moves when the coverage has a new date
+            fiftyMoves = live && plan.fifty && plan.fifty !== measured.fifty,
+            moved  = tasks.filter(task => task.slipDays || (fiftyMoves && task.derived)),
             waves  = tasks.filter(task => task.wave),
             // The waves that stop for the frost and now start a year later
             lost   = waves.filter(wave => wave.frost &&
-                wave.startDate.getFullYear() > wave.measured.startDate.getFullYear()),
-            [gate] = gates;
+                wave.startDate.getFullYear() > wave.measured.startDate.getFullYear());
 
-        scenarioBar.summary = {
-            moved : gates.length === 1 ?
-                `${gate.name} moved ${dayMonth(gate.measured.startDate)} → ${dayDate(gate.startDate)}` :
-                `${gates.length} gates moved`,
-            figures : [
-                { id : 'launch', value : dayDate(plan.launch), delta : slip(cost.launchSlip), label : 'Launch, capitals' },
-                {
-                    id    : 'fifty',
-                    value : plan.fifty ? monthYear(plan.fifty) : 'After 2032',
-                    delta : cost.fiftySlip == null ? '' : slip(cost.fiftySlip),
-                    label : 'Reaches 50% coverage'
-                },
-                { id : 'total', value : money(plan.total), delta : `+${money(cost.extra)}`, label : 'Programme capex' },
-                { id : 'later', value : money(cost.later), label : `Moves into ${cost.laterFrom}–${cost.laterTo % 100}` }
-            ]
-        };
+        scenarioBar.summary = me.summaryOf(plan, measured, gates);
         // The engine's critical path in the scenario, against the plan of record's: where it ends now, if it changed
         const
             { recordCritical } = me,
@@ -330,11 +345,81 @@ export default class ProgrammeApp extends Container.mixin(Responsive) {
                 `critical path now ${critical.at(-1)?.name.split(' · ')[0] ?? 'gone'}`;
 
         planCard.moves = { moved : moved.length, of : tasks.length, path };
-        readiness.lost = {
-            waves : lost.map(wave => wave.wave),
-            sites : lost.reduce((sum, wave) => sum + wave.sites, 0)
+        // The side cards follow in the coming frames, a card a frame
+        me.defer('map', () => {
+            // The map is drawn again only when other waves lose their season, not for every date a drag passes
+            if (lost.map(wave => wave.wave).join() !== readiness.lost?.waves.join()) {
+                readiness.lost = {
+                    waves : lost.map(wave => wave.wave),
+                    sites : lost.reduce((sum, wave) => sum + wave.sites, 0)
+                };
+            }
+        });
+        me.defer('grid', () => {
+            // While a gate is dragged the grid keeps its rows and shows their slips (SitePortfolio#config-live)
+            portfolio.live = live;
+            portfolio.slips = Object.fromEntries(waves.map(wave => [wave.wave, wave.slipDays]));
+        });
+    }
+
+    /**
+     * What the scenario bar says: the gates moved and the figures with their difference to the plan of record
+     * @param {Object} plan The outcome of the plan as it stands
+     * @param {Object} measured The outcome of the plan of record
+     * @param {ProgrammeTask[]} gates The gates moved, none when the scenario has just opened
+     * @returns {Object} ScenarioBar#config-summary
+     */
+    summaryOf(plan, measured, gates) {
+        const
+            cost   = costOf(plan, measured),
+            [gate] = gates;
+
+        return {
+            moved : gates.length === 1 ?
+                `${gate.name} moved ${dayMonth(gate.measured.startDate)} → ${dayDate(gate.startDate)}` :
+                gates.length ? `${gates.length} gates moved` : 'Nothing moved yet',
+            figures : [
+                {
+                    id    : 'launch',
+                    value : dayDate(plan.launch),
+                    delta : cost.launchSlip ? slip(cost.launchSlip) : '',
+                    label : 'Launch, capitals'
+                },
+                {
+                    id    : 'fifty',
+                    value : plan.fifty ? monthYear(plan.fifty) : 'After 2032',
+                    delta : cost.fiftySlip ? slip(cost.fiftySlip) : '',
+                    label : 'Reaches 50% coverage'
+                },
+                {
+                    id    : 'total',
+                    value : money(plan.total),
+                    delta : Math.abs(cost.extra) >= 0.05 ? moneyMore(cost.extra) : '',
+                    label : 'Programme capex'
+                },
+                { id : 'later', value : money(cost.later), label : `Moves into ${cost.laterFrom}–${cost.laterTo % 100}` }
+            ]
         };
-        portfolio.slips = Object.fromEntries(waves.map(wave => [wave.wave, wave.slipDays]));
+    }
+
+    /**
+     * Runs a side card's update in a coming frame, one card a frame, the latest update of a card replacing one that
+     * waits. A card's switch to a scenario is its heaviest draw: together in one frame they made a drag stutter
+     * @param {String} card The card's name
+     * @param {Function} update Its update
+     */
+    defer(card, update) {
+        const me = this;
+
+        (me.deferred ??= new Map()).set(card, update);
+        me.deferring ??= me.requestAnimationFrame(function step() {
+            // Nothing waits any more when the scenario was closed in between
+            const [first, run] = me.deferred.entries().next().value ?? [];
+
+            me.deferred.delete(first);
+            run?.();
+            me.deferring = me.deferred.size ? me.requestAnimationFrame(step) : null;
+        });
     }
 
     // A wave selected in the plan: the grid and the map follow, any other row clears it

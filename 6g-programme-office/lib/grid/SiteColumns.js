@@ -1,7 +1,7 @@
 import { DomHelper, StringHelper } from '@bryntum/core-enterprise';
 import { statusIcon } from '../util/Icons.js';
 import { flag } from '../util/Flags.js';
-import { count, slip } from '../util/Format.js';
+import { slip } from '../util/Format.js';
 
 // The columns shown at each width of the grid: in the side card, on a phone, on a tablet, and where there is room
 // for all
@@ -114,8 +114,8 @@ export function siteColumns({ crewAvatars, columnSet = 'compact' }) {
             field              : 'history',
             // The readiness' title is over the figure beside the sparkline
             headerName         : '',
-            // With every column shown there is room to draw the history wide, up to its figure
-            width              : columnSet === 'full' ? 132 : 52,
+            // Drawn up to its figure; wider where every column is shown
+            width              : columnSet === 'full' ? 132 : 78,
             sortable           : false,
             cellRenderer       : 'agSparklineCellRenderer',
             cellRendererParams : ({ data }) => ({
@@ -126,7 +126,9 @@ export function siteColumns({ crewAvatars, columnSet = 'compact' }) {
             colId          : 'readiness',
             field          : 'readiness',
             headerName     : 'Readiness',
-            width          : 82,
+            // As wide as its figure, so the history beside it ends at the figure; the title is wider and runs out
+            // over the history's empty header (resources/side.css)
+            width          : 56,
             type           : 'rightAligned',
             aggFunc        : 'avg',
             cellClass      : ['ag-right-aligned-cell', 'po-readiness'],
@@ -148,22 +150,4 @@ export function siteColumns({ crewAvatars, columnSet = 'compact' }) {
 // "Not required" is "Not req." where the column is narrow
 function shortPermit(permit) {
     return permit === 'Not required' ? 'Not req.' : permit.startsWith('Overdue') ? 'Overdue' : permit;
-}
-
-/**
- * A group row: the country's flag, the region and wave, its number of sites and, at the end, the average readiness;
- * while a scenario is open, the wave's slip
- * @param {Object} params AG Grid's group row renderer params
- * @returns {String} HTML
- */
-export function renderGroup({ node, context }) {
-    const
-        { data }  = node.allLeafChildren[0],
-        readiness = node.aggData?.readiness,
-        days      = context.slips?.[data.wave];
-
-    return `<span class="po-group">${flag(data.country)}<b>${text(node.key)}</b>
-        <span class="po-group-count">${count(node.allChildrenCount)}</span>
-        ${days ? `<span class="po-late-chip">${data.north ? '+1 season' : slip(days)}</span>` : ''}
-        <span class="po-group-readiness">${Math.round(readiness?.value ?? readiness ?? 0)}%</span></span>`;
 }

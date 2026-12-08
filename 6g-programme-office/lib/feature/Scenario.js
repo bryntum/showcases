@@ -2,9 +2,9 @@ import { GanttFeature } from '@bryntum/gantt-enterprise';
 
 /**
  * What-if scenarios on the programme plan. Moving an external gate (by dragging it, by its date in the task editor
- * or by {@link #function-move}) opens a scenario: the plan as it stood becomes the tasks' baseline, so the Baselines
- * feature draws the plan of record under the bars, and the project's state tracking manager records every change the
- * engine makes from then on as one transaction. Undo takes the transaction back as a unit and puts the approved
+ * or by {@link #function-move}) opens a scenario: the plan as it stood becomes the tasks' baseline, which the
+ * scenario's slips and costs are measured against, and the project's state tracking manager records every change
+ * the engine makes from then on as one transaction. Undo takes the transaction back as a unit and puts the approved
  * baseline in place again, which restores the plan exactly.
  *
  * Only gates that have not passed can be moved: the rest of the plan follows from them.
@@ -25,14 +25,18 @@ export default class Scenario extends GanttFeature {
 
         this.client.on({
             // A gate is about to move: what the engine does next is the scenario
-            beforeTaskDrag   : ({ taskRecord }) => this.canMove(taskRecord) && this.begin(),
-            beforeTaskEdit   : ({ taskRecord }) => this.canMove(taskRecord),
-            beforeTaskSave   : () => this.begin(),
+            beforeTaskDrag         : ({ taskRecord }) => this.canMove(taskRecord) && this.beginSoon(),
+            // The drop is the first thing that changes the plan: the scenario is open by then
+            beforeTaskDropFinalize : 'beginNow',
+            beforeTaskEdit         : ({ taskRecord }) => this.canMove(taskRecord),
+            beforeTaskSave         : () => this.begin(),
             // Dropped where it was, or the editor closed with nothing changed: there is no scenario
-            afterTaskDrop    : 'settle',
-            afterTaskSave    : 'settle',
-            taskEditCanceled : 'settle',
-            thisObj          : this
+            afterTaskDrop          : 'settle',
+            // A drag given up (Escape) moved nothing either
+            taskDragAbortFinalized : 'settle',
+            afterTaskSave          : 'settle',
+            taskEditCanceled       : 'settle',
+            thisObj                : this
         });
     }
 
@@ -80,8 +84,11 @@ export default class Scenario extends GanttFeature {
             }));
             // The rows with no approved baseline (the groups) get one below, taken away again with the scenario
             me.unmeasured = taskStore.allRecords.filter(task => !task.baselines.first);
-            // The plan of record becomes the baseline the scenario is measured against
+            // The plan of record becomes the baseline the scenario is measured against. Every task gets one, and
+            // each would refresh the plan: it is refreshed once, when they all have theirs
+            client.suspendRefresh();
             taskStore.setBaseline(1);
+            client.resumeRefresh(true);
 
             stm.enable();
             stm.startTransaction();
@@ -95,6 +102,35 @@ export default class Scenario extends GanttFeature {
         }
 
         return true;
+    }
+
+    /**
+     * Opens a scenario once the frame the drag starts in is drawn, so the bar follows the pointer at once. A drag
+     * changes nothing in the plan before its drop
+     * @returns {Boolean} `true`, a listener of a preventable event returns it
+     */
+    beginSoon() {
+        const me = this;
+
+        if (!me.isOpen && !me.beginning) {
+            // Two frames: an animation frame requested from a pointer event still runs before that frame is drawn
+            me.beginning = requestAnimationFrame(() => {
+                me.beginning = requestAnimationFrame(() => me.beginNow());
+            });
+        }
+
+        return true;
+    }
+
+    // Opens the scenario that waits to be opened, if one does
+    beginNow() {
+        const me = this;
+
+        if (me.beginning) {
+            cancelAnimationFrame(me.beginning);
+            me.beginning = null;
+            !me.isDestroyed && me.begin();
+        }
     }
 
     /**
@@ -149,6 +185,10 @@ export default class Scenario extends GanttFeature {
     // After a drop or an edit: a scenario in which nothing moved is closed again
     async settle() {
         const { client } = this;
+
+        // Given up before the scenario was opened: there is none
+        cancelAnimationFrame(this.beginning);
+        this.beginning = null;
 
         if (this.isOpen) {
             await client.project.commitAsync();
