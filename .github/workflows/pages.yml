@@ -53,10 +53,12 @@ jobs:
       # public, it could also come from a repository variable: SHOWCASES_GA4_ID: ${{ vars.SHOWCASES_GA4_ID }}
       # The AG Grid / AG Charts Enterprise licence comes from the repository secret AG_LICENSE_KEY, for the pages
       # deployed from this repository only; everything else builds unlicensed (AG's watermark)
+      # PostHog likewise: Bryntum's EU project, whose public token bryntum.com uses too (shared/posthog.js)
       - if: github.event_name != 'pull_request'
         run: npm run build
         env:
           SHOWCASES_GA4_ID: ${{ github.repository == 'bryntum/showcases' && 'G-1VY6776VJP' || '' }}
+          SHOWCASES_POSTHOG_TOKEN: ${{ github.repository == 'bryntum/showcases' && 'phc_r3ENxGi4TRBL6GYEtNSWC45LoFFH9UjVhF4BJwRA7NN3' || '' }}
           VITE_AG_LICENSE_KEY: ${{ github.repository == 'bryntum/showcases' && secrets.AG_LICENSE_KEY || '' }}
 
       - if: github.ref == 'refs/heads/main'

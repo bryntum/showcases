@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { applyStoredColorScheme, storageKey, themeColors } from './shared/color-scheme-head.js';
 import { googleAnalyticsTags } from './shared/google-analytics.js';
+import { postHogTags } from './shared/posthog.js';
 
 const
     root           = dirname(fileURLToPath(import.meta.url)),
@@ -13,9 +14,11 @@ const
     // The GA4 measurement ID, set only by the deploy build on main (.github/workflows/pages.yml). Unset in dev, local
     // builds and the tests, so they load no tracking
     ga4Id          = process.env.SHOWCASES_GA4_ID,
+    // The PostHog project token, set the same way
+    postHogToken   = process.env.SHOWCASES_POSTHOG_TOKEN,
     // Every page gets the theme colour and the head script applying the stored light / dark choice before the first
     // paint, see shared/color-scheme-head.js. Then, with a GA4 measurement ID, the GA4 gtag.js snippet with all consent
-    // denied, see shared/google-analytics.js
+    // denied, see shared/google-analytics.js, and with a PostHog token, PostHog, see shared/posthog.js
     pageHead       = {
         name : 'page-head',
         transformIndexHtml() {
@@ -26,7 +29,8 @@ const
                     children : `(${applyStoredColorScheme})(${JSON.stringify(storageKey)}, ${JSON.stringify(themeColors)});`,
                     injectTo : 'head'
                 },
-                ...(ga4Id ? googleAnalyticsTags(ga4Id) : [])
+                ...(ga4Id ? googleAnalyticsTags(ga4Id) : []),
+                ...(postHogToken ? postHogTags(postHogToken) : [])
             ];
         }
     };
