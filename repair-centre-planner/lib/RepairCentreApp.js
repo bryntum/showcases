@@ -319,11 +319,12 @@ export default class RepairCentreApp extends Container.mixin(Responsive) {
         }
     }
 
-    // Dropped or let go: the charts are the plan's again. A drop that changed it is worked out when the engine has
-    // placed it (`dataReady`)
-    onJobDragEnd() {
+    // Let go without a drop, or dropped where it may not be: the charts are the plan's again. After a drop they
+    // already show the job where it now is, and stay so: what the engine moves with it follows when it has placed the
+    // plan (`dataReady`). Drawing the plan as it was first would move the charts back and then forward again
+    onJobDragEnd({ valid }) {
         this.draggedTo = null;
-        this.showCharts(this.projection);
+        valid || this.showCharts(this.projection);
     }
 
     // The stock of the part picked, else of the first part the plan is short of
