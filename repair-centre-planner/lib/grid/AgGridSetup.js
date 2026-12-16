@@ -1,6 +1,7 @@
 import {
     CellStyleModule, ClientSideRowModelApiModule, ClientSideRowModelModule, ColumnApiModule, ExternalFilterModule,
-    ModuleRegistry, RenderApiModule, RowApiModule, RowAutoHeightModule, RowSelectionModule, TooltipModule,
+    ModuleRegistry, NumberEditorModule,
+    RenderApiModule, RowApiModule, RowAutoHeightModule, RowSelectionModule, TooltipModule,
     enableDevValidations, themeQuartz
 } from 'ag-grid-community';
 import { LicenseManager, RowGroupingModule, SparklinesModule } from 'ag-grid-enterprise';
@@ -36,6 +37,8 @@ ModuleRegistry.registerModules([
     // A long description takes a second line on a phone
     RowAutoHeightModule,
     CellStyleModule,
+    // The quantity needed and the stock on hand are typed in the grid
+    NumberEditorModule,
     // A description that does not fit its cell is shown whole on hover
     TooltipModule,
     ExternalFilterModule,
@@ -59,7 +62,7 @@ export const agTheme = themeQuartz.withParams({
     fontFamily                 : 'inherit',
     fontSize                   : 13,
     headerFontSize             : 12,
-    headerFontWeight           : 600,
+    headerFontWeight           : 'var(--rc-header-weight)',
     backgroundColor            : 'var(--rc-surface)',
     foregroundColor            : 'var(--rc-text)',
     textColor                  : 'var(--rc-text)',

@@ -7,14 +7,15 @@ const
 /**
  * The stock of every part over the plan: what is on hand, what the orders on the way bring and what the jobs take
  * when they start. From those it tells, for every part line of every job, whether the parts are there at the start.
- * Plain data in, plain data out: it knows nothing of the Scheduler, the grid or the chart.
+ * It reads plain properties and gives plain data back: it knows nothing of the Scheduler, the grid or the chart.
  *
  * Stock is given first come, first served: a job starting earlier takes its parts before one starting later.
  */
 export default class PartsLedger {
     /**
      * @param {Object} options
-     * @param {Object[]} options.parts The catalogue, `{ id, description, supplier, onHand, safetyStock }`
+     * @param {Object[]} options.parts The catalogue, `{ id, description, supplier, onHand, safetyStock }`: objects or
+     * records, read anew for each projection
      * @param {Number[]} options.days The working days of the plan, each the ms of its start
      */
     constructor({ parts, days }) {

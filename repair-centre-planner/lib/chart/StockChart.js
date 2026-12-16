@@ -49,6 +49,8 @@ export default class StockChart extends HostedChart {
                 short   : Math.min(stock, 0)
             })),
             label  = { color : c.text, fontSize : 11 },
+            // Room over the tallest column for the name of a delivery
+            top    = Math.max(safetyStock, ...data.map(point => point.inStock)),
             column = (yKey, yName, fill) => this.column(yKey, yName, fill, c);
 
         return {
@@ -67,6 +69,7 @@ export default class StockChart extends HostedChart {
                 y : {
                     type       : 'number',
                     position   : 'left',
+                    max        : Math.ceil(top * 1.25) || 1,
                     label      : { ...label, formatter : unit },
                     gridLine   : { style : [{ stroke : c.line }] },
                     crossLines : [

@@ -9,6 +9,7 @@ import { readiness } from '../util/Icons.js';
 /**
  * The parts the jobs need: a Bryntum Panel hosting an AG Grid with a row for each part of each job, grouped by job or
  * by part. Picking a job in the plan narrows the grid to it (an external filter); picking a row picks its part.
+ * The quantity needed and the stock on hand are typed in their cells.
  * When the plan changes, the rows are updated in a transaction: the cells whose values changed are refreshed, no row
  * is made again.
  *
@@ -131,7 +132,10 @@ export default class PartsCard extends Panel {
             rowData                              : byUrgency(rows),
             rowHeight                            : me.phone ? 44 : undefined,
             getRowId                             : ({ data }) => data.id,
-            columnDefs                           : partsColumns({ phone : me.phone }),
+            columnDefs                           : me.columnDefs,
+            // A count is typed after one click, and kept when the pointer goes elsewhere
+            singleClickEdit                      : true,
+            stopEditingWhenCellsLoseFocus        : true,
             defaultColDef                        : { sortable : true, resizable : false, suppressMovable : true },
             // Full width group rows, all open
             groupDisplayType                     : 'groupRows',
@@ -153,6 +157,21 @@ export default class PartsCard extends Panel {
         me.detachTheme = GlobalEvents.on({ theme : () => me.onColorScheme() });
         me.media = matchMedia('(prefers-color-scheme: dark)');
         me.media.onchange = () => me.onColorScheme();
+    }
+
+    // The columns, for a phone or not. A count typed in one is told to whoever owns the data
+    get columnDefs() {
+        return partsColumns({
+            phone  : this.phone,
+            /**
+             * A count was typed in a cell: the quantity a job needs of a part, or the part's stock on hand
+             * @event lineEdit
+             * @param {Object} row The part line
+             * @param {String} field `needed` or `onHand`
+             * @param {Number} value
+             */
+            onEdit : edit => this.trigger('lineEdit', edit)
+        });
     }
 
     doDestroy() {
@@ -190,7 +209,7 @@ export default class PartsCard extends Panel {
 
         if (gridApi) {
             // The description wraps on a phone, a column definition
-            gridApi.setGridOption('columnDefs', partsColumns({ phone }));
+            gridApi.setGridOption('columnDefs', this.columnDefs);
             gridApi.setGridOption('rowHeight', phone ? 44 : undefined);
             gridApi.resetRowHeights();
             this.syncColumns();

@@ -13,6 +13,9 @@
  *   service day and the now line. See {@link RepairSchedule}.
  * - **AG Grid in a Bryntum Panel** — the part lines grouped by job or by part, narrowed by the job picked in the
  *   plan and updated by transaction. See {@link PartsCard}.
+ * - **Editing in AG Grid, written to Bryntum stores** — a count typed in the grid goes to the part's or the job's
+ *   record, so the plan, the charts and the figures follow and Undo takes it back. See {@link PartsColumns} and
+ *   {@link RepairCentreApp#function-onLineEdit}.
  * - **AG Charts in a Bryntum Panel** — the projected stock of a part, a column for each day that goes under zero
  *   where the jobs are short, with a cross line for the safety stock. See {@link StockCard} and {@link StockChart}.
  * - **A chart aligned to the plan's time axis** — the jobs of each day by readiness, a category axis padded so

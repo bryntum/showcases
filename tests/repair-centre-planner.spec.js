@@ -192,6 +192,36 @@ test.describe('Repair Centre Planner, rules', () => {
         await expect(page.locator('.rc-parts-grid .ag-row-selected')).toHaveCount(0);
     });
 
+    test('a count typed in the grid is followed by the plan, the figures and Undo', async({ page }) => {
+        const
+            cell   = (id, column) => row(page, id).locator(`.ag-cell[col-id="${column}"]`),
+            type   = async(target, text) => {
+                await target.click();
+                await page.keyboard.press('ControlOrMeta+a');
+                await page.keyboard.type(text);
+                await page.keyboard.press('Enter');
+            },
+            onHand = cell('4826-1:PG-64410', 'onHand');
+
+        await open(page);
+        await job(page, '4826-1').click();
+        // The planetary gear set the final drive is short of is counted again: one more on the shelf
+        await type(onHand, '1');
+
+        await expect(onHand).toHaveText('1');
+        await expect(row(page, '4826-1:PG-64410')).toContainText('Parts ready');
+        await expect(job(page, '4826-1').locator('.rc-status-short')).toHaveCount(0);
+        await expect(kpi(page, 'blocked')).toHaveText('2');
+
+        // A job cannot need none of a part: the count stays
+        await type(cell('4826-1:PG-64410', 'needed'), '0');
+        await expect(cell('4826-1:PG-64410', 'needed')).toHaveText('1');
+
+        await page.locator('[data-ref="undo"]').click();
+        await expect(onHand).toHaveText('0');
+        await expect(kpi(page, 'blocked')).toHaveText('3');
+    });
+
     test('a job cannot be dragged to a bay of another shop', async({ page }) => {
         await open(page);
 
