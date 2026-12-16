@@ -228,23 +228,23 @@ test.describe('Repair Centre Planner, rules', () => {
         await expect(kpi(page, 'blocked')).toHaveText('3');
     });
 
-    test('a job cannot be dragged to a bay of another shop', async({ page }) => {
+    test('a dragged job stays in its bay', async({ page }) => {
         await open(page);
 
         const
             from = await job(page, '4826-1').boundingBox(),
             to   = await job(page, '4821-3').boundingBox();
 
-        // From the transmission bay down to engine bay 2
+        // Pulled down towards engine bay 2, and three days to the right
         await page.mouse.move(from.x + 30, from.y + from.height / 2);
         await page.mouse.down();
-        await page.mouse.move(from.x + 30, to.y + to.height / 2, { steps : 8 });
-        // The drag is under way, and the bay refuses it
-        await expect(page.locator('.b-tooltip')).toContainText('Not a bay of the Component shop');
+        await page.mouse.move(from.x + 30 + from.width / 2, to.y + to.height / 2, { steps : 8 });
+        await page.mouse.move(from.x + 30 + from.width * 1.5, to.y + to.height / 2, { steps : 8 });
         await page.mouse.up();
 
+        // It moved in time, to Thursday 21 where its gear set is in, and not to the other bay
+        await expect(kpi(page, 'blocked')).toHaveText('2');
         await expect(page.locator('.b-sch-event-wrap[data-event-id="4826-1"][data-resource-id="tb"]')).toBeVisible();
-        await expect(kpi(page, 'blocked')).toHaveText('3');
     });
 
 });
