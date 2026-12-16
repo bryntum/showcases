@@ -7,7 +7,8 @@ the parts, the projected stock and the key figures follow.
 ## What it shows
 
 - **Repair plan** (Bryntum Scheduler): twelve bays grouped by shop, two working weeks of jobs, the steps of a work
-  order chained with dependencies. Drag a job, or use its menu to move it to the first date its parts are in.
+  order chained with dependencies. Drag a job, or use its menu to move it to the first date its parts are in. A
+  dragged job goes from day to day, and both charts show the plan with the job on the day it is over.
 - **Jobs per day**: under the plan, a bar for each day of its time axis with the jobs under way by readiness (AG
   Charts), so the days a shortage bites stand out.
 - **Resolve shortages**: moves every job that starts before its parts arrive to the first date they are there. The

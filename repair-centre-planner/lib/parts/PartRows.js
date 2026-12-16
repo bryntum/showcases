@@ -53,15 +53,16 @@ export function byUrgency(rows) {
 /**
  * What the jobs need, for PartsLedger#project
  * @param {JobModel[]} jobs
+ * @param {Map} [moved] `{ start }` in ms by job id, for the jobs counted on another day than they are planned
  * @returns {Object[]} `{ id, jobId, part, qty, date }`
  */
-export function demands(jobs) {
+export function demands(jobs, moved) {
     return jobs.flatMap(job => job.parts.map(({ part, qty }) => ({
         id    : lineId(job, part),
         jobId : job.id,
         part,
         qty,
-        date  : job.startDate.getTime()
+        date  : moved?.get(job.id)?.start ?? job.startDate.getTime()
     })));
 }
 

@@ -76,6 +76,8 @@ export default class RepairSchedule extends Scheduler {
         forceFit                  : true,
         // Monday to Friday
         workingTime               : { fromDay : 1, toDay : 6 },
+        // A dragged job goes from day to day, as it will be placed
+        snap                      : true,
         multiEventSelect          : false,
         zoomOnMouseWheel          : false,
         zoomOnTimeAxisDoubleClick : false,

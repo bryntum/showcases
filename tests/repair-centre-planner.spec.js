@@ -105,11 +105,17 @@ test.describe('Repair Centre Planner', () => {
             day  = from.width / 2,
             y    = from.y + from.height / 2;
 
+        const
+            strip = page.locator('.rc-strip-chart canvas').first(),
+            short = await inked(strip, '--rc-short');
+
         // Three days later, Thursday 21: the planetary gear set is in that morning
         await page.mouse.move(from.x + 30, y);
         await page.mouse.down();
         await page.mouse.move(from.x + 30 + day, y, { steps : 5 });
         await page.mouse.move(from.x + 30 + day * 3, y, { steps : 5 });
+        // Still held: the jobs-per-day chart already counts the job on the day it is over, where it is not short
+        await expect.poll(() => inked(strip, '--rc-short')).toBeLessThan(short);
         await page.mouse.up();
 
         await expect(job(page, '4826-1').locator('.rc-status-arriving')).toBeVisible();
