@@ -1,0 +1,137 @@
+/* A tablet and a phone (RepairCentreApp#size). A tablet stacks the cards in a page that scrolls; a phone shows one
+ * card at a time, picked by the tabs. The widgets' own configs are set in RepairCentreApp#updateSize */
+
+.rc-app.rc-tablet, .rc-app.rc-phone {
+    /* Controls a finger can hit */
+    .rc-primary.b-button, .rc-quiet.b-button, .rc-chip.b-button, .rc-expedite.b-button {
+        --b-button-height : 2.75rem;
+    }
+
+    .rc-segments.b-button-group {
+        --b-button-height : 2.375rem;
+    }
+
+    .rc-kpis {
+        grid-template-columns : repeat(2, minmax(0, 1fr));
+    }
+
+    /* The tools wrap under one another rather than squeezing each other */
+    .rc-card-tools.b-toolbar .b-toolbar-content {
+        flex-wrap : wrap;
+        row-gap   : 0.375rem;
+    }
+
+    .rc-card.b-panel > .b-panel-header {
+        padding-block : 0.25rem;
+    }
+}
+
+/* Stacked: each card as tall as it needs, the page scrolls */
+.rc-app.rc-tablet {
+    /* The plan is as tall as its rows (PlanCard#size) */
+    .rc-plan {
+        flex       : none;
+        min-height : 0;
+    }
+
+    .rc-below {
+        flex : none;
+
+        .rc-parts, .rc-stock {
+            flex   : none;
+            height : 24rem;
+        }
+    }
+}
+
+/* One card at a time fills what the figures and the tabs leave */
+.rc-app.rc-phone {
+    --b-container-padding : 0.625rem;
+
+    /* The tabs share the width */
+    .rc-tabs {
+        flex  : none;
+        width : 100%;
+
+        .b-button-group-content {
+            flex : 1;
+        }
+
+        .b-button {
+            flex      : 1 1 0;
+            min-width : 0;
+        }
+    }
+
+    /* The tabs name the card shown: its own title gives its room to the tools */
+    .rc-card.b-panel > .b-panel-header {
+        --b-panel-header-padding : 0 0.5rem;
+
+        .b-header-title {
+            display : none;
+        }
+    }
+
+    .rc-card-tools.b-toolbar {
+        --b-toolbar-padding : 0;
+
+        .b-toolbar-content {
+            flex-wrap : nowrap;
+        }
+    }
+
+    /* The job the parts are narrowed to gives way to the grouping beside it */
+    .rc-chip.b-button {
+        flex      : 0 1 auto;
+        min-width : 0;
+
+        .b-button-label {
+            overflow      : hidden;
+            text-overflow : ellipsis;
+        }
+    }
+
+    /* Two rows of tiles as tall as one another */
+    .rc-kpis {
+        grid-auto-rows : 1fr;
+    }
+
+    /* A figure under its label, which takes two lines where it needs them */
+    .rc-kpi {
+        flex-direction  : column;
+        align-items     : flex-start;
+        /* The figures of a row stand on one line, whatever the lines of their labels */
+        justify-content : space-between;
+        gap             : 0.25rem;
+        padding        : 0.5rem 0.75rem;
+
+        .rc-kpi-label {
+            font-size   : var(--rc-size-sm);
+            white-space : normal;
+        }
+
+        .rc-kpi-note {
+            display : none;
+        }
+
+        .rc-kpi-value {
+            font-size  : 1.25rem;
+            text-align : start;
+        }
+    }
+
+    .rc-plan, .rc-below {
+        flex       : 1;
+        min-height : 20rem;
+    }
+
+    .rc-below .rc-parts, .rc-below .rc-stock {
+        flex : 1;
+    }
+
+    /* Every bar carries its readiness as an icon, and the parts name it: the key gives its room to the button. The
+       grouping needs no label beside it */
+    .rc-legend, .rc-tool-label {
+        display : none;
+    }
+}

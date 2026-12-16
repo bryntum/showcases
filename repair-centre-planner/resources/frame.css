@@ -1,0 +1,257 @@
+/* The frame of the app (RepairCentreApp.js): the tinted frame, the key figures (KpiBar.js) and the cards, plus the
+ * inline SVG icons (util/Icons.js) */
+
+.rc-app.b-container {
+    --b-primary               : var(--rc-brand);
+    --b-container-padding     : 0.875rem;
+    --b-container-gap         : var(--rc-gap);
+    --b-widget-border-radius  : var(--rc-radius-control);
+    /* The shell frames the app with this radius (shared/shell.css) */
+    --sc-panel-radius : var(--rc-radius-panel);
+
+    /* Over the frame the shell paints: translucent, so the page's glow comes through */
+    background-color : var(--rc-panel);
+    border-color     : var(--rc-panel-border);
+    color            : var(--rc-text);
+    font-size        : var(--rc-size-base);
+    overflow-y       : auto;
+}
+
+/* The page under the shell (shared/shell.css paints it on the body) */
+body {
+    background-color : var(--rc-page);
+
+    --sc-glow-sky : var(--rc-glow);
+}
+
+/* The app fills the window: a narrow gutter where the shell has its wide one (shared/shell.css, whose rule for touch
+ * and small screens still takes the gutter away) */
+@media (width >= 1000px) and (height >= 700px) and (pointer: fine) {
+    :root {
+        --sc-gutter : 0.875rem;
+    }
+}
+
+/* The app's padding is its own: what is in it starts from none */
+.rc-app > * {
+    --b-container-padding : 0;
+}
+
+/* The key figures: a tile each, the label and its note, the figure at the far end */
+.rc-kpis {
+    display               : grid;
+    flex                  : none;
+    grid-template-columns : repeat(4, minmax(0, 1fr));
+    gap                   : var(--rc-gap);
+    /* The tiles' outlines are drawn outside them, at the row's edges too */
+    overflow              : visible;
+}
+
+.rc-kpi {
+    display          : flex;
+    align-items      : center;
+    justify-content  : space-between;
+    gap              : 0.75rem;
+    min-width        : 0;
+    padding          : 0.625rem 1rem;
+    border-radius    : var(--rc-radius-card);
+    background-color : var(--rc-surface);
+    box-shadow       : var(--rc-card-shadow);
+
+    .rc-kpi-text {
+        display        : flex;
+        flex-direction : column;
+        min-width      : 0;
+    }
+
+    .rc-kpi-label, .rc-kpi-note {
+        overflow      : hidden;
+        text-overflow : ellipsis;
+        white-space   : nowrap;
+    }
+
+    .rc-kpi-label {
+        font-weight : 600;
+    }
+
+    .rc-kpi-note {
+        color     : var(--rc-text-3);
+        font-size : var(--rc-size-sm);
+    }
+
+    /* A figure that changes keeps its width, so the label beside it stays where it is */
+    .rc-kpi-value {
+        flex                 : none;
+        min-width            : 2ch;
+        font-size            : 1.5rem;
+        font-weight          : 700;
+        font-variant-numeric : tabular-nums;
+        letter-spacing       : -0.01em;
+        line-height          : 1;
+        text-align           : end;
+    }
+
+    &.rc-kpi-alert .rc-kpi-value {
+        color : var(--rc-short);
+    }
+}
+
+/* The plan takes what the cards under it leave. Each has a least height: a short window scrolls the app
+ * (`overflow-y` above) rather than cropping a card */
+.rc-plan {
+    flex       : 1.6;
+    min-height : 25rem;
+}
+
+.rc-below {
+    flex       : 1;
+    min-height : 14rem;
+
+    --b-container-padding : 0;
+    --b-container-gap     : var(--rc-gap);
+
+    .rc-parts {
+        flex : 1.8;
+    }
+
+    .rc-stock {
+        flex : 1;
+    }
+}
+
+/* The cards */
+.rc-card.b-panel {
+    min-width     : 0;
+    overflow      : hidden;
+    border-radius : var(--rc-radius-card);
+    box-shadow    : var(--rc-card-shadow);
+
+    --b-panel-background          : var(--rc-surface);
+    --b-panel-padding             : 0;
+    --b-panel-with-header-padding : 0;
+    --b-panel-gap                 : 0;
+    --b-panel-header-background   : var(--rc-surface);
+    --b-panel-header-padding      : 0 0.625rem 0 1rem;
+    --b-panel-header-font-size    : 0.9375rem;
+
+    /* The title keeps its width, the tools beside it give way */
+    .b-header-title {
+        flex : none;
+    }
+
+    > .b-panel-header {
+        min-height       : var(--rc-card-header);
+        border-block-end : 1px solid var(--rc-border);
+        font-weight      : 600;
+    }
+}
+
+.rc-card-tools.b-toolbar {
+    /* The tools fill the header beside the title, the fill among them pushing what follows to the far end */
+    flex      : 1;
+    min-width : 0;
+
+    --b-toolbar-padding    : 0 0 0 1.25rem;
+    --b-toolbar-background : transparent;
+    --b-toolbar-gap        : 0.625rem;
+}
+
+/* What a card shows, beside its title */
+.rc-card-note.b-widget {
+    /* A block, so the text ends in an ellipsis where the button beside it needs the room */
+    display       : block;
+    flex          : 0 1 auto;
+    min-width     : 0;
+    overflow      : hidden;
+    color         : var(--rc-text-2);
+    font-size     : var(--rc-size-base);
+    font-weight   : 500;
+    text-overflow : ellipsis;
+    white-space   : nowrap;
+}
+
+.rc-tool-label {
+    color     : var(--rc-text-3);
+    font-size : var(--rc-size-sm);
+}
+
+/* The one action of the plan */
+.rc-primary.b-button {
+    border        : 0;
+    border-radius : var(--rc-radius-button);
+
+    --b-button-height      : var(--rc-control);
+    --b-button-background  : var(--rc-accent-solid);
+    --b-button-color       : var(--rc-on-accent);
+    --b-button-font-weight : 600;
+}
+
+/* Undo and Reset: plain text beside the plan's one action */
+.rc-quiet.b-button {
+    border        : 0;
+    border-radius : var(--rc-radius-button);
+
+    --b-button-height      : var(--rc-control);
+    --b-button-background  : transparent;
+    --b-button-color       : var(--rc-text-2);
+    --b-button-font-weight : 500;
+}
+
+/* The job the grid is narrowed to: a soft chip, its cross taking the narrowing away */
+.rc-chip.b-button {
+    border        : 0;
+    border-radius : var(--rc-radius-button);
+
+    --b-button-height      : var(--rc-control);
+    --b-button-background  : var(--rc-brand-soft);
+    --b-button-color       : var(--rc-brand-text);
+    --b-button-font-weight : 500;
+}
+
+/* Bringing an order forward costs rush freight: outlined in the colour of the shortage it answers */
+.rc-expedite.b-button {
+    border-radius : var(--rc-radius-button);
+
+    --b-button-height       : var(--rc-control);
+    --b-button-background   : transparent;
+    --b-button-color        : var(--rc-short);
+    --b-button-border-color : var(--rc-short);
+    --b-button-font-weight  : 600;
+}
+
+/* Segmented controls: the grid's grouping, a phone's tabs */
+.rc-segments.b-button-group {
+    --b-button-group-padded-padding            : 0.1875em;
+    --b-button-group-padded-background         : var(--rc-seg-bg);
+    --b-button-group-padded-pressed-background : var(--rc-seg-on);
+    --b-button-group-border-radius             : var(--rc-radius-button);
+    --b-button-height                          : 1.75rem;
+    --b-button-font-weight                     : 500;
+}
+
+/* Inline SVG icons, sized by the text */
+.rc-icon {
+    display     : inline-flex;
+    flex        : none;
+    width       : 1.15em;
+    height      : 1.15em;
+    align-items : center;
+
+    svg {
+        width  : 100%;
+        height : 100%;
+        fill   : currentColor;
+    }
+}
+
+.rc-status {
+    &.rc-status-ready { color : var(--rc-ready); }
+    &.rc-status-arriving { color : var(--rc-arriving); }
+    &.rc-status-short { color : var(--rc-short); }
+}
+
+.rc-load-error {
+    margin     : auto;
+    color      : var(--rc-text-2);
+    text-align : center;
+}

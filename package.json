@@ -22,7 +22,8 @@
         "6g-programme-office",
         "ev-operations",
         "logistics-control-tower",
-        "offshore-wind-dispatch"
+        "offshore-wind-dispatch",
+        "repair-centre-planner"
     ],
     "scripts": {
         "dev": "vite",

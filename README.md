@@ -16,6 +16,30 @@ you can open in the browser, read the source of, and copy as a starting point.
 
 ## The showcases
 
+### Repair Centre Planner
+
+<a href="https://bryntum.com/showcase/repair-centre-planner/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="gallery/repair-centre-planner-dark-1200.png">
+    <img src="gallery/repair-centre-planner-light-1200.png" alt="Repair Centre Planner: repair jobs on the bays of a remanufacturing centre in Bryntum Scheduler, coloured by whether their parts are in, over the parts in AG Grid and a part's projected stock in AG Charts">
+  </picture>
+</a>
+
+The remanufacturing centre of a heavy-equipment maker: engines, transmissions and hydraulics come in from customers'
+machines and go back rebuilt. The plan is **Bryntum Scheduler**: twelve bays in three shops, the steps of each work
+order chained by the scheduling engine. Every part a job needs is a row in **AG Grid**, and a part's stock over the
+fortnight is an **AG Charts** chart.
+
+* A job's colour says whether its parts are there when it starts. Move the job, and the grid, the charts and the
+  figures at the top follow
+* Two ways out of a shortage: move the job to when its parts are in, at the cost of late days, or bring the order
+  forward, at the cost of rush freight
+* Undo takes back one change at a time, across the plan and the orders
+
+**Built with** Scheduler (Enterprise tier), AG Grid Enterprise and AG Charts Enterprise ·
+**[Live demo](https://bryntum.com/showcase/repair-centre-planner/)** ·
+**[Source and walkthrough](repair-centre-planner/)**
+
 ### 6G Programme Office
 
 <a href="https://bryntum.com/showcase/6g-programme-office/">
