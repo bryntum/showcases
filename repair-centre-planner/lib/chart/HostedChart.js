@@ -17,7 +17,8 @@ ModuleRegistry.registerModules([
 ]);
 
 const
-    animationMs = 250,
+    // Of a chart drawn anew. A change to what is shown takes half of it, after a quarter of it (see show())
+    animationMs = 450,
     fontFamily  = 'Montserrat Variable, Helvetica Neue, Arial, sans-serif';
 
 /**
@@ -57,10 +58,15 @@ export default class HostedChart {
     /**
      * Shows new data
      * @param {Object} shown What options() reads
+     * @param {Object} [options]
+     * @param {Boolean} [options.anew] `true` when this is another thing than was shown, not the same thing changed.
+     * AG Charts starts the animation of a change a quarter into its duration, the time it keeps for what leaves the
+     * chart, which reads as a delay after a click. Drawn anew the chart grows from its axis at once
      * @returns {Promise} Resolves once drawn
      */
-    show(shown) {
+    show(shown, { anew = false } = {}) {
         this.shown = shown;
+        anew && this.chart?.resetAnimations();
 
         return this.redraw();
     }
@@ -106,9 +112,7 @@ export default class HostedChart {
                     }
                 },
                 background  : { visible : false },
-                // Not for someone who asked the system for less motion. Short: the time is shared out over the phases
-                // of an update (what leaves, what changes, what comes in), so the default second starts late and
-                // ends long after the click that asked for it
+                // Not for someone who asked the system for less motion
                 animation   : { enabled : !matchMedia('(prefers-reduced-motion: reduce)').matches, duration : animationMs },
                 // In development a wrong option throws instead of quietly falling back
                 validations : import.meta.env.DEV ? { throwOn : ['error', 'warning', 'deprecation'] } : undefined,
