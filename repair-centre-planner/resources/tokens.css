@@ -1,0 +1,78 @@
+/* The showcase's own colours and sizes. On the root, not the app, as the tooltips and menus render outside the app's
+ * element. Colours follow the page's `color-scheme` (light-dark()) */
+
+:root {
+    /* Surfaces and lines: the page behind the app, the plate the cards stand on, the cards. Dark mode is a navy, its
+       surfaces, lines and text all of the one blue hue */
+    --rc-page          : light-dark(#edf1f6, #0e1422);
+    --rc-glow          : light-dark(rgb(108 207 250 / 30%), rgb(55 104 122 / 10%));
+    --rc-panel         : light-dark(rgb(255 255 255 / 52%), rgb(12 17 30 / 55%));
+    --rc-panel-border  : light-dark(rgb(21 40 80 / 14%), rgb(255 255 255 / 14%));
+    --rc-surface       : light-dark(#fff, #1a2236);
+    --rc-surface-2     : light-dark(#f5f7fa, #1f2940);
+    --rc-border        : light-dark(#dde1e7, #2b3650);
+    --rc-border-strong : light-dark(#b9c1cc, #46536f);
+    --rc-line          : light-dark(#edf0f4, #232c42);
+    /* The bay column of the plan and its headings: in dark mode a shade under the days beside it */
+    --rc-locked        : light-dark(#fff, #141a2b);
+    --rc-locked-head   : light-dark(#f5f7fa, #171e31);
+    --rc-tip           : light-dark(#fff, #263150);
+    /* A card's outline and the little shadow under it. light-dark() takes colours only, so the colours are tokens
+       of their own and the shadow is made of them */
+    --rc-card-ring     : light-dark(rgb(21 40 80 / 10%), rgb(140 165 230 / 22%));
+    --rc-card-drop     : light-dark(rgb(21 40 80 / 8%), transparent);
+    --rc-card-shadow   : 0 0 0 1px var(--rc-card-ring), 0 1px 3px var(--rc-card-drop);
+
+    /* Text: the third is the lightest allowed, 5:1 on the card */
+    --rc-text   : light-dark(#15181d, #e8ecf5);
+    --rc-text-2 : light-dark(#4b5462, #aab4c8);
+    --rc-text-3 : light-dark(#677080, #8792aa);
+
+    /* Brand */
+    --rc-brand        : light-dark(#0076f8, #6b9bf5);
+    --rc-accent-solid : light-dark(#006ee6, #6b9bf5);
+    --rc-on-accent    : light-dark(#fff, #0e1422);
+    --rc-brand-text   : light-dark(#0a5fd1, #8db4ff);
+    /* A row under the pointer: opaque in the plan, whose cells have a background of their own, a tint in the grid */
+    --rc-row-hover    : color-mix(in srgb, var(--rc-brand) 6%, var(--rc-surface));
+    --rc-hover-tint   : color-mix(in srgb, var(--rc-brand) 6%, transparent);
+    --rc-brand-soft   : light-dark(#e6f0fe, #1f2d5a);
+
+    /* Readiness of a job and of a part line: always with an icon shape and words. The three differ in lightness as
+       well as hue */
+    --rc-ready      : light-dark(#0f7f6e, #4fc7b3);
+    --rc-arriving   : light-dark(#1f6fd0, #6fb0ff);
+    --rc-short      : light-dark(#c2410c, #ff9466);
+
+    /* The jobs-per-day columns: ready and arriving are quiet tints of one lightness, a step stronger than the jobs'
+       bars above them, so the jobs short of a part are the one sharp colour */
+    --rc-ready-mark    : light-dark(#9ccdc3, #2f6b63);
+    --rc-arriving-mark : light-dark(#a8c4ec, #3b5a8f);
+
+    /* The stock chart: a day's stock is a quiet blue column, so the days short of a part are the one sharp colour */
+    --rc-stock-mark : light-dark(#8fb4ea, #44679f);
+
+    /* Plan marks: the dependency lines, the now line with its tab (slate in light, a raised surface in dark), a
+       bay's service day */
+    --rc-dep     : light-dark(#b3bac4, #46536f);
+    --rc-now     : light-dark(#5b6675, #5a6785);
+    --rc-on-now  : light-dark(#fff, #e8ecf5);
+    --rc-service : light-dark(rgb(103 112 128 / 14%), rgb(170 180 200 / 12%));
+
+    /* Segmented controls */
+    --rc-seg-bg : light-dark(rgb(21 24 29 / 6%), rgb(255 255 255 / 7%));
+    --rc-seg-on : light-dark(#fff, #33405c);
+
+    /* Shape and spacing */
+    --rc-radius-control : 0.375rem;
+    --rc-radius-button  : 0.5rem;
+    --rc-radius-card    : 0.75rem;
+    --rc-radius-panel   : 1.25rem;
+    --rc-gap            : 0.75rem;
+    --rc-card-header    : 3rem;
+    --rc-control        : 2rem;
+
+    --rc-size-xs   : 0.6875rem;
+    --rc-size-sm   : 0.75rem;
+    --rc-size-base : 0.8125rem;
+}

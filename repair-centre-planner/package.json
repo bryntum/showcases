@@ -1,0 +1,21 @@
+{
+    "name": "@showcases/repair-centre-planner",
+    "description": "Repair Centre Planner: repair jobs planned on bays in Bryntum Scheduler against the parts they need, with the part lines in AG Grid and the projected stock in AG Charts",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "license": "MIT",
+    "dependencies": {
+        "@phosphor-icons/core": "^2.1.1",
+        "@showcases/shared": "*",
+        "ag-charts-community": "14.3.0",
+        "ag-charts-enterprise": "14.3.0",
+        "ag-grid-community": "36.3.0",
+        "ag-grid-enterprise": "36.3.0"
+    },
+    "peerDependencies": {
+        "@bryntum/core-enterprise": "8.0.2",
+        "@bryntum/grid-enterprise": "8.0.2",
+        "@bryntum/scheduler-enterprise": "8.0.2"
+    }
+}

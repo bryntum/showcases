@@ -25,6 +25,12 @@ import poLightThumbPng from './gallery/6g-programme-office-light-1200.png';
 import poDarkThumb800 from './gallery/6g-programme-office-dark-800.webp';
 import poDarkThumb1600 from './gallery/6g-programme-office-dark-1600.webp';
 import poDarkThumbPng from './gallery/6g-programme-office-dark-1200.png';
+import rcpLightThumb800 from './gallery/repair-centre-planner-light-800.webp';
+import rcpLightThumb1600 from './gallery/repair-centre-planner-light-1600.webp';
+import rcpLightThumbPng from './gallery/repair-centre-planner-light-1200.png';
+import rcpDarkThumb800 from './gallery/repair-centre-planner-dark-800.webp';
+import rcpDarkThumb1600 from './gallery/repair-centre-planner-dark-1600.webp';
+import rcpDarkThumbPng from './gallery/repair-centre-planner-dark-1200.png';
 // Generated with the hero tiles, see `hoverHotspots()`
 import hotspots from './gallery/hero-hotspots.json';
 
@@ -41,6 +47,20 @@ const
     },
     // Latest first, the first is also the featured one in index.html
     showcases   = [
+        {
+            title       : 'Repair Centre Planner',
+            description : 'The repair jobs of a remanufacturing centre on its bays, coloured by whether their parts ' +
+                'are in: move a job or bring an order forward and see the shortages, the late days and the freight.',
+            products : ['Scheduler', 'AG Grid', 'AG Charts'],
+            url      : './repair-centre-planner/',
+            source   : 'https://github.com/bryntum/showcases/tree/main/repair-centre-planner',
+            thumb    : {
+                light  : { webp : `${rcpLightThumb800} 800w, ${rcpLightThumb1600} 1600w`, png : rcpLightThumbPng },
+                dark   : { webp : `${rcpDarkThumb800} 800w, ${rcpDarkThumb1600} 1600w`, png : rcpDarkThumbPng },
+                width  : 1200,
+                height : 741
+            }
+        },
         {
             title       : '6G Programme Office',
             description : 'A Nordic operator\'s 6G rollout of 4,000 sites: drag the spectrum licence gate and see ' +

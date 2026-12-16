@@ -16,21 +16,21 @@ test.describe('Gallery', () => {
         expect(errors).toEqual([]);
     });
 
-    test('features the latest showcase, 6G Programme Office', async({ page }) => {
-        const featured = page.getByRole('region', { name : '6G Programme Office' });
+    test('features the latest showcase, Repair Centre Planner', async({ page }) => {
+        const featured = page.getByRole('region', { name : 'Repair Centre Planner' });
 
-        await expect(featured.getByRole('heading', { level : 2, name : '6G Programme Office' })).toBeVisible();
+        await expect(featured.getByRole('heading', { level : 2, name : 'Repair Centre Planner' })).toBeVisible();
         await expect(featured.getByRole('list', { name : 'Built with' }).getByRole('listitem'))
-            .toHaveText(['Gantt', 'AG Grid', 'AG Charts']);
+            .toHaveText(['Scheduler', 'AG Grid', 'AG Charts']);
         await expect(featured.getByRole('link', { name : 'Live demo' }))
-            .toHaveAttribute('href', './6g-programme-office/');
+            .toHaveAttribute('href', './repair-centre-planner/');
         await expect(featured.getByRole('link', { name : 'Source' }))
-            .toHaveAttribute('href', 'https://github.com/bryntum/showcases/tree/main/6g-programme-office');
+            .toHaveAttribute('href', 'https://github.com/bryntum/showcases/tree/main/repair-centre-planner');
         await expect(page.getByRole('link', { name : 'Try the latest demo' }))
-            .toHaveAttribute('href', './6g-programme-office/');
+            .toHaveAttribute('href', './repair-centre-planner/');
         // Every showcase has its card, the latest first
-        await expect(page.locator('[data-cards] .card h3')).toHaveText(['6G Programme Office', 'Offshore Wind Dispatch',
-            'Logistics Control Tower', 'EV Operations']);
+        await expect(page.locator('[data-cards] .card h3')).toHaveText(['Repair Centre Planner', '6G Programme Office',
+            'Offshore Wind Dispatch', 'Logistics Control Tower', 'EV Operations']);
     });
 
     test('shows the EV Operations card', async({ page }) => {

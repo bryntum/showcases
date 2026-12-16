@@ -1,0 +1,218 @@
+/* The repair plan (schedule/RepairSchedule.js) in its card (panel/PlanCard.js): the key in the header, the bays, the
+ * jobs' bars, the dependency lines, the now line and a job's tooltip (schedule/JobTip.js) */
+
+/* The key to the bars' colours, beside the title */
+.rc-legend {
+    display     : flex;
+    gap         : 1rem;
+    color       : var(--rc-text-2);
+    font-size   : var(--rc-size-sm);
+    font-weight : 500;
+    white-space : nowrap;
+
+    .rc-legend-key {
+        display     : inline-flex;
+        align-items : center;
+        gap         : 0.35em;
+    }
+}
+
+.rc-plan .b-scheduler {
+    --b-grid-background              : var(--rc-surface);
+    --b-grid-cell-background         : var(--rc-surface);
+    /* The line between the bays and the days, which the strip under the plan continues */
+    --b-grid-splitter-color          : var(--rc-border);
+    --b-grid-splitter-narrow-color   : var(--rc-border);
+    /* The row under the pointer and the row of the job picked, in the brand's hue */
+    --b-grid-cell-hover-background          : var(--rc-row-hover);
+    --b-grid-cell-selected-background       : var(--rc-brand-soft);
+    --b-grid-cell-hover-selected-background : var(--rc-brand-soft);
+    --b-grid-header-background       : var(--rc-surface-2);
+    --b-grid-header-border-color     : var(--rc-border);
+    --b-grid-cell-border-color       : var(--rc-line);
+    --b-grid-header-font-weight      : 600;
+    --b-grid-header-color            : var(--rc-text-2);
+    --b-grid-header-font-size        : var(--rc-size-sm);
+    --b-group-header-background      : var(--rc-surface-2);
+    --b-sch-event-font-size          : var(--rc-size-sm);
+    --b-sch-event-font-weight        : 500;
+    --b-sch-event-border-radius      : 0.25rem;
+    --b-sch-event-padding-inline     : 0.3125rem;
+    /* Every dependency is one hairline, in a slate that stays under the bars */
+    --b-dependency-color             : var(--rc-dep);
+    --b-dependency-stroke-width      : 1;
+    --b-dependency-hover-stroke-width : 1.5;
+    /* The now line and its tab share one colour */
+    --b-time-range-line-color             : var(--rc-now);
+    --b-time-range-line-primary           : var(--rc-now);
+    --b-time-range-line-width             : 1px;
+    --b-time-range-line-header-background : var(--rc-now);
+    --b-time-range-header-background      : var(--rc-now);
+    --b-time-range-color                  : var(--rc-on-now);
+    --b-time-range-line-label-color       : var(--rc-on-now);
+
+    font-size : var(--rc-size-base);
+}
+
+/* Under the plan: the jobs of each day by readiness (chart/ReadinessChart.js). The label is as wide as the bay
+ * column, so each bar stands under its day */
+.rc-strip.b-container {
+    flex               : none;
+    height             : 4.25rem;
+    border-block-start : 1px solid var(--rc-border);
+    background-color   : var(--rc-surface-2);
+
+    --b-container-padding : 0;
+    --b-container-gap     : 0;
+
+    .rc-strip-label {
+        display             : flex;
+        flex                : none;
+        flex-direction      : column;
+        justify-content     : center;
+        padding-inline      : 0.75rem;
+        border-inline-end   : 1px solid var(--rc-border);
+        color               : var(--rc-text-3);
+        font-size           : var(--rc-size-sm);
+
+        b {
+            color       : var(--rc-text-2);
+            font-weight : 600;
+        }
+    }
+
+    /* A line at the end of each day, as in the plan above */
+    .rc-strip-chart {
+        min-width        : 0;
+        background-image : repeating-linear-gradient(
+            to right,
+            transparent 0 calc(10% - 1px),
+            var(--rc-line) calc(10% - 1px) 10%
+        );
+    }
+}
+
+/* The lines to and from the job under the pointer, and a line under it, stand out from the rest */
+.rc-plan .b-sch-dependency.b-sch-dependency-over {
+    --b-dependency-color : var(--rc-text-2);
+}
+
+/* A bay's service day: a quiet grey band, named on the line of the jobs' names */
+.rc-plan .b-sch-resource-time-range {
+    --b-resource-time-range-align-items : center;
+
+    background-color : var(--rc-service);
+    color            : var(--rc-text-3);
+    font-size        : var(--rc-size-xs);
+    white-space      : nowrap;
+}
+
+/* The bay column, its header and the label of the strip under it are one darker band in dark mode */
+.rc-plan .b-grid-sub-grid-locked,
+.rc-plan .b-grid-header-scroller-locked {
+    --b-grid-cell-background    : var(--rc-locked);
+    --b-grid-header-background  : var(--rc-locked-head);
+    --b-group-header-background : var(--rc-locked-head);
+}
+
+.rc-strip .rc-strip-label {
+    background-color : var(--rc-locked-head);
+}
+
+/* A tooltip is a raised surface of the page's own hue. Tooltips render outside the app's element */
+.b-bryntum.b-popup.b-tooltip {
+    --b-popup-background : var(--rc-tip);
+}
+
+/* A job's bar: the readiness icon, then as much of the work order, component and step as fits */
+.b-sch-event.rc-job {
+    gap            : 0.4em;
+    /* The bar's width decides what its text shows */
+    container-type : inline-size;
+
+    --b-sch-event-color : var(--rc-text);
+
+    .rc-job-icon {
+        display   : inline-flex;
+        flex      : none;
+        font-size : 1.1em;
+    }
+
+    .rc-job-text {
+        overflow      : hidden;
+        text-overflow : ellipsis;
+        white-space   : nowrap;
+    }
+
+    /* A short bar names its step alone, a middling one its work order and step */
+    @container (width < 15rem) {
+        .rc-job-component {
+            display : none;
+        }
+    }
+
+    @container (width < 10.5rem) {
+        .rc-job-order {
+            display : none;
+        }
+    }
+
+    /* The shortest bars are their icon alone, which carries the readiness; the tooltip names the job */
+    @container (width < 4.5rem) {
+        .rc-job-text {
+            display : none;
+        }
+    }
+
+    /* The jobs that need the part picked in the grid */
+    &.rc-job-uses-part {
+        outline        : 2px solid var(--rc-brand);
+        outline-offset : 1px;
+    }
+}
+
+/* A job's tooltip */
+.rc-tip {
+    display        : flex;
+    flex-direction : column;
+    gap            : 0.125rem;
+    min-width      : 19rem;
+    font-size      : var(--rc-size-base);
+
+    .rc-tip-title {
+        font-weight : 600;
+    }
+
+    .rc-tip-sub {
+        color     : var(--rc-text-2);
+        font-size : var(--rc-size-sm);
+    }
+
+    .rc-tip-lines {
+        display        : flex;
+        flex-direction : column;
+        gap            : 0.3rem;
+        margin         : 0.5rem 0 0;
+        padding        : 0.5rem 0 0;
+        border-block-start : 1px solid var(--rc-border);
+        list-style     : none;
+    }
+
+    .rc-tip-line {
+        display     : flex;
+        align-items : center;
+        gap         : 0.4em;
+    }
+
+    .rc-tip-part {
+        flex : 1;
+    }
+
+    .rc-tip-note {
+        flex                : none;
+        margin-inline-start : 0.75rem;
+        white-space         : nowrap;
+        color               : var(--rc-text-2);
+        font-size           : var(--rc-size-sm);
+    }
+}

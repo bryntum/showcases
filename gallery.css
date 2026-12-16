@@ -954,6 +954,18 @@ a {
             &[data-icon="cell-tower"] {
                 mask-image : url('./gallery/icons/cell-tower.svg');
             }
+
+            &[data-icon="package"] {
+                mask-image : url('./gallery/icons/package.svg');
+            }
+
+            &[data-icon="truck"] {
+                mask-image : url('./gallery/icons/truck.svg');
+            }
+
+            &[data-icon="arrow-counter-clockwise"] {
+                mask-image : url('./gallery/icons/arrow-counter-clockwise.svg');
+            }
         }
 
         strong {
