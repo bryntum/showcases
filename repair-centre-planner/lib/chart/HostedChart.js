@@ -16,7 +16,9 @@ ModuleRegistry.registerModules([
     AnimationModule
 ]);
 
-const fontFamily = 'Montserrat Variable, Helvetica Neue, Arial, sans-serif';
+const
+    animationMs = 250,
+    fontFamily  = 'Montserrat Variable, Helvetica Neue, Arial, sans-serif';
 
 /**
  * An AG Charts chart in an element it is given. Not a widget: whoever owns the element places it. A subclass names
@@ -104,8 +106,10 @@ export default class HostedChart {
                     }
                 },
                 background  : { visible : false },
-                // Not for someone who asked the system for less motion
-                animation   : { enabled : !matchMedia('(prefers-reduced-motion: reduce)').matches },
+                // Not for someone who asked the system for less motion. Short: the time is shared out over the phases
+                // of an update (what leaves, what changes, what comes in), so the default second starts late and
+                // ends long after the click that asked for it
+                animation   : { enabled : !matchMedia('(prefers-reduced-motion: reduce)').matches, duration : animationMs },
                 // In development a wrong option throws instead of quietly falling back
                 validations : import.meta.env.DEV ? { throwOn : ['error', 'warning', 'deprecation'] } : undefined,
                 ...me.options(me.shown, me.colors())
