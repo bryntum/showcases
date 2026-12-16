@@ -10,7 +10,7 @@
         "@showcases/shared": "*",
         "ag-charts-community": "14.3.0",
         "ag-charts-enterprise": "14.3.0",
-        "ag-grid-community": "36.3.0",
+        "ag-grid-community": "37.0.0",
         "ag-grid-enterprise": "36.3.0"
     },
     "peerDependencies": {
