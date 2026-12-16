@@ -10,7 +10,7 @@
         "@showcases/shared": "*",
         "ag-charts-community": "14.3.0",
         "ag-grid-community": "36.3.0",
-        "ag-grid-enterprise": "36.3.0"
+        "ag-grid-enterprise": "37.0.0"
     },
     "peerDependencies": {
         "@bryntum/core-enterprise": "8.0.2",
