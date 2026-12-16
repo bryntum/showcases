@@ -30,7 +30,7 @@
     --b-grid-header-background       : var(--rc-surface-2);
     --b-grid-header-border-color     : var(--rc-border);
     --b-grid-cell-border-color       : var(--rc-line);
-    --b-grid-header-font-weight      : 600;
+    --b-grid-header-font-weight      : var(--rc-header-weight);
     --b-grid-header-color            : var(--rc-text-2);
     --b-grid-header-font-size        : var(--rc-size-sm);
     --b-group-header-background      : var(--rc-surface-2);

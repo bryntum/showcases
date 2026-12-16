@@ -53,7 +53,7 @@ export default class StockCard extends Panel {
         }
     };
 
-    updateShown(shown) {
+    updateShown(shown, was) {
         const
             me                 = this,
             { part, expedite } = me.widgetMap,
@@ -69,7 +69,10 @@ export default class StockCard extends Panel {
          * Resolves when the chart has drawn what was last shown
          * @member {Promise} drawn
          */
-        me.drawn = me.chart.show({ days : shown.days, safetyStock : shown.part.safetyStock });
+        // Another part is another chart; the same part after a change to the plan moves to its new stock
+        me.drawn = me.chart.show({ days : shown.days, safetyStock : shown.part.safetyStock }, {
+            anew : shown.part.id !== was?.part.id
+        });
     }
 
     doDestroy() {

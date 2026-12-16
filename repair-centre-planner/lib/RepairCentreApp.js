@@ -2,6 +2,7 @@ import { Container, DateHelper, Responsive, Store } from '@bryntum/core-enterpri
 import BayModel from './model/BayModel.js';
 import JobModel from './model/JobModel.js';
 import OrderModel from './model/OrderModel.js';
+import PartModel from './model/PartModel.js';
 import PartsLedger from './parts/PartsLedger.js';
 import { blankKpis, kpis } from './parts/Kpis.js';
 import { demands, partRows } from './parts/PartRows.js';
@@ -86,8 +87,10 @@ export default class RepairCentreApp extends Container.mixin(Responsive) {
             me       = this,
             { data } = config;
 
+        // The catalogue: a store, so a stock count changed in the grid is undone with the plan's own undo queue
+        me.partStore = new Store({ modelClass : PartModel, data : data.parts });
         me.ledger = new PartsLedger({
-            parts : data.parts,
+            parts : me.partStore.records,
             days  : workingDays(data.plan.startDate, data.plan.endDate)
         });
         // The orders on the way: a store, so bringing one forward is undone with the plan's own undo queue
@@ -207,9 +210,13 @@ export default class RepairCentreApp extends Container.mixin(Responsive) {
         // Several changes made together are worked out once (`buffer`)
         schedule.project.on({ dataReady : 'reproject', buffer : 1, thisObj : me });
         me.orderStore.on({ change : 'reproject', buffer : 1, thisObj : me });
+        me.partStore.on({ change : 'reproject', buffer : 1, thisObj : me });
+        // The parts a job needs are not the engine's to place: a changed quantity is told by the job's store
+        schedule.eventStore.on({ update : 'onJobUpdate', buffer : 1, thisObj : me });
 
         // Every change from here on can be taken back: a moved job and an order brought forward alike
         stm.addStore(me.orderStore);
+        stm.addStore(me.partStore);
         stm.autoRecord = true;
         stm.enable();
         stm.on({
@@ -227,6 +234,7 @@ export default class RepairCentreApp extends Container.mixin(Responsive) {
         parts.on({
             partPick : ({ part }) => part && (me.pickedPart = part),
             jobClear : () => schedule.clearEventSelection(),
+            lineEdit : 'onLineEdit',
             thisObj  : me
         });
         stock.on({ expedite : 'onExpedite', thisObj : me });
@@ -315,6 +323,23 @@ export default class RepairCentreApp extends Container.mixin(Responsive) {
         // The part shown is the job's from here on, not that of a row picked before
         me.cards.parts.clearPick();
         me.pickedPart = worst?.part ?? null;
+    }
+
+    // A figure typed in the grid is written to where it lives: the stock on hand to the part, the quantity needed to
+    // the job. Their stores tell of the change, and the stock is worked out again
+    onLineEdit({ row, field, value }) {
+        if (field === 'onHand') {
+            this.partStore.getById(row.part).onHand = value;
+        }
+        else {
+            const job = this.schedule.eventStore.getById(row.jobId);
+
+            job.parts = job.parts.map(line => (line.part === row.part ? { ...line, qty : value } : line));
+        }
+    }
+
+    onJobUpdate({ changes }) {
+        'parts' in changes && this.reproject();
     }
 
     // The order of a part that can still be brought forward, if any
@@ -415,6 +440,7 @@ export default class RepairCentreApp extends Container.mixin(Responsive) {
 
     doDestroy() {
         this.orderStore.destroy();
+        this.partStore.destroy();
         super.doDestroy();
     }
 }

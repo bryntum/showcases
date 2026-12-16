@@ -22,6 +22,17 @@
     }
 
     /* A wrapped description (a phone) has its lines close together */
+    /* A count that can be typed over: marked under the figure, and as a field under the pointer */
+    .rc-editable {
+        cursor                    : text;
+        text-decoration           : underline dotted var(--rc-border-strong);
+        text-underline-offset     : 0.25em;
+
+        &:hover {
+            box-shadow : inset 0 0 0 1px var(--rc-border-strong);
+        }
+    }
+
     .rc-part-description.ag-cell-wrap-text {
         /* One line stands in the middle of its row, as the other cells do */
         display       : flex;

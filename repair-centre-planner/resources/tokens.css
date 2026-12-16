@@ -75,4 +75,20 @@
     --rc-size-xs   : 0.6875rem;
     --rc-size-sm   : 0.75rem;
     --rc-size-base : 0.8125rem;
+
+    /* The weight of the plan's and the grid's headers, lighter in dark mode (below) */
+    --rc-header-weight : 600;
+}
+
+/* The headers of the plan and of the grid: light text on a dark ground reads heavier than dark on light, so dark mode
+   takes a lighter weight. A weight cannot be told by light-dark(), so the scheme is read as the shell marks it: the
+   viewer's choice (`data-theme`), else the system setting */
+:root[data-theme='dark'] {
+    --rc-header-weight : 400;
+}
+
+@media (prefers-color-scheme : dark) {
+    :root:not([data-theme='light']) {
+        --rc-header-weight : 400;
+    }
 }

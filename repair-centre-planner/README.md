@@ -12,12 +12,13 @@ the parts, the projected stock and the key figures follow.
   Charts), so the days a shortage bites stand out.
 - **Resolve shortages**: moves every job that starts before its parts arrive to the first date they are there. The
   steps after it follow, and the days a machine comes back late are counted.
-- **Parts** (AG Grid): a row for each part of each job, grouped by job or by part, the jobs short of a part first, with its status and the part's
-  projected stock as a sparkline. Picking a job in the plan narrows the grid to its parts.
+- **Parts** (AG Grid): a row for each part of each job, grouped by job or by part, the jobs short of a part first,
+  with its status and the part's projected stock as a sparkline. Picking a job in the plan narrows the grid to its
+  parts. **Needed** and **On hand** are typed in their cells: the plan, the charts and the figures follow.
 - **Projected stock** (AG Charts): a column for each day, as tall as the stock at the end of it and under zero where
   the jobs need more than there is, against the safety stock. A day's tooltip says what came in and what was taken. **Expedite order** brings the next order forward, at the cost of rush freight.
 
-- **Undo** takes back the last change, **Reset** all of them: moved jobs and expedited orders alike, on the
+- **Undo** takes back the last change, **Reset** all of them: moved jobs, expedited orders and counts typed in the grid alike, on the
   Scheduler's own undo queue.
 
 The two ways out of a shortage are the point: wait for the parts and return the machine late, or pay to bring them

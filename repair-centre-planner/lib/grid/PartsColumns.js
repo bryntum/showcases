@@ -18,6 +18,23 @@ export function setSparklineColors(colors) {
     Object.keys(sparkline).forEach(status => sparkline[status].stroke = colors[status]);
 }
 
+// A count typed in the grid: a whole number, at least `min`. The grid's row is not written here: the value is handed
+// on (`onEdit`), and comes back in the rows worked out from it
+const count = (min, onEdit) => ({
+    type             : 'rightAligned',
+    // The type's own class, which a `cellClass` replaces, and the mark of a cell that is typed in
+    cellClass        : ['ag-right-aligned-cell', 'rc-editable'],
+    editable         : ({ node }) => !node.group,
+    cellEditor       : 'agNumberCellEditor',
+    cellEditorParams : { min, precision : 0, step : 1 },
+    valueSetter      : ({ data, colDef, oldValue, newValue }) => {
+        Number.isInteger(newValue) && newValue >= min && newValue !== oldValue &&
+            onEdit?.({ row : data, field : colDef.field, value : newValue });
+
+        return false;
+    }
+});
+
 // The columns left out when the rows are grouped by them: the group row names the job, or the part
 export const groupedBy = {
     job  : { group : 'jobGroup', hidden : ['job'] },
@@ -28,15 +45,18 @@ export const groupedBy = {
  * The parts grid's columns: a row is a part a job needs. The first two, hidden, group the rows by job or by part.
  * @param {Object} [options]
  * @param {Boolean} [options.phone] The columns of a phone
+ * @param {Function} [options.onEdit] Called with `{ row, field, value }` when a count is typed in a cell
  * @returns {Object[]} AG Grid column definitions
  *
  * Learn more:
  * https://www.ag-grid.com/javascript-data-grid/grouping-group-rows/
  * https://www.ag-grid.com/javascript-data-grid/row-height/#auto-row-height
  * https://www.ag-grid.com/javascript-data-grid/sparklines-overview/
+ * https://www.ag-grid.com/javascript-data-grid/cell-editing/
+ * https://www.ag-grid.com/javascript-data-grid/value-setters/
  * https://www.ag-grid.com/javascript-data-grid/component-cell-renderer/
  */
-export function partsColumns({ phone = false } = {}) {
+export function partsColumns({ phone = false, onEdit } = {}) {
     return [
         { colId : 'jobGroup', field : 'job', headerName : 'Job', rowGroup : true, hide : true },
         {
@@ -59,8 +79,8 @@ export function partsColumns({ phone = false } = {}) {
             cellClass  : 'rc-part-description'
         },
         { colId : 'job', field : 'job', headerName : 'Job', flex : 1, minWidth : 150, hide : true },
-        { colId : 'needed', field : 'needed', headerName : phone ? 'Qty' : 'Needed', width : phone ? 56 : 70, type : 'rightAligned' },
-        { colId : 'onHand', field : 'onHand', headerName : 'On hand', width : 78, type : 'rightAligned' },
+        { colId : 'needed', field : 'needed', headerName : phone ? 'Qty' : 'Needed', width : phone ? 56 : 70, ...count(1, onEdit) },
+        { colId : 'onHand', field : 'onHand', headerName : 'On hand', width : 78, ...count(0, onEdit) },
         {
             colId          : 'inbound',
             field          : 'inbound',
