@@ -227,6 +227,9 @@ export default class RepairCentreApp extends Container.mixin(Responsive) {
         });
         schedule.on({
             eventSelectionChange : 'onJobSelection',
+            eventDrag            : 'onJobDrag',
+            afterEventDrop       : 'onJobDragEnd',
+            eventDragAbort       : 'onJobDragEnd',
             toParts              : ({ job }) => moveJob(job, job.availableFrom),
             thisObj              : me
         });
@@ -251,8 +254,7 @@ export default class RepairCentreApp extends Container.mixin(Responsive) {
             me         = this,
             { ledger } = me,
             jobs       = me.schedule.eventStore.allRecords,
-            orders     = me.orderStore.map(({ part, qty, eta }) => ({ part, qty, eta : eta.getTime() })),
-            projection = me.projection = ledger.project(demands(jobs), orders),
+            projection = me.projection = me.project(),
             rows       = me.rows = partRows({ jobs, parts : ledger.parts, projection });
 
         // Only what changed is written: a job whose readiness stays is not drawn again
@@ -278,18 +280,56 @@ export default class RepairCentreApp extends Container.mixin(Responsive) {
                 promised : steps[0].promised.getTime()
             }))
         });
-        me.cards.plan.daily = readinessByDay(ledger.days, jobs.map(job => ({
+        me.showCharts(projection);
+    }
+
+    // The stock of every part for the plan as it is, or with some jobs counted on another day (`moved`, by job id)
+    project(moved) {
+        const orders = this.orderStore.map(({ part, qty, eta }) => ({ part, qty, eta : eta.getTime() }));
+
+        return this.ledger.project(demands(this.schedule.eventStore.allRecords, moved), orders);
+    }
+
+    // The jobs of each day and the stock of the part shown, for a projection
+    showCharts(projection, moved) {
+        const me = this;
+
+        me.cards.plan.daily = readinessByDay(me.ledger.days, me.schedule.eventStore.allRecords.map(job => ({
             start     : job.startDate.getTime(),
             end       : job.endDate.getTime(),
-            readiness : job.readiness
+            ...moved?.get(job.id),
+            readiness : projection.jobs.get(job.id)?.status ?? 'ready'
         })));
-        me.showStock();
+        me.showStock(projection);
+    }
+
+    // While a job is dragged the charts show the plan with the job on the day it is over. Worked out when it reaches
+    // another day, not on every move of the pointer. The steps after it are placed by the engine on the drop, so they
+    // are counted where they are until then
+    onJobDrag({ eventRecords : [job], startDate, endDate }) {
+        const
+            me    = this,
+            start = startDate.getTime();
+
+        if (start !== me.draggedTo) {
+            const moved = new Map([[job.id, { start, end : endDate.getTime() }]]);
+
+            me.draggedTo = start;
+            me.showCharts(me.project(moved), moved);
+        }
+    }
+
+    // Dropped or let go: the charts are the plan's again. A drop that changed it is worked out when the engine has
+    // placed it (`dataReady`)
+    onJobDragEnd() {
+        this.draggedTo = null;
+        this.showCharts(this.projection);
     }
 
     // The stock of the part picked, else of the first part the plan is short of
-    showStock() {
+    showStock(projection = this.projection) {
         const
-            { ledger, projection, rows } = this,
+            { ledger, rows } = this,
             partId = this.pickedPart ?? (rows.find(row => row.status === 'short') ?? rows[0]).part;
 
         this.cards.stock.shown = {

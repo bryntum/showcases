@@ -29,7 +29,8 @@ const
  * dependencies, so a step that moves takes the ones after it along.
  *
  * - A job's colour and icon say whether its parts are there when it starts (JobModel#readiness)
- * - A job can be dragged to another day or another bay of its shop
+ * - A job can be dragged to another day, from day to day. It stays in its bay: which bay does a job is the centre's
+ *   choice when the work order comes in, the plan decides when
  * - A short job can be moved to the first date its parts are in, from its menu
  * - Weekends are left out of the time axis (`workingTime`), and are non-working in the project's calendar
  *
@@ -37,7 +38,7 @@ const
  * https://bryntum.com/docs/api/Scheduler/view/Scheduler
  * https://bryntum.com/docs/api/Scheduler/feature/Dependencies
  * https://bryntum.com/docs/api/Scheduler/feature/EventMenu
- * https://bryntum.com/docs/api/Scheduler/feature/EventDrag#config-validatorFn
+ * https://bryntum.com/docs/api/Scheduler/feature/EventDrag#config-constrainDragToResource
  * https://bryntum.com/docs/api/Scheduler/feature/ResourceTimeRanges
  * https://bryntum.com/docs/api/Scheduler/view/TimelineBase#config-workingTime
  */
@@ -76,6 +77,8 @@ export default class RepairSchedule extends Scheduler {
         forceFit                  : true,
         // Monday to Friday
         workingTime               : { fromDay : 1, toDay : 6 },
+        // A dragged job goes from day to day, as it will be placed
+        snap                      : true,
         multiEventSelect          : false,
         zoomOnMouseWheel          : false,
         zoomOnTimeAxisDoubleClick : false,
@@ -93,19 +96,14 @@ export default class RepairSchedule extends Scheduler {
         }],
 
         features : {
-            group          : { field : 'shop' },
-            sort           : false,
+            group              : { field : 'shop' },
+            sort               : false,
             // The steps' order comes from the work orders: none is drawn by hand
             // The lines of the job under the pointer stand out from the others
-            dependencies   : { allowCreate : false, highlightDependenciesOnEventHover : true },
-            dependencyEdit : false,
-            // A job stays in its shop: an engine is not assembled in the test cell
-            eventDrag      : {
-                validatorFn : ({ eventRecords : [job], newResource }) => ({
-                    valid   : newResource.shop === job.resource.shop,
-                    message : newResource.shop === job.resource.shop ? '' : `Not a bay of the ${job.resource.shop}`
-                })
-            },
+            dependencies       : { allowCreate : false, highlightDependenciesOnEventHover : true },
+            dependencyEdit     : false,
+            // A job is moved in time, and stays in its bay
+            eventDrag          : { constrainDragToResource : true },
             eventDragCreate    : false,
             eventResize        : false,
             scheduleMenu       : false,
