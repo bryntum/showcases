@@ -106,8 +106,15 @@ test.describe('Repair Centre Planner', () => {
             y    = from.y + from.height / 2;
 
         const
-            strip = page.locator('.rc-strip-chart canvas').first(),
+            strip = page.locator('.rc-strip-chart canvas').first();
+        let short = -1, was;
+
+        // The chart animates in: it is measured when two readings in a row are the same
+        await expect.poll(async() => {
+            was = short;
             short = await inked(strip, '--rc-short');
+            return short > 0 && short === was;
+        }, { intervals : [300] }).toBe(true);
 
         // Three days later, Thursday 21: the planetary gear set is in that morning
         await page.mouse.move(from.x + 30, y);

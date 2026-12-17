@@ -7,7 +7,7 @@ const sparkline = Object.fromEntries(Object.keys(readiness).map(status => [statu
     type        : 'line',
     strokeWidth : 1.5,
     marker      : { enabled : false },
-    padding     : { top : 7, bottom : 7, left : 2, right : 2 }
+    padding     : { top : 5, bottom : 5, left : 2, right : 2 }
 }]));
 
 /**
