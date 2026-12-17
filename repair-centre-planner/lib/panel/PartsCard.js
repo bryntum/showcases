@@ -132,6 +132,8 @@ export default class PartsCard extends Panel {
             rowData                              : byUrgency(rows),
             rowHeight                            : me.phone ? 44 : undefined,
             getRowId                             : ({ data }) => data.id,
+            // Nothing in the grid is animated: a row that is filtered, sorted, grouped or opened is in its place at once
+            animateRows                          : false,
             columnDefs                           : me.columnDefs,
             // A count is typed after one click, and kept when the pointer goes elsewhere
             singleClickEdit                      : true,
