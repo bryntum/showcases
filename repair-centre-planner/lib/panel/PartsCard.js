@@ -130,7 +130,7 @@ export default class PartsCard extends Panel {
             // The jobs that need attention are at the top when the grid opens. It keeps that order as the plan
             // changes, so no row moves under the reader
             rowData                              : byUrgency(rows),
-            rowHeight                            : me.phone ? 44 : undefined,
+            rowHeight                            : me.phone ? 48 : undefined,
             getRowId                             : ({ data }) => data.id,
             // Nothing in the grid is animated: a row that is filtered, sorted or grouped is in its place at once
             animateRows                          : false,
@@ -212,7 +212,7 @@ export default class PartsCard extends Panel {
         if (gridApi) {
             // The description wraps on a phone, a column definition
             gridApi.setGridOption('columnDefs', this.columnDefs);
-            gridApi.setGridOption('rowHeight', phone ? 44 : undefined);
+            gridApi.setGridOption('rowHeight', phone ? 48 : undefined);
             gridApi.resetRowHeights();
             this.syncColumns();
         }

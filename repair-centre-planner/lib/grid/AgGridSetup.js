@@ -77,7 +77,8 @@ export const agTheme = themeQuartz.withParams({
     headerCellBackgroundTransitionDuration : '0s',
     selectedRowBackgroundColor             : 'var(--rc-brand-soft)',
     oddRowBackgroundColor                  : 'var(--rc-surface)',
-    rowHeight                              : 34,
+    // The plan's row height (RepairSchedule), so the two read as one table
+    rowHeight                              : 28,
     headerHeight                           : 36,
     spacing                                : 6,
     cellHorizontalPadding                  : 10,
